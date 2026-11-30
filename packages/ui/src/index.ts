@@ -10,3 +10,4 @@ export {
   type FieldProperties,
   type TextInputProperties,
 } from "./primitives/field";
+export { Stepper, type StepperProperties } from "./primitives/stepper";
