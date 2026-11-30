@@ -1,0 +1,148 @@
+---
+name: "@bottega/ui"
+description: The house design language of @bottega/ui. One continuous line carries every sequence, set in signage-weight type on a stone ground.
+---
+
+<!-- SEED: established with the user before implementation; re-run /impeccable document once there's code to capture the actual tokens and components. -->
+
+# Design System: @bottega/ui
+
+Status of every value in this file: a hex code, size or weight written here was shown in the sketch the author chose (`.impeccable/mocks/decision/metro-yellow.html`) and is provisional until proven on button, field and stepper. Anything marked `[to be resolved during implementation]` has not been designed.
+
+## Overview
+
+**Creative North Star: "The Line"**
+
+The source is Bob Noorda's signage for the Milan Metro, 1964: one coloured band runs unbroken through every station and carries everything a traveller needs to read. This system takes that idea and nothing else from it. Wherever an interface has a sequence (steps, progress, tabs, a carousel's position), one thick continuous line carries it, and each item is a stop on that line. Yellow on the line means travelled. Grey means ahead.
+
+The world lends four things only: type, palette, density and the line. It never supplies layout, navigation or controls. A button is a button and an input is an input, sized and weighted like signage so they read at a glance: 48px tall, 2px ink borders, labels at weight 700. The surface is flat. There are no shadows, no gradients and no decoration that does not carry state.
+
+Motion follows the same grammar in three parts. **Depart:** a control answers a pointer or key immediately. **Travel:** progress moves along the line at a steady speed. **Arrive:** it slows into the stop, and the stop marker settles. Exits are quicker than entrances. Under reduced motion every change is an instant swap and the line fills without travelling. Durations, easings and distances are `[to be resolved during implementation]` as motion tokens.
+
+The author confirmed four outcomes this system must avoid: reading as a costume, reading as a restyled default kit, being too loud for a serious app, and being too quiet to recognise.
+
+**Key Characteristics:**
+
+- One continuous line per sequence, 12px thick, with ring stops.
+- Signage-weight type: one grotesque family, weights 500 to 800, nothing under 14px.
+- Stone ground, white panels, ink borders, one yellow that always carries an ink edge.
+- Large controls: 48px tall with 2px borders.
+- Flat: depth comes from two tonal layers and borders, never shadows.
+- Every state has a second signal besides colour.
+- A focus ring on every focusable control: a 3px white gap, then a 3px ink ring.
+
+## Colors
+
+A stone ground and near-black ink carry almost everything; one yellow does the moving, and red is kept for what has gone wrong.
+
+### Primary
+
+- **Line Yellow** (#F2B90C): the action that moves a person forward (primary button), the travelled part of a line, the fill of a done stop, the ring of the current stop, and the catalogue site's header band. Ink text on it measures 10.02:1. Yellow itself measures 1.51:1 on stone and 1.79:1 on white, so it is never the only thing marking an edge.
+- **Yellow Deep** (#D49F00): hover on a yellow control and the fill of a loading button. Ink text on it measures 7.49:1.
+
+### Secondary
+
+- **Signal Red** (#B01E14): the border and message of an invalid field, and reserved for destructive actions. 5.82:1 on stone, 6.90:1 on white. It is never used for anything that moves a person forward.
+
+### Tertiary
+
+- **Line Green** (#0A8F4E): in the chosen palette but not yet used on a component. Proposed for success. It measures 3.51:1 on stone and 4.16:1 on white, which fails for small text. Role and final value `[to be resolved during implementation]`.
+
+### Neutral
+
+- **Stone Ground** (#ECECE6): the page background.
+- **Panel White** (#FFFFFF): input fills, panels, the quiet button, the gap inside the focus ring.
+- **Sign Ink** (#171715): text, every control border, the edge on every yellow shape, the focus ring, the pressed state of the primary button (white label, 17.95:1). 15.14:1 on stone.
+- **Timetable Grey** (#55554E): help text, step status, secondary labels. 6.33:1 on stone, 7.51:1 on white.
+- **Ahead Grey** (#A9A9A1): the part of a line not yet travelled and the ring of an upcoming stop. It measures 1.99:1 on stone, below the 3:1 a meaningful graphic needs. It must darken to at least #85857D (3.13:1) before release. `[to be resolved during implementation]`
+- **Disabled Fill** (#D9D9D2) with **Disabled Border** (#8A8A82): disabled inputs and buttons, with Timetable Grey text (5.30:1).
+
+A dark theme has not been designed. `[to be resolved during implementation]`
+
+### Named Rules
+
+**The Ink Edge Rule.** Yellow never stands alone on a light surface. Every yellow shape (button, line, stop) carries a 2px Sign Ink edge, because yellow against stone is 1.51:1 and the edge is what makes the shape visible.
+
+**The Travelled Rule.** On a line, yellow means behind you and grey means ahead. No third colour appears on a line.
+
+**The Forward Rule.** Yellow is spent on the one action that moves a person forward. A screen has one yellow button. Everything else is ink on white.
+
+**The Second Signal Rule.** No state is carried by colour alone. Invalid adds a warning triangle, a 3px border and a bold message. Done adds a check. Current adds a second ring. Disabled changes fill and border together.
+
+Open conflict: yellow is the forward colour here and the warning colour by convention. A warning status must be told apart from a primary action by something other than hue. `[to be resolved during implementation]` The destructive button variant is also `[to be resolved during implementation]`; Signal Red is reserved for it.
+
+## Typography
+
+**Display Font:** Schibsted Grotesk (with system-ui, sans-serif)
+**Body Font:** Schibsted Grotesk (with system-ui, sans-serif)
+**Label/Mono Font:** `[to be resolved during implementation]`. Figures use tabular numerals from the main family until a data face is chosen.
+
+**Character:** One family doing every job, the way a signage alphabet does. Heavy, tightly fitted titles; medium-weight text that stays open at 16px.
+
+The face is provisional. It was chosen in the sketch because the system needs weights from 500 to 800 that stay legible at 14 to 18px, in one variable family under an open licence. It has to be tested on the three components against at least one alternative before it is recorded as the house face.
+
+### Hierarchy
+
+- **Display** (800, 56px, line-height 1, letter-spacing -0.03em): page titles.
+- **Headline** (800, 26px, line-height 1, letter-spacing -0.02em): panel titles.
+- **Title** (800, 18px, line-height 1.15): step labels on a line.
+- **Body** (500, 16px to 17px, line-height 1.4): input text and running text.
+- **Label** (700, 15px to 16px): field labels and button labels.
+- **Small** (500, 14px): help text, messages and step status. This is the smallest size in the system.
+
+### Named Rules
+
+**The Glance Rule.** Nothing is set below 14px, and anything a person acts on is set at weight 700 or heavier.
+
+**The Sentence Case Rule.** Labels are sentence case at normal letter-spacing. No tracked capitals.
+
+## Layout
+
+Density is comfortable. Controls are 48px tall, which keeps every target above 44px. A 42px size appeared in the sketch's states panel; whether the system has a compact density is `[to be resolved during implementation]`.
+
+A sequence runs along its line, and the content it governs sits below it. Help text and messages sit under their control, and the row is reserved whether or not it has content, so a message appearing never moves the layout.
+
+The spacing scale, container widths, breakpoints, and how a line behaves on a narrow screen are `[to be resolved during implementation]`. One invariant is already fixed: a line never breaks into separate pieces.
+
+## Elevation & Depth
+
+Flat. There are no shadows anywhere in the system. Depth comes from two tonal layers, Stone Ground and Panel White, and from 2px ink borders.
+
+The focus ring is drawn with two stacked rings (a 3px Panel White gap, then 3px Sign Ink). It marks state and is not elevation. On the stone ground the white gap is nearly invisible (1.2:1); the ink ring is what carries it.
+
+Overlays such as dialog, popover and tooltip belong to the second tranche. How they separate from the page without a shadow is `[to be resolved during implementation]`.
+
+### Named Rules
+
+**The Flat Rule.** A surface is separated by tone or by a border, never by a shadow or a blur.
+
+## Shapes
+
+Corners are small and constant: 4px on controls, 6px on panels, 3px on tags. Circles are reserved for stops on a line. Buttons and badges are not circular.
+
+Borders are 2px Sign Ink on every control, the yellow button included, and 3px Signal Red when a field is invalid.
+
+The line is 12px thick with square ends, and its travelled part carries a 2px ink edge. A stop is a 44px circle with a 6px ring: filled yellow with an ink check and an ink edge when done, white with a yellow ring and an outer ink ring when current, white with a grey ring when ahead.
+
+## Do's and Don'ts
+
+### Do:
+
+- **Do** carry every sequence on one continuous 12px line with ring stops.
+- **Do** give every focusable control the focus ring: a 3px white gap, then a 3px Sign Ink ring.
+- **Do** pair every state colour with a second signal: an icon, a border width, a weight or a shape.
+- **Do** keep one yellow button per screen; make every other button ink on white.
+- **Do** put a 2px ink edge on every yellow shape.
+- **Do** reserve the message row under a field so nothing shifts when a message appears.
+- **Do** keep text at 14px or larger and action labels at weight 700 or heavier.
+
+### Don't:
+
+- **Don't** dress it as a transit system: no station names, roundels, line badges, route maps or curved track. The line is the only thing taken from the source.
+- **Don't** use a line as decoration on a container that has no sequence, and don't use a coloured stripe down the side of a card.
+- **Don't** add shadows, blurs or gradients.
+- **Don't** use Line Yellow for text, icons or borders, and don't place it on a light surface without its ink edge.
+- **Don't** use red for anything that moves a person forward. Red means something is wrong or will be destroyed.
+- **Don't** use tracked capitals for labels.
+- **Don't** let the yellow header band into the package. It belongs to the catalogue site's shell; a host app decides its own shell.
+- **Don't** show a state by fading alone. Hover, pressed and disabled each change fill or border.
