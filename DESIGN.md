@@ -102,7 +102,9 @@ Density is comfortable. Controls are 48px tall, which keeps every target above 4
 
 A sequence runs along its line, and the content it governs sits below it. Help text and messages sit under their control, and the row is reserved whether or not it has content, so a message appearing never moves the layout.
 
-The spacing scale, container widths, breakpoints, and how a line behaves on a narrow screen are `[to be resolved during implementation]`. One invariant is already fixed: a line never breaks into separate pieces.
+A line runs horizontally by default, with every stop labelled beneath it. When the stepper's own container is too narrow for its labels, it compacts: the stops stay, the labels beneath them go, and the stepper shows only the current step's name and its position ("Step 2 of 4"). The other labels stay available to assistive technology. The switch follows the stepper's container width, not the viewport, so it holds wherever a host app places it; the exact width is `[to be resolved during implementation]`. A vertical line in which each step holds its own content was prototyped and deferred until a composition or host app needs it.
+
+The spacing scale, container widths and breakpoints are `[to be resolved during implementation]`. One invariant is already fixed: a line never breaks into separate pieces.
 
 ## Elevation & Depth
 

@@ -1,0 +1,52 @@
+# @bottega/ui
+
+Read these before writing code. They are the only prose in this repo; everything else is in the code, the tests and the tool configs.
+
+- [GLOSSARY.md](GLOSSARY.md): what every domain word means. Use these words exactly.
+- [PRODUCT.md](PRODUCT.md): who the package is for, the release gate and the ban list. Read before changing anything a host app sees.
+- [DESIGN.md](DESIGN.md): the house design language and its tokens. Read before drawing or animating anything.
+- [docs/adr/](docs/adr/): decisions already made and what was rejected. Do not work against one; propose a new one.
+- [docs/principles/](docs/principles/): rules a reviewer checks. Read the file for the area you are touching:
+  - [package.md](docs/principles/package.md): anything under `packages/ui`.
+  - [components.md](docs/principles/components.md): drawing, animating or giving states to a styled component.
+  - [catalogue-site.md](docs/principles/catalogue-site.md): anything under `apps/catalogue-site`.
+  - [domain-language.md](docs/principles/domain-language.md): naming anything.
+  - [testing.md](docs/principles/testing.md): writing a test or changing a component's behaviour.
+
+## Commands
+
+- `bun install`: install packages and the commit hook.
+- `bun run check`: everything a pull request must pass.
+- `bun run format`
+- `bun run lint`
+- `bun run typecheck`
+- `bun run boundaries`: dependency-cruiser.
+- `bun run prose`: Markdown only in the allowed places.
+- `bun run test`, or `bun run test <path>` for one file or folder.
+
+## How work moves
+
+- Work comes from a GitHub issue. Plans and specs are never written to files.
+- An issue labelled `epic` is a tranche, or a coarse part of one. Kent splits it into sub-issues of one to three story points, roughly one per slice. Nobody builds an epic directly.
+- Each epic has its own branch. Each sub-issue has one branch off it and one pull request into it.
+- An epic's branch merges to `main` when all of its sub-issues are done.
+- Agents open pull requests and never merge them.
+- Experiments live on the `prototype` branch, which is never merged to `main`. Nothing on it is evidence that a rule here has been met.
+
+## Agent skills
+
+### Issue tracker
+
+Issues and specs live as GitHub issues in this repo, never as files. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default triage labels, unchanged. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
+
+### Design
+
+Impeccable owns `DESIGN.md` and `.impeccable/`. Run it for any change to what a styled component or the catalogue site looks like or how it moves.

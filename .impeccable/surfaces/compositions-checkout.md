@@ -43,5 +43,5 @@ Chosen sketch: `.impeccable/mocks/decision/metro-yellow.html` (screenshot `metro
 
 - Yellow is the forward colour and, by convention, the warning colour. A warning status needs a signal other than hue. The destructive button variant is not designed; Signal Red is reserved for it.
 - Ahead Grey (#A9A9A1) on the stone ground measures 1.99:1; it must reach 3:1 before release.
-- Dark theme, responsive behaviour of the line, the spacing scale and motion token values.
+- Dark theme, the spacing scale and motion token values. The line's responsive behaviour is settled in DESIGN.md (horizontal by default, compact when its container is narrow; prototyped on the `prototype` branch).
 - Whether Schibsted Grotesk survives testing on the three components.
