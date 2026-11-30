@@ -9,8 +9,29 @@ const chromiumRunner = {
   instances: [{ browser: "chromium" as const }],
 };
 
+const stillChromiumRunner = {
+  ...chromiumRunner,
+  provider: playwright({ contextOptions: { reducedMotion: "reduce" } }),
+  expect: {
+    toMatchScreenshot: {
+      comparatorName: "pixelmatch" as const,
+      comparatorOptions: { threshold: 0, allowedMismatchedPixelRatio: 0 },
+    },
+  },
+};
+
 export default defineConfig({
   plugins: [tailwindcss()],
+  resolve: { dedupe: ["react", "react-dom"] },
+  optimizeDeps: {
+    include: [
+      "react",
+      "react/jsx-dev-runtime",
+      "react-dom",
+      "react-dom/client",
+      "@base-ui/react/button",
+    ],
+  },
   test: {
     projects: [
       {
@@ -34,7 +55,7 @@ export default defineConfig({
         test: {
           name: "screenshots",
           include: ["src/**/*.screenshot.test.tsx"],
-          browser: chromiumRunner,
+          browser: stillChromiumRunner,
         },
       },
     ],
