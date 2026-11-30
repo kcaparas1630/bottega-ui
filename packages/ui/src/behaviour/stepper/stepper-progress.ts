@@ -29,9 +29,10 @@ export type StepperProgressOptions = {
 
 export type StepperProgress = {
   stops: Stop[];
+  positionStop: Stop | undefined;
   travelled: number;
   direction: TravelDirection;
-  hasTravelled: boolean;
+  hasMoved: boolean;
 };
 
 const englishStatusNames: StatusNames = {
@@ -75,11 +76,16 @@ export function useStepperProgress({
   const names = { ...englishStatusNames, ...statusNames };
   const reached = complete ? steps.length : current;
   const previousReached = useRef(reached);
-  const firstReached = useRef(reached);
+  const hasMoved = useRef(false);
   const direction: TravelDirection =
     reached < previousReached.current ? "back" : "forward";
+  const movedNow = reached !== previousReached.current;
 
   useLayoutEffect(() => {
+    if (previousReached.current !== reached) {
+      hasMoved.current = true;
+    }
+
     previousReached.current = reached;
   }, [reached]);
 
@@ -97,8 +103,10 @@ export function useStepperProgress({
 
   return {
     stops,
+    positionStop:
+      stops.find((stop) => stop.state === "current") ?? stops.at(-1),
     travelled: complete ? 1 : Math.min(current / lastIndex, 1),
     direction,
-    hasTravelled: reached !== firstReached.current,
+    hasMoved: hasMoved.current || movedNow,
   };
 }

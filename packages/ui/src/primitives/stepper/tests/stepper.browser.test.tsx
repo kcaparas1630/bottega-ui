@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "vitest";
-import { commands } from "vitest/browser";
+import { commands, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import "../../../tokens/tests/test-host.css";
 import { Stepper } from "../index";
@@ -46,8 +46,15 @@ function isClippedAway(element: Element) {
 }
 
 function isOnScreen(element: Element) {
-  for (let node: Element | null = element; node; node = node.parentElement) {
-    if (getComputedStyle(node).display === "none" || isClippedAway(node)) {
+  for (
+    let ancestor: Element | null = element;
+    ancestor;
+    ancestor = ancestor.parentElement
+  ) {
+    if (
+      getComputedStyle(ancestor).display === "none" ||
+      isClippedAway(ancestor)
+    ) {
       return false;
     }
   }
@@ -153,4 +160,95 @@ test("every state of the stepper passes an accessibility scan", async () => {
   const results = await axe.run(screen.container);
 
   expect(results.violations).toEqual([]);
+});
+
+test("a stepper adds no stops to the Tab order", async () => {
+  const { Button } = await import("../../button");
+  const screen = await render(
+    <>
+      <Button>Back to cart</Button>
+      <Stepper steps={checkout} current={1} />
+      <Button>Continue to payment</Button>
+    </>,
+  );
+
+  await userEvent.tab();
+  await userEvent.tab();
+
+  await expect
+    .element(screen.getByRole("button", { name: "Continue to payment" }))
+    .toHaveFocus();
+});
+
+function travelTimeOf(container: Element) {
+  const travel = container
+    .getAnimations({ subtree: true })
+    .find(
+      (animation) =>
+        animation instanceof CSSTransition &&
+        animation.transitionProperty === "clip-path",
+    );
+
+  return Number(travel?.effect?.getTiming().duration ?? 0);
+}
+
+test("going back to an earlier step returns the line quicker than it travelled forward", async () => {
+  const screen = await render(<Stepper steps={checkout} current={1} />);
+  await afterThePageHasPainted();
+  await screen.rerender(<Stepper steps={checkout} current={2} />);
+  const forwardTime = travelTimeOf(screen.container);
+  await expect
+    .poll(() => travelTimeOf(screen.container), { timeout: 2000 })
+    .toBe(0);
+
+  await screen.rerender(<Stepper steps={checkout} current={1} />);
+  const backTime = travelTimeOf(screen.container);
+
+  expect(forwardTime).toBeGreaterThan(0);
+  expect(backTime).toBeGreaterThan(0);
+  expect(backTime).toBeLessThan(forwardTime);
+  expect(runningMotion(screen.container)).not.toContain("stop-arrive");
+});
+
+test("a stepper that comes back to the step it started on still sends that stop arriving", async () => {
+  const screen = await render(<Stepper steps={checkout} current={1} />);
+  await afterThePageHasPainted();
+  await screen.rerender(<Stepper steps={checkout} current={0} />);
+  await afterThePageHasPainted();
+
+  await screen.rerender(<Stepper steps={checkout} current={1} />);
+
+  expect(runningMotion(screen.container)).toContain("stop-arrive");
+});
+
+test("a stepper speaks the language it is given for its statuses and its position", async () => {
+  const screen = await render(
+    <div className="w-80">
+      <Stepper
+        steps={["Cesta", "Entrega", "Pago", "Revisión"]}
+        current={1}
+        label="Progreso"
+        statusNames={{
+          done: "Hecho",
+          current: "En curso",
+          next: "Siguiente",
+          later: "Después",
+        }}
+        positionName={(position, total) =>
+          `Paso ${String(position)} de ${String(total)}`
+        }
+      />
+    </div>,
+  );
+  const stopTexts = screen
+    .getByRole("list", { name: "Progreso" })
+    .getByRole("listitem")
+    .elements()
+    .map((stop) => stop.textContent);
+
+  expect(stopTexts[0]).toContain("Hecho");
+  expect(stopTexts[1]).toContain("En curso");
+  expect(stopTexts[2]).toContain("Siguiente");
+  expect(stopTexts[3]).toContain("Después");
+  expect(isOnScreen(screen.getByText("Paso 2 de 4").element())).toBe(true);
 });

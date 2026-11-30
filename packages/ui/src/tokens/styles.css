@@ -51,6 +51,8 @@
   --motion-travel: 520ms;
   --motion-arrive: 260ms;
   --motion-return: 260ms;
+  --motion-arrive-delay: calc(var(--motion-travel) * 0.78);
+  --motion-arrive-from: 0.84;
   --motion-loading-turn: 800ms;
   --motion-shake: 280ms;
   --motion-shake-reach: 6px;
@@ -63,7 +65,7 @@
 
   @keyframes stop-arrive {
     from {
-      transform: scale(0.84);
+      transform: scale(var(--motion-arrive-from));
       border-color: var(--color-ahead-grey);
       box-shadow: none;
     }

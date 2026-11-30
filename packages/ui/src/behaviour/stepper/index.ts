@@ -1,9 +1,11 @@
 export {
-  useStepperProgress,
+  StepperBehaviour,
+  type StepperBehaviourProperties,
+  type StepperClassNames,
+} from "./stepper-behaviour";
+export {
   type StatusNames,
   type Stop,
-  type StepperProgress,
-  type StepperProgressOptions,
   type StopState,
   type TravelDirection,
 } from "./stepper-progress";

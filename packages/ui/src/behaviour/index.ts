@@ -6,11 +6,11 @@ export {
   type TextInputBehaviourProperties,
 } from "./field";
 export {
-  useStepperProgress,
+  StepperBehaviour,
   type StatusNames,
+  type StepperBehaviourProperties,
+  type StepperClassNames,
   type Stop,
-  type StepperProgress,
-  type StepperProgressOptions,
   type StopState,
   type TravelDirection,
 } from "./stepper";
