@@ -53,8 +53,7 @@ test("a disabled field cannot be reached with Tab or typed into", async () => {
   await expect
     .element(screen.getByRole("textbox", { name: "Postcode" }))
     .toHaveFocus();
-  await userEvent.type(country, "Portugal").catch(() => undefined);
-
+  await expect.element(country).toBeDisabled();
   await expect.element(country).toHaveValue("Spain");
 });
 
@@ -80,8 +79,12 @@ test("a message appearing under a field does not change the field's height", asy
   expect(frame.getBoundingClientRect().height).toBe(heightWithoutMessage);
 });
 
-function DeliveryForm() {
-  const [email, setEmail] = useState("maria@okafor");
+function DeliveryForm({
+  initialEmail = "maria@okafor",
+}: {
+  initialEmail?: string;
+}) {
+  const [email, setEmail] = useState(initialEmail);
   const [error, setError] = useState<string>();
 
   return (
@@ -186,4 +189,50 @@ test("every state of the field passes an accessibility scan", async () => {
   const results = await axe.run(screen.container);
 
   expect(results.violations).toEqual([]);
+});
+
+test("a submit that finds the value fixed clears the error without shaking the input", async () => {
+  const screen = await render(<DeliveryForm />);
+  const input = screen.getByRole("textbox", { name: "Email" });
+  const submit = screen.getByRole("button", { name: "Continue to payment" });
+
+  await submit.click();
+  await expect
+    .poll(() => isShaking(input.element()), { timeout: 1000 })
+    .toBe(false);
+  await userEvent.type(input, ".es");
+  await submit.click();
+
+  await expect.element(input).not.toHaveAttribute("aria-invalid");
+  expect(isShaking(input.element())).toBe(false);
+});
+
+test("an error that appears without a submit does not shake the input", async () => {
+  const screen = await render(
+    <Field label="Email" error={undefined}>
+      <TextInput defaultValue="maria@okafor" />
+    </Field>,
+  );
+  await screen.rerender(
+    <Field label="Email" error="Add the ending, like name@example.com">
+      <TextInput defaultValue="maria@okafor" />
+    </Field>,
+  );
+  const input = screen.getByRole("textbox", { name: "Email" });
+
+  await expect.element(input).toHaveAttribute("aria-invalid", "true");
+  expect(isShaking(input.element())).toBe(false);
+});
+
+test("a failed submit moves focus to the invalid input, with or without reduced motion", async () => {
+  await commands.emulateMotionPreference("reduce");
+  const screen = await render(<DeliveryForm />);
+  const input = screen.getByRole("textbox", { name: "Email" });
+  const submit = screen.getByRole("button", { name: "Continue to payment" });
+
+  await submit.click();
+  await expect.element(input).toHaveFocus();
+
+  await submit.click();
+  await expect.element(input).toHaveFocus();
 });

@@ -4,17 +4,14 @@ import {
 } from "@bottega/ui/behaviour";
 import { mergeClasses } from "@bottega/ui/tokens";
 
-export type FieldProperties = Omit<
-  FieldBehaviourProperties,
-  "labelClassName" | "messageClassName" | "errorMark"
->;
+export type FieldProperties = Omit<FieldBehaviourProperties, "errorMark">;
 
 const root = "group/field grid content-start gap-2 font-house text-sign-ink";
 
 const label = "text-[15px] leading-tight font-bold";
 
 const message =
-  "flex min-h-5 items-start gap-1.5 text-sm leading-5 font-medium text-timetable-grey transition-opacity duration-(--motion-quick) ease-out group-data-invalid/field:font-bold group-data-invalid/field:text-signal-red data-starting-style:opacity-0 motion-reduce:transition-none";
+  "flex min-h-5 items-start gap-1.5 text-sm leading-5 font-medium text-timetable-grey transition-opacity duration-(--motion-quick) ease-(--ease-settle) group-data-invalid/field:font-bold group-data-invalid/field:text-signal-red data-starting-style:opacity-0 motion-reduce:transition-none";
 
 function ErrorMark() {
   return (
@@ -34,13 +31,18 @@ function ErrorMark() {
   );
 }
 
-export function Field({ className, ...properties }: FieldProperties) {
+export function Field({
+  className,
+  labelClassName,
+  messageClassName,
+  ...properties
+}: FieldProperties) {
   return (
     <FieldBehaviour
       {...properties}
       className={mergeClasses(root, className)}
-      labelClassName={label}
-      messageClassName={message}
+      labelClassName={mergeClasses(label, labelClassName)}
+      messageClassName={mergeClasses(message, messageClassName)}
       errorMark={<ErrorMark />}
     />
   );

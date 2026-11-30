@@ -39,6 +39,12 @@ const states: FieldState[] = [
     help: "Sets the delivery cost, and decides which courier collects the parcel from the warehouse",
     value: "28004 Madrid, Comunidad de Madrid, Spain",
   },
+  {
+    name: "given a long error",
+    error:
+      "Use the five digits of the postcode, without the town or the province after them",
+    value: "28004 Madrid",
+  },
 ];
 
 for (const state of states) {

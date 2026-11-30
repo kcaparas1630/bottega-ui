@@ -92,8 +92,17 @@
 @utility focus-ring {
   outline: none;
   box-shadow:
+    var(--inner-edge, 0 0 #0000),
     0 0 0 3px var(--color-panel-white),
     0 0 0 6px var(--color-sign-ink);
+}
+
+@utility inner-edge {
+  box-shadow: var(--inner-edge, 0 0 #0000);
+}
+
+@utility invalid-edge {
+  --inner-edge: inset 0 0 0 1px var(--color-signal-red);
 }
 
 @source "./";

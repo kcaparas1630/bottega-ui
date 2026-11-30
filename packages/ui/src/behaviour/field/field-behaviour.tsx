@@ -1,7 +1,8 @@
 "use client";
 
 import { Field as BaseField } from "@base-ui/react/field";
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
+import { FieldConditionContext } from "./field-context";
 
 export type FieldBehaviourProperties = {
   label: ReactNode;
@@ -15,23 +16,31 @@ export type FieldBehaviourProperties = {
   errorMark?: ReactNode;
 };
 
+const fieldMarker = "data-bottega-field";
+
 function replayShake(root: HTMLElement) {
   root.removeAttribute("data-shaking");
   root.getBoundingClientRect();
   root.setAttribute("data-shaking", "");
 }
 
-function useShakeOnFailedSubmit(invalid: boolean) {
+function isFirstInvalidFieldOfItsForm(
+  root: HTMLElement,
+  form: HTMLFormElement,
+) {
+  return form.querySelector(`[${fieldMarker}][data-invalid]`) === root;
+}
+
+function focusControlOf(root: HTMLElement) {
+  root.querySelector<HTMLElement>("input, textarea, select")?.focus();
+}
+
+function useAnswerToFailedSubmit(invalid: boolean) {
   const rootReference = useRef<HTMLDivElement>(null);
   const invalidReference = useRef(invalid);
 
-  useEffect(() => {
-    const root = rootReference.current;
-    const becameInvalid = invalid && !invalidReference.current;
+  useLayoutEffect(() => {
     invalidReference.current = invalid;
-    if (root && becameInvalid) {
-      replayShake(root);
-    }
   }, [invalid]);
 
   useEffect(() => {
@@ -41,16 +50,26 @@ function useShakeOnFailedSubmit(invalid: boolean) {
       return;
     }
 
-    function shakeIfStillInvalid() {
-      if (root && invalidReference.current) {
+    let pendingFrame = 0;
+
+    function answerOnceTheHostHasValidated() {
+      pendingFrame = requestAnimationFrame(() => {
+        if (!root || !form || !invalidReference.current) {
+          return;
+        }
+
         replayShake(root);
-      }
+        if (isFirstInvalidFieldOfItsForm(root, form)) {
+          focusControlOf(root);
+        }
+      });
     }
 
-    form.addEventListener("submit", shakeIfStillInvalid);
+    form.addEventListener("submit", answerOnceTheHostHasValidated);
 
     return () => {
-      form.removeEventListener("submit", shakeIfStillInvalid);
+      cancelAnimationFrame(pendingFrame);
+      form.removeEventListener("submit", answerOnceTheHostHasValidated);
     };
   }, []);
 
@@ -69,32 +88,37 @@ export function FieldBehaviour({
   errorMark,
 }: FieldBehaviourProperties) {
   const invalid = error !== undefined && error !== null && error !== false;
-  const rootReference = useShakeOnFailedSubmit(invalid);
+  const rootReference = useAnswerToFailedSubmit(invalid);
 
   return (
-    <BaseField.Root
-      ref={rootReference}
-      className={className}
-      invalid={invalid}
-      disabled={disabled}
-      onAnimationEnd={(event) => {
-        if (event.animationName === "field-shake") {
-          event.currentTarget.removeAttribute("data-shaking");
-        }
-      }}
-    >
-      <BaseField.Label className={labelClassName}>{label}</BaseField.Label>
-      {children}
-      {invalid ? (
-        <BaseField.Error className={messageClassName} match>
-          {errorMark}
-          {error}
-        </BaseField.Error>
-      ) : (
-        <BaseField.Description className={messageClassName}>
-          {help}
-        </BaseField.Description>
-      )}
-    </BaseField.Root>
+    <FieldConditionContext value={{ invalid, disabled }}>
+      <BaseField.Root
+        ref={rootReference}
+        className={className}
+        invalid={invalid}
+        disabled={disabled}
+        {...{ [fieldMarker]: "" }}
+        data-invalid={invalid ? "" : undefined}
+        data-disabled={disabled ? "" : undefined}
+        onAnimationEnd={(event) => {
+          if (event.target !== event.currentTarget) {
+            event.currentTarget.removeAttribute("data-shaking");
+          }
+        }}
+      >
+        <BaseField.Label className={labelClassName}>{label}</BaseField.Label>
+        {children}
+        {invalid ? (
+          <BaseField.Error className={messageClassName} match>
+            {errorMark}
+            {error}
+          </BaseField.Error>
+        ) : (
+          <BaseField.Description className={messageClassName}>
+            {help}
+          </BaseField.Description>
+        )}
+      </BaseField.Root>
+    </FieldConditionContext>
   );
 }
