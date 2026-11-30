@@ -93,6 +93,8 @@ The first tranche is ten primitives, chosen because together they build the two 
 
 The second tranche is the overlay and navigation primitives: dialog, popover, tooltip, tabs, accordion, toast, combobox, menu.
 
+The third tranche is further primitives from shadcn/ui's list that neither tranche above names: badge, separator, avatar, skeleton, progress, slider, toggle, toggle group, one-time-code input, kbd.
+
 shadcn/ui's component list is the reference for which primitives the catalogue eventually contains. It is a list of what to build and nothing more: its look, its code and its API are not taken from it.
 
 The house design language is settled first, in DESIGN.md with tokens and motion tokens, and proven on three components (button, field with text input, stepper) before the other seven are built.

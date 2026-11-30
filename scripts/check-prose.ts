@@ -13,6 +13,7 @@ const allowedFolders = [
   "docs/principles/",
   "docs/agents/",
   ".impeccable/",
+  ".changeset/",
 ];
 
 function isAllowedProse(filePath: string) {
