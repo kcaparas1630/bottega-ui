@@ -1,0 +1,189 @@
+import { useState } from "react";
+import { afterEach, expect, test } from "vitest";
+import { commands, userEvent } from "vitest/browser";
+import { render } from "vitest-browser-react";
+import "../../../tokens/tests/test-host.css";
+import { Button } from "../../button";
+import { Field, TextInput } from "../index";
+
+test("a text input is found by its field's label and described by its help text", async () => {
+  const screen = await render(
+    <Field label="Email" help="For the delivery updates">
+      <TextInput defaultValue="maria@okafor.es" />
+    </Field>,
+  );
+
+  await expect
+    .element(screen.getByRole("textbox", { name: "Email" }))
+    .toHaveAccessibleDescription("For the delivery updates");
+});
+
+test("a field with an error marks its input invalid and describes it by the error instead of the help text", async () => {
+  const screen = await render(
+    <Field
+      label="Email"
+      help="For the delivery updates"
+      error="Add the ending, like name@example.com"
+    >
+      <TextInput defaultValue="maria@okafor" />
+    </Field>,
+  );
+  const input = screen.getByRole("textbox", { name: "Email" });
+
+  await expect.element(input).toHaveAttribute("aria-invalid", "true");
+  await expect
+    .element(input)
+    .toHaveAccessibleDescription("Add the ending, like name@example.com");
+});
+
+test("a disabled field cannot be reached with Tab or typed into", async () => {
+  const screen = await render(
+    <>
+      <Field label="Country" help="Delivery is within Spain only" disabled>
+        <TextInput defaultValue="Spain" />
+      </Field>
+      <Field label="Postcode">
+        <TextInput defaultValue="28004" />
+      </Field>
+    </>,
+  );
+  const country = screen.getByRole("textbox", { name: "Country" });
+
+  await userEvent.tab();
+  await expect
+    .element(screen.getByRole("textbox", { name: "Postcode" }))
+    .toHaveFocus();
+  await userEvent.type(country, "Portugal").catch(() => undefined);
+
+  await expect.element(country).toHaveValue("Spain");
+});
+
+test("a message appearing under a field does not change the field's height", async () => {
+  const screen = await render(
+    <div data-testid="field-frame" className="w-80">
+      <Field label="Postcode">
+        <TextInput defaultValue="28O04" />
+      </Field>
+    </div>,
+  );
+  const frame = screen.getByTestId("field-frame").element();
+  const heightWithoutMessage = frame.getBoundingClientRect().height;
+
+  await screen.rerender(
+    <div data-testid="field-frame" className="w-80">
+      <Field label="Postcode" error="Use digits only">
+        <TextInput defaultValue="28O04" />
+      </Field>
+    </div>,
+  );
+
+  expect(frame.getBoundingClientRect().height).toBe(heightWithoutMessage);
+});
+
+function DeliveryForm() {
+  const [email, setEmail] = useState("maria@okafor");
+  const [error, setError] = useState<string>();
+
+  return (
+    <form
+      noValidate
+      onSubmit={(event) => {
+        event.preventDefault();
+        setError(
+          email.includes(".")
+            ? undefined
+            : "Add the ending, like name@example.com",
+        );
+      }}
+    >
+      <Field label="Email" error={error}>
+        <TextInput
+          value={email}
+          onChange={(event) => {
+            setEmail(event.target.value);
+          }}
+        />
+      </Field>
+      <Button type="submit" variant="primary">
+        Continue to payment
+      </Button>
+    </form>
+  );
+}
+
+function isShaking(input: Element) {
+  return input
+    .getAnimations()
+    .some(
+      (animation) =>
+        animation instanceof CSSAnimation &&
+        animation.animationName === "field-shake",
+    );
+}
+
+afterEach(async () => {
+  await commands.emulateMotionPreference("no-preference");
+});
+
+test("a failed submit shakes the invalid input, and every further failed submit shakes it again", async () => {
+  const screen = await render(<DeliveryForm />);
+  const input = screen.getByRole("textbox", { name: "Email" }).element();
+  const submit = screen.getByRole("button", { name: "Continue to payment" });
+
+  await submit.click();
+  await expect.poll(() => isShaking(input)).toBe(true);
+  await expect.poll(() => isShaking(input), { timeout: 1000 }).toBe(false);
+
+  await submit.click();
+  await expect.poll(() => isShaking(input)).toBe(true);
+});
+
+test("a failed submit does not shake the input when motion is reduced, but still shows the error", async () => {
+  await commands.emulateMotionPreference("reduce");
+  const screen = await render(<DeliveryForm />);
+  const input = screen.getByRole("textbox", { name: "Email" });
+
+  await screen.getByRole("button", { name: "Continue to payment" }).click();
+
+  await expect
+    .element(input)
+    .toHaveAccessibleDescription("Add the ending, like name@example.com");
+  expect(isShaking(input.element())).toBe(false);
+});
+
+test("an error stays while the value is still wrong and clears once a submit finds it fixed", async () => {
+  const screen = await render(<DeliveryForm />);
+  const input = screen.getByRole("textbox", { name: "Email" });
+  const submit = screen.getByRole("button", { name: "Continue to payment" });
+
+  await submit.click();
+  await userEvent.type(input, "@");
+  await expect.element(input).toHaveAttribute("aria-invalid", "true");
+
+  await userEvent.clear(input);
+  await userEvent.type(input, "maria@okafor.es");
+  await submit.click();
+
+  await expect.element(input).not.toHaveAttribute("aria-invalid");
+});
+
+test("every state of the field passes an accessibility scan", async () => {
+  const { default: axe } = await import("axe-core");
+  const screen = await render(
+    <div className="grid w-96 gap-4 bg-stone-ground p-6">
+      <Field label="Full name" help="As it appears on the parcel">
+        <TextInput defaultValue="Maria Okafor" />
+      </Field>
+      <Field label="Email" error="Add the ending, like name@example.com">
+        <TextInput defaultValue="maria@okafor" />
+      </Field>
+      <Field label="Country" help="Delivery is within Spain only" disabled>
+        <TextInput defaultValue="Spain" />
+      </Field>
+    </div>,
+  );
+
+  const results = await axe.run(screen.container);
+
+  expect(results.violations).toEqual([]);
+});

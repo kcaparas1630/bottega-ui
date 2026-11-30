@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { render } from "vitest-browser-react";
-import "./test-host.css";
+import "./installed-host.css";
 
 test("text set in the house face loads Schibsted Grotesk from the package", async () => {
   const screen = await render(<p className="font-house">Delivery</p>);
