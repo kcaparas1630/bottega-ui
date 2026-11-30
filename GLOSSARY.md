@@ -1,0 +1,85 @@
+# Reusable Components
+
+A versioned package of deliberately designed React components, and the language used to plan and discuss it.
+
+## Language
+
+**Host app**:
+An application that installs the package and renders its components.
+_Avoid_: Consumer, client app, downstream project
+
+**Catalogue**:
+The full planned set of components the package offers.
+_Avoid_: Library (ambiguous with the package itself), kit, collection
+
+**Tranche**:
+A batch of catalogue components planned, built and released together.
+_Avoid_: Phase, milestone, wave
+
+**Primitive**:
+A self-contained component that handles one interaction or one piece of display and is useful on its own, such as a button, an input, a stepper or a carousel.
+_Avoid_: Base component, atom, element, widget
+
+**Pattern**:
+A composition of primitives that solves a recurring task inside an app, such as an auth form or a data table.
+_Avoid_: Block, template, module
+
+**Section**:
+A composition of primitives that forms one full-width band of a marketing page, such as a hero or a pricing block.
+_Avoid_: Block, slice
+
+**Motion token**:
+A named duration, easing or distance that all component motion is drawn from.
+_Avoid_: Animation constant, timing variable
+
+**Behaviour layer**:
+The unstyled logic and accessibility that every component is built on, shared by all host apps and delivered through the package.
+_Avoid_: Headless (ambiguous with the customisation option), core, logic layer
+
+**Styled component**:
+A component as the package offers it: the behaviour layer plus the house design and motion.
+_Avoid_: Themed component, skin
+
+**Eject**:
+To copy one styled component's source into a host app, which from then on owns and edits that copy while still taking behaviour from the package.
+_Avoid_: Headless mode, fork, copy-paste, customise
+
+**Customisation ladder**:
+The ordered ways a host app changes a styled component: tokens, then variants and props, then class and slot overrides, then eject.
+_Avoid_: Override levels, escape hatches
+
+**Family**:
+A group of related components that share a purpose, such as the button family.
+_Avoid_: Category, group, set
+
+**Variant**:
+A member of a family that differs in role or emphasis, such as primary, quiet or destructive.
+_Avoid_: Style, type, flavour
+
+**Treatment**:
+An expressive rendering of a component, such as a magnetic or shimmer button, that draws from the same tokens as the rest of its family.
+_Avoid_: Effect, showpiece, fancy variant
+
+**House design language**:
+The single visual and motion character every styled component shares.
+_Avoid_: Theme (that is what a host app sets through tokens), world, look
+
+**AI slop**:
+UI made of defaults nobody chose.
+_Avoid_: Generic, templated, boring
+
+**Release gate**:
+The five checks every component must pass before release: no reflex look, every state designed, motion has a reason, passes the tools, holds up next to its neighbours.
+_Avoid_: Quality bar, checklist, review
+
+**Composition**:
+A hand-built example screen on the catalogue site that places several components together, such as a checkout stepper, to judge whether they belong together.
+_Avoid_: Demo, example page, canvas
+
+**Catalogue site**:
+The site where the catalogue is browsed, with one page per family and a set of compositions.
+_Avoid_: Docs, library, storybook, playground
+
+**Slice**:
+One sub-folder of a family holding a single component with its own code: the base component, a treatment, or a distinct member such as an icon button. A slice is the unit that gets ejected.
+_Avoid_: Sub-component, module, variant folder
