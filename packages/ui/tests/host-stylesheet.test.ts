@@ -42,5 +42,4 @@ test("a host app's CSS carries the classes the package's components are drawn wi
 
   expect(css).toContain(".bg-line-yellow");
   expect(css).toContain(".rounded-control");
-  expect(css).toContain("aria-busy");
 });

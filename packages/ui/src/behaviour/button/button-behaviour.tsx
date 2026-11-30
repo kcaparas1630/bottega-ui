@@ -1,21 +1,25 @@
 import { Button as BaseButton } from "@base-ui/react/button";
 import type { ComponentProps } from "react";
 
-export type PressableProperties = ComponentProps<"button"> & {
+export type ButtonBehaviourProperties = ComponentProps<"button"> & {
   loading?: boolean;
 };
 
-export function Pressable({
+export function ButtonBehaviour({
   loading = false,
   disabled = false,
   ...properties
-}: PressableProperties) {
+}: ButtonBehaviourProperties) {
+  const ignoresPresses = disabled || loading;
+
   return (
     <BaseButton
       {...properties}
-      disabled={disabled || loading}
+      disabled={ignoresPresses}
       focusableWhenDisabled={loading}
       aria-busy={loading || undefined}
+      data-disabled={ignoresPresses ? "" : undefined}
+      data-loading={loading ? "" : undefined}
     />
   );
 }

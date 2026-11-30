@@ -2,7 +2,7 @@ import { expect, test } from "vitest";
 import { userEvent, type Locator } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import "../../../tokens/tests/test-host.css";
-import { Button, type ButtonVariant } from "../index";
+import { Button, buttonVariants } from "../index";
 
 type ButtonState = {
   name: string;
@@ -11,12 +11,10 @@ type ButtonState = {
   reach?: (button: Locator) => Promise<void>;
 };
 
-const variants: ButtonVariant[] = ["primary", "quiet", "destructive"];
-
 const states: ButtonState[] = [
-  { name: "default" },
-  { name: "hover", reach: (button) => userEvent.hover(button) },
-  { name: "focus", reach: () => userEvent.tab() },
+  { name: "at rest" },
+  { name: "hovered", reach: (button) => userEvent.hover(button) },
+  { name: "focused", reach: () => userEvent.tab() },
   {
     name: "pressed",
     reach: async () => {
@@ -27,17 +25,17 @@ const states: ButtonState[] = [
   { name: "disabled", properties: { disabled: true } },
   { name: "loading", properties: { loading: true }, label: "Saving" },
   {
-    name: "long text",
+    name: "given a long label",
     label: "Continue to payment and confirm the delivery address",
   },
 ];
 
-for (const variant of variants) {
+for (const variant of buttonVariants) {
   for (const state of states) {
-    test(`a ${variant} button looks right when ${state.name}`, async () => {
+    test(`a ${variant} button looks as designed when ${state.name}`, async () => {
       const screen = await render(
         <div
-          className={`w-72 bg-stone-ground p-4 ${state.name === "hover" ? "" : "pointer-events-none"}`}
+          className={`w-72 bg-stone-ground p-4 ${state.name === "hovered" ? "" : "pointer-events-none"}`}
           data-testid="stage"
         >
           <Button variant={variant} {...state.properties}>
@@ -49,7 +47,7 @@ for (const variant of variants) {
 
       await expect
         .element(screen.getByTestId("stage"))
-        .toMatchScreenshot(`${variant}-${state.name.replace(" ", "-")}`);
+        .toMatchScreenshot(`${variant}-${state.name.replaceAll(" ", "-")}`);
 
       await userEvent.keyboard("[/Space]");
     });

@@ -1,1 +1,4 @@
-export { Pressable, type PressableProperties } from "./pressable";
+export {
+  ButtonBehaviour,
+  type ButtonBehaviourProperties,
+} from "./button-behaviour";
