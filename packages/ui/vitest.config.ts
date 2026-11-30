@@ -2,7 +2,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { playwright } from "@vitest/browser-playwright";
 import { defineConfig } from "vitest/config";
 
-const chromium = {
+const chromiumRunner = {
   enabled: true,
   provider: playwright(),
   headless: true,
@@ -26,7 +26,7 @@ export default defineConfig({
         test: {
           name: "browser",
           include: ["src/**/*.browser.test.tsx"],
-          browser: chromium,
+          browser: chromiumRunner,
         },
       },
       {
@@ -34,7 +34,7 @@ export default defineConfig({
         test: {
           name: "screenshots",
           include: ["src/**/*.screenshot.test.tsx"],
-          browser: chromium,
+          browser: chromiumRunner,
         },
       },
     ],

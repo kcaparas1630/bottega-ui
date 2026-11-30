@@ -9,7 +9,7 @@ const stepsInsideContainer = [
   "npm install --global bun@1.2.18 > /dev/null",
   "bun install --frozen-lockfile",
   "bun run build",
-  `cd packages/ui && bunx vitest run --project screenshots --passWithNoTests${updating ? " --update" : ""}`,
+  `bun run --cwd packages/ui test:screenshots${updating ? " --update" : ""}`,
 ].join(" && ");
 
 execFileSync(

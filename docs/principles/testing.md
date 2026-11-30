@@ -21,7 +21,7 @@ Only rules that need a reviewer's judgment are written here.
 
 ## Each check uses the tool that can see it
 
-**We want**: keyboard, focus and accessibility checks in a real browser, a screenshot of every designed state, and Jest only for logic that needs no browser, such as tokens and our own lint rules.
+**We want**: keyboard, focus and accessibility checks in a real browser, a screenshot of every designed state, and a Node test only for logic that needs no browser, such as the host stylesheet and our own lint rules (ADR 0006).
 **We don't want**: keyboard or focus behaviour tested in a simulated DOM, or a screenshot standing in for a behaviour test.
 **Checked by**: the review agent.
 

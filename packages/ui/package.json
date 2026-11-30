@@ -25,7 +25,7 @@
   "scripts": {
     "build": "tsdown",
     "test": "vitest run --project host --project browser",
-    "test:screenshots": "vitest run --project screenshots"
+    "test:screenshots": "vitest run --project screenshots --passWithNoTests"
   },
   "peerDependencies": {
     "react": ">=19",

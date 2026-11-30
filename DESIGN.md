@@ -17,7 +17,7 @@ The source is Bob Noorda's signage for the Milan Metro, 1964: one coloured band 
 
 The world lends four things only: type, palette, density and the line. It never supplies layout, navigation or controls. A button is a button and an input is an input, sized and weighted like signage so they read at a glance: 48px tall, 2px ink borders, labels at weight 700. The surface is flat. There are no shadows, no gradients and no decoration that does not carry state.
 
-Motion follows the same grammar in three parts. **Depart:** a control answers a pointer or key immediately. **Travel:** progress moves along the line at a steady speed. **Arrive:** it slows into the stop, and the stop marker settles. Exits are quicker than entrances. Under reduced motion every change is an instant swap and the line fills without travelling. Durations, easings and distances are `[to be resolved during implementation]` as motion tokens.
+Motion follows the same grammar in three parts. **Depart:** a control answers a pointer or key immediately. **Travel:** progress moves along the line at a steady speed. **Arrive:** it slows into the stop, and the stop marker settles. Exits are quicker than entrances. Under reduced motion every change is an instant swap and the line fills without travelling. The motion tokens are provisional until proven on button, field and stepper: depart 80ms, quick 150ms, travel 520ms on a steady-then-slowing curve (`cubic-bezier(0.3, 0.3, 0.12, 1)`), arrive 260ms with a small overshoot (`cubic-bezier(0.34, 1.36, 0.64, 1)`), return 260ms, and a settling curve (`cubic-bezier(0.22, 1, 0.36, 1)`) for everything else. Distances are `[to be resolved during implementation]`.
 
 The author confirmed four outcomes this system must avoid: reading as a costume, reading as a restyled default kit, being too loud for a serious app, and being too quiet to recognise.
 
@@ -54,7 +54,7 @@ A stone ground and near-black ink carry almost everything; one yellow does the m
 - **Panel White** (#FFFFFF): input fills, panels, the quiet button, the gap inside the focus ring.
 - **Sign Ink** (#171715): text, every control border, the edge on every yellow shape, the focus ring, the pressed state of the primary button (white label, 17.95:1). 15.14:1 on stone.
 - **Timetable Grey** (#55554E): help text, step status, secondary labels. 6.33:1 on stone, 7.51:1 on white.
-- **Ahead Grey** (#A9A9A1): the part of a line not yet travelled and the ring of an upcoming stop. It measures 1.99:1 on stone, below the 3:1 a meaningful graphic needs. It must darken to at least #85857D (3.13:1) before release. `[to be resolved during implementation]`
+- **Ahead Grey** (#85857D): the part of a line not yet travelled and the ring of an upcoming stop. It measures 3.13:1 on stone, the 3:1 a meaningful graphic needs. Darkened from the sketch's #A9A9A1 (1.99:1); provisional until proven on the stepper.
 - **Disabled Fill** (#D9D9D2) with **Disabled Border** (#8A8A82): disabled inputs and buttons, with Timetable Grey text (5.30:1).
 
 A dark theme has not been designed. `[to be resolved during implementation]`
