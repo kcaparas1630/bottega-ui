@@ -1,6 +1,18 @@
+import path from "node:path";
 import tailwindcss from "@tailwindcss/vite";
 import { playwright } from "@vitest/browser-playwright";
 import { defineConfig } from "vitest/config";
+
+const publicEntryPointsInSource = {
+  "@bottega/ui/behaviour": path.resolve(
+    import.meta.dirname,
+    "src/behaviour/index.ts",
+  ),
+  "@bottega/ui/tokens": path.resolve(
+    import.meta.dirname,
+    "src/tokens/index.ts",
+  ),
+};
 
 const chromiumRunner = {
   enabled: true,
@@ -46,6 +58,7 @@ export default defineConfig({
         extends: true,
         test: {
           name: "browser",
+          alias: publicEntryPointsInSource,
           include: ["src/**/*.browser.test.tsx"],
           browser: chromiumRunner,
         },
@@ -54,6 +67,7 @@ export default defineConfig({
         extends: true,
         test: {
           name: "screenshots",
+          alias: publicEntryPointsInSource,
           include: ["src/**/*.screenshot.test.tsx"],
           browser: stillChromiumRunner,
         },

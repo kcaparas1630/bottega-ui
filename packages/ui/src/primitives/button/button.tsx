@@ -1,8 +1,8 @@
 import {
   ButtonBehaviour,
   type ButtonBehaviourProperties,
-} from "../../behaviour/button";
-import { mergeClasses } from "../../tokens";
+} from "@bottega/ui/behaviour";
+import { mergeClasses } from "@bottega/ui/tokens";
 
 export const buttonVariants = ["quiet", "primary", "destructive"] as const;
 
