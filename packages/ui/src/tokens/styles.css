@@ -55,6 +55,7 @@
   --motion-arrive-from: 0.84;
   --motion-loading-turn: 800ms;
   --motion-shake: 280ms;
+  --motion-arrow-depart: 3px;
   --motion-shake-reach: 6px;
   --motion-shake-settle: 4px;
 

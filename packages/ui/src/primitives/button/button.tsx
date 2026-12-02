@@ -8,12 +8,17 @@ export const buttonVariants = ["quiet", "primary", "destructive"] as const;
 
 export type ButtonVariant = (typeof buttonVariants)[number];
 
-export type ButtonProperties = ButtonBehaviourProperties & {
-  variant?: ButtonVariant | undefined;
-};
+export type ButtonProperties = ButtonBehaviourProperties &
+  (
+    | {
+        variant?: "primary" | "quiet" | undefined;
+        forward?: boolean | undefined;
+      }
+    | { variant: "destructive"; forward?: false | undefined }
+  );
 
 const shape =
-  "inline-flex min-h-12 cursor-pointer items-center justify-center gap-2.5 rounded-control border-2 border-sign-ink px-[22px] py-2.5 text-center font-house text-base leading-tight font-bold transition-[background-color,color,translate] duration-(--motion-quick) ease-(--ease-settle) focus-visible:focus-ring not-data-disabled:active:translate-y-px not-data-disabled:active:duration-(--motion-depart) motion-reduce:transition-none data-loading:cursor-progress data-disabled:not-data-loading:cursor-not-allowed data-disabled:not-data-loading:border-disabled-border data-disabled:not-data-loading:bg-disabled-fill data-disabled:not-data-loading:text-timetable-grey";
+  "group/button inline-flex min-h-12 cursor-pointer items-center justify-center gap-2.5 rounded-control border-2 border-sign-ink px-[22px] py-2.5 text-center font-house text-base leading-tight font-bold transition-[background-color,color,translate] duration-(--motion-quick) ease-(--ease-settle) focus-visible:focus-ring not-data-disabled:active:translate-y-px not-data-disabled:active:duration-(--motion-depart) motion-reduce:transition-none data-loading:cursor-progress data-disabled:not-data-loading:cursor-not-allowed data-disabled:not-data-loading:border-disabled-border data-disabled:not-data-loading:bg-disabled-fill data-disabled:not-data-loading:text-timetable-grey";
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary:
@@ -42,9 +47,29 @@ function LoadingMark() {
   );
 }
 
+function ForwardArrow() {
+  return (
+    <svg
+      data-forward-arrow=""
+      className="size-[18px] shrink-0 transition-[translate] duration-(--motion-depart) ease-(--ease-settle) motion-safe:group-hover/button:translate-x-(--motion-arrow-depart) motion-safe:group-hover/button:duration-(--motion-quick) motion-safe:group-active/button:translate-x-(--motion-arrow-depart) group-data-disabled/button:translate-x-0!"
+      viewBox="0 0 18 18"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M2 9h13m-5-5 5 5-5 5"
+        stroke="currentColor"
+        strokeWidth="2.25"
+        strokeLinecap="square"
+      />
+    </svg>
+  );
+}
+
 export function Button({
   variant = "quiet",
   loading = false,
+  forward = false,
   className,
   children,
   ...properties
@@ -58,6 +83,7 @@ export function Button({
     >
       {loading && <LoadingMark />}
       {children}
+      {forward && <ForwardArrow />}
     </ButtonBehaviour>
   );
 }
