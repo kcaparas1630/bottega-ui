@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { expect, test, vi } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import { commands, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import "../../../tokens/tests/test-host.css";
@@ -135,6 +135,10 @@ test("a hovered quiet button visibly changes from rest yet stays lighter than th
   );
 });
 
+afterEach(async () => {
+  await commands.emulateMotionPreference("no-preference");
+});
+
 function arrowOf(button: Element) {
   const arrow = button.querySelector("[data-forward-arrow]");
   if (!arrow) {
@@ -180,7 +184,37 @@ test("a forward button's arrow stays still when motion is reduced", async () => 
   await new Promise((resolve) => setTimeout(resolve, 300));
 
   expect(leftEdgeOf(arrow)).toBe(atRest);
-  await commands.emulateMotionPreference("no-preference");
+});
+
+test("a forward button's arrow departs while the button is held down with the keyboard", async () => {
+  const screen = await render(
+    <Button variant="primary" forward>
+      Continue to payment
+    </Button>,
+  );
+  const arrow = arrowOf(screen.getByRole("button").element());
+  const atRest = leftEdgeOf(arrow);
+
+  await userEvent.tab();
+  await userEvent.keyboard("[Space>]");
+  await expect.poll(() => leftEdgeOf(arrow) - atRest).toBe(3);
+  await userEvent.keyboard("[/Space]");
+});
+
+test("a disabled forward button's arrow stays still when hovered", async () => {
+  const screen = await render(
+    <Button variant="primary" forward disabled>
+      Continue to payment
+    </Button>,
+  );
+  const button = screen.getByRole("button", { name: "Continue to payment" });
+  const arrow = arrowOf(button.element());
+  const atRest = leftEdgeOf(arrow);
+
+  await userEvent.hover(button, { force: true });
+  await new Promise((resolve) => setTimeout(resolve, 300));
+
+  expect(leftEdgeOf(arrow)).toBe(atRest);
 });
 
 function loadingLineOf(button: Element) {
