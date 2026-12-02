@@ -534,6 +534,74 @@ test("a done stop's button name starts with the label and status it shows, so it
   expect(button.getAttribute("aria-label")).toMatch(/^Cart, Done, /);
 });
 
+function stopStates(container: Element) {
+  return [...container.querySelectorAll("li")].map((stop) => ({
+    state: stop.getAttribute("data-state"),
+    status: stop.textContent.replace(
+      /^.*?(Done|In progress|Next|Later)$/,
+      "$1",
+    ),
+  }));
+}
+
+test("a stepper that remembers how far it reached keeps the stops between there and the current one done, and calls the first stop ahead next", async () => {
+  const screen = await render(
+    <Stepper steps={checkout} current={1} reached={3} />,
+  );
+
+  expect(stopStates(screen.container)).toEqual([
+    { state: "done", status: "Done" },
+    { state: "current", status: "In progress" },
+    { state: "done", status: "Done" },
+    { state: "ahead", status: "Next" },
+  ]);
+});
+
+test("a done stop ahead of the current one can be returned to, while the reached stop itself cannot", async () => {
+  const chosen: number[] = [];
+  const screen = await render(
+    <Stepper
+      steps={checkout}
+      current={1}
+      reached={3}
+      onReturn={(index) => chosen.push(index)}
+    />,
+  );
+
+  await screen
+    .getByRole("button", { name: "Payment, Done, return to this step" })
+    .click();
+
+  expect(screen.container.querySelectorAll("button")).toHaveLength(2);
+  expect(chosen).toEqual([2]);
+});
+
+test("the line is travelled only up to the current stop, even when stops ahead are done", async () => {
+  const screen = await render(
+    <Stepper steps={checkout} current={1} reached={3} />,
+  );
+  const travelled = [...screen.container.querySelectorAll("li")].map(
+    (stop) =>
+      stop.querySelector("[data-travelled]") !== null ||
+      stop.querySelector("[aria-hidden] > span") === null,
+  );
+
+  expect(travelled).toEqual([true, false, false, true]);
+});
+
+test("a reached stop behind the current one is ignored", async () => {
+  const screen = await render(
+    <Stepper steps={checkout} current={2} reached={0} />,
+  );
+
+  expect(stopStates(screen.container).map((stop) => stop.state)).toEqual([
+    "done",
+    "done",
+    "current",
+    "ahead",
+  ]);
+});
+
 test("a done stop's name contains its visible text as axe reads it", async () => {
   const { default: axe } = await import("axe-core");
   const screen = await render(
@@ -546,4 +614,25 @@ test("a done stop's name contains its visible text as axe reads it", async () =>
   });
 
   expect(results.violations).toEqual([]);
+});
+
+test("a done stop ahead of the current one is outlined, so yellow stays behind the person", async () => {
+  const screen = await render(
+    <Stepper steps={checkout} current={1} reached={3} />,
+  );
+  const marks = [...screen.container.querySelectorAll("li")].map((stop) =>
+    stop.querySelector("[aria-hidden='true']:not(:has(> span))"),
+  );
+  const fillOf = (index: number) => {
+    const mark = marks[index];
+    if (!mark) {
+      throw new Error("The stop has no mark.");
+    }
+
+    return getComputedStyle(mark).backgroundColor;
+  };
+
+  expect(fillOf(2)).not.toBe(fillOf(0));
+  expect(fillOf(2)).toBe(fillOf(3));
+  expect(marks[2]?.querySelector("svg")).not.toBeNull();
 });

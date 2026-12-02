@@ -64,7 +64,7 @@ A dark theme has not been designed. `[to be resolved during implementation]`
 
 **The Ink Edge Rule.** Yellow never stands alone on a light surface. Every yellow shape (button, line, stop) carries a 2px Sign Ink edge, because yellow against stone is 1.51:1 and the edge is what makes the shape visible.
 
-**The Travelled Rule.** On a line, yellow means behind you and grey means ahead. No third colour appears on a line.
+**The Travelled Rule.** On a line, yellow means behind you and grey means ahead. No third colour appears on a line. A done stop ahead of the current one, left there when a person returns to an earlier step, keeps its ink check on a white mark: never yellow.
 
 **The Forward Rule.** Yellow is spent on the one action that moves a person forward. A screen has one yellow button. An action that destroys something is Signal Red with a white label, and its label names what it destroys. Everything else is ink on white, which is why a button with no variant chosen is the quiet one.
 

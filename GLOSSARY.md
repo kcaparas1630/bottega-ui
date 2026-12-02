@@ -92,6 +92,9 @@ _Avoid_: Track, bar, rail, progress bar
 One step's place on a line, drawn as a ring. A stop is done, current or ahead; an ahead stop is next or later.
 _Avoid_: Node, dot, marker, bullet
 
+**Reached**:
+The furthest stop a person has arrived at on a line. After returning to an earlier stop, the stops before the reached one stay done, even those ahead of the current stop, while the line stays travelled only up to the current stop. A done stop ahead of the current one is drawn with its ink check on white, so yellow stays behind the person.
+_Avoid_: Visited, max step, high-water mark
 **Done mark**:
 The ink check that means done or chosen, wherever it appears: a done stop, a corrected field, a checked box, a chosen option.
 _Avoid_: Tick, success icon, valid icon
