@@ -36,7 +36,7 @@ function LoadingMark() {
       className="absolute inset-x-3 bottom-1.5 h-[3px] overflow-hidden rounded-full motion-safe:bg-current/25"
       aria-hidden="true"
     >
-      <span className="block h-full w-1/3 rounded-full bg-current motion-safe:animate-loading-travel motion-reduce:w-full" />
+      <span className="block h-full w-1/3 rounded-full bg-current motion-safe:animate-loading-travel motion-reduce:w-full motion-reduce:animate-loading-fade" />
     </span>
   );
 }

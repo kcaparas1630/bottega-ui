@@ -253,21 +253,60 @@ test("a loading primary keeps its resting fill and shows a mark travelling along
     .toBeGreaterThan(0);
 });
 
-test("a loading button's mark is still and spans the button when motion is reduced", async () => {
+function placeAndSizeOf(element: Element) {
+  const { left, top, width, height } = element.getBoundingClientRect();
+
+  return { left, top, width, height };
+}
+
+async function renderLoadingWithReducedMotion() {
   await commands.emulateMotionPreference("reduce");
   const screen = await render(
     <Button variant="primary" loading>
       Placing order
     </Button>,
   );
-  const loading = screen
-    .getByRole("button", { name: "Placing order" })
-    .element();
-  const mark = loadingMarkOf(loading);
-  const travelling = mark?.firstElementChild;
-
-  expect(mark?.getAnimations({ subtree: true })).toEqual([]);
-  expect(travelling?.getBoundingClientRect().width).toBe(
-    mark?.getBoundingClientRect().width,
+  const mark = loadingMarkOf(
+    screen.getByRole("button", { name: "Placing order" }).element(),
   );
+  const travelling = mark?.firstElementChild;
+  if (!mark || !travelling) {
+    throw new Error("The loading button has no mark.");
+  }
+
+  return { mark, travelling };
+}
+
+test("a loading button's mark spans the button and keeps its place and size when motion is reduced", async () => {
+  const { mark, travelling } = await renderLoadingWithReducedMotion();
+  const atFirst = placeAndSizeOf(travelling);
+
+  await new Promise((resolve) => setTimeout(resolve, 500));
+
+  expect(placeAndSizeOf(travelling)).toEqual(atFirst);
+  expect(travelling.getBoundingClientRect().width).toBe(
+    mark.getBoundingClientRect().width,
+  );
+});
+
+test("a loading button's mark fades in and out instead of standing still when motion is reduced", async () => {
+  const { mark } = await renderLoadingWithReducedMotion();
+  const animations = mark.getAnimations({ subtree: true });
+  const animatedProperties = animations.flatMap((animation) =>
+    animation.effect instanceof KeyframeEffect
+      ? animation.effect
+          .getKeyframes()
+          .flatMap((keyframe) =>
+            Object.keys(keyframe).filter(
+              (key) =>
+                !["offset", "easing", "composite", "computedOffset"].includes(
+                  key,
+                ),
+            ),
+          )
+      : [],
+  );
+
+  expect(animations.length).toBeGreaterThan(0);
+  expect(new Set(animatedProperties)).toEqual(new Set(["opacity"]));
 });
