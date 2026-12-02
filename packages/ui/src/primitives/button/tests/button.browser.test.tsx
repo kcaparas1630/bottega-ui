@@ -182,3 +182,53 @@ test("a forward button's arrow stays still when motion is reduced", async () => 
   expect(leftEdgeOf(arrow)).toBe(atRest);
   await commands.emulateMotionPreference("no-preference");
 });
+
+function loadingLineOf(button: Element) {
+  return button.querySelector("[data-loading-line]");
+}
+
+test("a loading primary keeps its resting fill and shows a line travelling along its bottom", async () => {
+  const screen = await render(
+    <div className="flex gap-3">
+      <Button variant="primary">Continue to payment</Button>
+      <Button variant="primary" loading>
+        Placing order
+      </Button>
+    </div>,
+  );
+  const resting = screen
+    .getByRole("button", { name: "Continue to payment" })
+    .element();
+  const loading = screen
+    .getByRole("button", { name: "Placing order" })
+    .element();
+  const line = loadingLineOf(loading);
+
+  expect(getComputedStyle(loading).backgroundColor).toBe(
+    getComputedStyle(resting).backgroundColor,
+  );
+  expect(line?.closest("[aria-hidden='true']")).not.toBeNull();
+  expect(line?.getAnimations({ subtree: true }).length ?? 0).toBeGreaterThan(0);
+});
+
+test("a loading button's line holds still, part way along, when motion is reduced", async () => {
+  await commands.emulateMotionPreference("reduce");
+  const screen = await render(
+    <Button variant="primary" loading>
+      Placing order
+    </Button>,
+  );
+  const loading = screen
+    .getByRole("button", { name: "Placing order" })
+    .element();
+  const line = loadingLineOf(loading);
+  const travelling = line?.firstElementChild;
+
+  expect(line?.getAnimations({ subtree: true })).toEqual([]);
+  const travelledWidth = travelling?.getBoundingClientRect().width ?? 0;
+  const lineWidth = line?.getBoundingClientRect().width ?? 0;
+
+  expect(travelledWidth).toBeGreaterThan(0);
+  expect(travelledWidth).toBeLessThan(lineWidth);
+  await commands.emulateMotionPreference("no-preference");
+});
