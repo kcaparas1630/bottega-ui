@@ -323,3 +323,46 @@ test("stops are spaced by their labels, so a longer label gets a wider share of 
   expect(widthOf(1)).toBeGreaterThan(widthOf(0));
   expect(widthOf(1)).toBeGreaterThan(widthOf(2));
 });
+
+test("a stepper says nothing when it first appears, then announces the new step and its position when the step changes", async () => {
+  const screen = await render(<Stepper steps={checkout} current={1} />);
+  const announcement = screen.getByRole("status");
+
+  await expect.element(announcement).toBeInTheDocument();
+  expect(announcement.element().textContent).toBe("");
+
+  await screen.rerender(<Stepper steps={checkout} current={2} />);
+
+  await expect
+    .poll(() => announcement.element().textContent)
+    .toBe("Payment, step 3 of 4");
+  expect(isOnScreen(announcement.element())).toBe(false);
+});
+
+test("a stepper announces a step change in the language and word order it is given", async () => {
+  const spanish = ["Cesta", "Entrega", "Pago", "Revisión"];
+  const announcementName = (label: string, position: number, total: number) =>
+    `Paso ${String(position)} de ${String(total)}: ${label}`;
+  const screen = await render(
+    <Stepper steps={spanish} current={1} announcementName={announcementName} />,
+  );
+
+  await screen.rerender(
+    <Stepper steps={spanish} current={2} announcementName={announcementName} />,
+  );
+
+  await expect
+    .poll(() => screen.getByRole("status").element().textContent)
+    .toBe("Paso 3 de 4: Pago");
+});
+
+test("the behaviour layer keeps the announcement out of sight even when no styles are given", async () => {
+  const { StepperBehaviour } = await import("@bottega/ui/behaviour");
+  const screen = await render(
+    <StepperBehaviour steps={checkout} current={1} />,
+  );
+
+  await screen.rerender(<StepperBehaviour steps={checkout} current={2} />);
+
+  expect(isOnScreen(screen.getByRole("status").element())).toBe(false);
+});
