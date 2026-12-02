@@ -19,6 +19,7 @@ export type FieldBehaviourProperties = {
   className?: string | undefined;
   labelClassName?: string | undefined;
   messageClassName?: string | undefined;
+  errorClassName?: string | undefined;
   errorMark?: ReactNode;
   fixedMark?: ReactNode;
 };
@@ -110,12 +111,16 @@ export function FieldBehaviour({
   className,
   labelClassName,
   messageClassName,
+  errorClassName,
   errorMark,
   fixedMark,
 }: FieldBehaviourProperties) {
   const invalid = error !== undefined && error !== null && error !== false;
   const rootReference = useAnswerToFailedSubmit(invalid);
   const fixed = useFixedAfterInvalid(invalid);
+  const hasHelp =
+    help !== undefined && help !== null && help !== false && help !== "";
+  const errorRowClassName = errorClassName ?? messageClassName;
 
   return (
     <FieldConditionContext value={{ invalid, disabled }}>
@@ -136,15 +141,24 @@ export function FieldBehaviour({
       >
         <BaseField.Label className={labelClassName}>{label}</BaseField.Label>
         {children}
-        {invalid ? (
-          <BaseField.Error className={messageClassName} match>
-            {errorMark}
-            {error}
-          </BaseField.Error>
-        ) : (
+        {hasHelp && (
           <BaseField.Description className={messageClassName}>
             {fixed && fixedMark}
             {help}
+          </BaseField.Description>
+        )}
+        {invalid && (
+          <BaseField.Error className={errorRowClassName} match>
+            {errorMark}
+            {error}
+          </BaseField.Error>
+        )}
+        {!invalid && hasHelp && (
+          <span className={errorRowClassName} aria-hidden="true" />
+        )}
+        {!invalid && !hasHelp && (
+          <BaseField.Description className={messageClassName}>
+            {fixed && fixedMark}
           </BaseField.Description>
         )}
       </BaseField.Root>
