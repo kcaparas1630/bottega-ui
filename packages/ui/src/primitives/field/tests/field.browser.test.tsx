@@ -309,3 +309,59 @@ test("a host that sets the field clearance to the height of its pinned actions k
     )
     .toBe(true);
 });
+
+function fixedMarkOf(container: Element) {
+  return container.querySelector("[data-fixed-mark]");
+}
+
+test("a field shows the done mark beside its help once its error is fixed, but not when it first appears", async () => {
+  const screen = await render(
+    <Field label="Postcode" help="Sets the delivery cost">
+      <TextInput defaultValue="28004" />
+    </Field>,
+  );
+  expect(fixedMarkOf(screen.container)).toBeNull();
+
+  await screen.rerender(
+    <Field
+      label="Postcode"
+      help="Sets the delivery cost"
+      error="Use the five digits of the postcode"
+    >
+      <TextInput defaultValue="28O04" />
+    </Field>,
+  );
+  expect(fixedMarkOf(screen.container)).toBeNull();
+
+  await screen.rerender(
+    <Field label="Postcode" help="Sets the delivery cost">
+      <TextInput defaultValue="28004" />
+    </Field>,
+  );
+  const mark = fixedMarkOf(screen.container);
+
+  expect(mark).not.toBeNull();
+  expect(mark?.closest("[aria-hidden='true']")).not.toBeNull();
+  await expect
+    .element(screen.getByRole("textbox", { name: "Postcode" }))
+    .toHaveAccessibleDescription("Sets the delivery cost");
+});
+
+test("the done mark settles in without moving when motion is reduced", async () => {
+  await commands.emulateMotionPreference("reduce");
+  const screen = await render(
+    <Field label="Postcode" error="Use the five digits of the postcode">
+      <TextInput defaultValue="28O04" />
+    </Field>,
+  );
+
+  await screen.rerender(
+    <Field label="Postcode">
+      <TextInput defaultValue="28004" />
+    </Field>,
+  );
+
+  expect(fixedMarkOf(screen.container)?.getAnimations() ?? ["missing"]).toEqual(
+    [],
+  );
+});

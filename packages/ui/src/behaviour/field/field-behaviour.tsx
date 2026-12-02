@@ -1,7 +1,13 @@
 "use client";
 
 import { Field as BaseField } from "@base-ui/react/field";
-import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { FieldConditionContext } from "./field-context";
 
 export type FieldBehaviourProperties = {
@@ -14,6 +20,7 @@ export type FieldBehaviourProperties = {
   labelClassName?: string | undefined;
   messageClassName?: string | undefined;
   errorMark?: ReactNode;
+  fixedMark?: ReactNode;
 };
 
 const fieldAttribute = "data-bottega-field";
@@ -82,6 +89,18 @@ function useAnswerToFailedSubmit(invalid: boolean) {
   return rootReference;
 }
 
+function useFixedAfterInvalid(invalid: boolean) {
+  const [fixed, setFixed] = useState(false);
+  const [wasInvalid, setWasInvalid] = useState(invalid);
+
+  if (invalid !== wasInvalid) {
+    setWasInvalid(invalid);
+    setFixed(!invalid);
+  }
+
+  return fixed;
+}
+
 export function FieldBehaviour({
   label,
   help,
@@ -92,9 +111,11 @@ export function FieldBehaviour({
   labelClassName,
   messageClassName,
   errorMark,
+  fixedMark,
 }: FieldBehaviourProperties) {
   const invalid = error !== undefined && error !== null && error !== false;
   const rootReference = useAnswerToFailedSubmit(invalid);
+  const fixed = useFixedAfterInvalid(invalid);
 
   return (
     <FieldConditionContext value={{ invalid, disabled }}>
@@ -106,6 +127,7 @@ export function FieldBehaviour({
         {...{ [fieldAttribute]: "" }}
         data-invalid={invalid ? "" : undefined}
         data-disabled={disabled ? "" : undefined}
+        data-fixed={fixed ? "" : undefined}
         onAnimationEnd={(event) => {
           if (event.target !== event.currentTarget) {
             event.currentTarget.removeAttribute("data-shaking");
@@ -121,6 +143,7 @@ export function FieldBehaviour({
           </BaseField.Error>
         ) : (
           <BaseField.Description className={messageClassName}>
+            {fixed && fixedMark}
             {help}
           </BaseField.Description>
         )}

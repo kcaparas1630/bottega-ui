@@ -73,3 +73,23 @@ for (const state of states) {
       .toMatchScreenshot(`field-${state.name.replaceAll(" ", "-")}`);
   });
 }
+
+test("a field looks as designed once its error is fixed", async () => {
+  const stage = (error?: string) => (
+    <div
+      className="pointer-events-none w-80 bg-stone-ground p-4"
+      data-testid="stage"
+    >
+      <Field label="Postcode" help="Sets the delivery cost" error={error}>
+        <TextInput defaultValue="28004" />
+      </Field>
+    </div>
+  );
+  const screen = await render(stage("Use the five digits of the postcode"));
+
+  await screen.rerender(stage());
+
+  await expect
+    .element(screen.getByTestId("stage"))
+    .toMatchScreenshot("field-fixed");
+});
