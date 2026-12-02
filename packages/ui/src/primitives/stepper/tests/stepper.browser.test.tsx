@@ -366,3 +366,60 @@ test("the behaviour layer keeps the announcement out of sight even when no style
 
   expect(isOnScreen(screen.getByRole("status").element())).toBe(false);
 });
+
+test("a completed stepper in a narrow space says its steps are done instead of naming the last step", async () => {
+  const screen = await render(
+    <div className="w-80">
+      <Stepper steps={checkout} current={3} complete />
+    </div>,
+  );
+
+  expect(isOnScreen(screen.getByText("All 4 steps done").element())).toBe(true);
+  expect(screen.container.textContent).not.toContain("Step 4 of 4");
+});
+
+test("completing the last step is announced, in the language the stepper is given", async () => {
+  const screen = await render(<Stepper steps={checkout} current={3} />);
+
+  await screen.rerender(<Stepper steps={checkout} current={3} complete />);
+  await expect
+    .poll(() => screen.getByRole("status").element().textContent)
+    .toBe("All 4 steps done");
+
+  await screen.rerender(
+    <Stepper
+      steps={checkout}
+      current={3}
+      complete
+      completeName={(total) => `Los ${String(total)} pasos están hechos`}
+    />,
+  );
+  await expect
+    .poll(() => screen.getByRole("status").element().textContent)
+    .toBe("Los 4 pasos están hechos");
+});
+
+test("a narrow stepper can show only its position when the page heading already names the step", async () => {
+  const screen = await render(
+    <div className="w-80">
+      <Stepper steps={checkout} current={1} positionText="position only" />
+    </div>,
+  );
+  const deliveryOnScreen = screen
+    .getByText("Delivery", { exact: true })
+    .elements()
+    .filter((element) => isOnScreen(element));
+
+  expect(isOnScreen(screen.getByText("Step 2 of 4").element())).toBe(true);
+  expect(deliveryOnScreen).toHaveLength(0);
+});
+
+test("completing from an earlier step announces that the steps are done, not the last step", async () => {
+  const screen = await render(<Stepper steps={checkout} current={1} />);
+
+  await screen.rerender(<Stepper steps={checkout} current={1} complete />);
+
+  await expect
+    .poll(() => screen.getByRole("status").element().textContent)
+    .toBe("All 4 steps done");
+});

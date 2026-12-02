@@ -32,6 +32,7 @@ export type StepperProgress = {
   positionStop: Stop | undefined;
   direction: TravelDirection;
   hasMoved: boolean;
+  complete: boolean;
 };
 
 const englishStatusNames: StatusNames = {
@@ -105,5 +106,6 @@ export function useStepperProgress({
       stops.find((stop) => stop.state === "current") ?? stops.at(-1),
     direction,
     hasMoved: hasMoved.current || movedNow,
+    complete,
   };
 }
