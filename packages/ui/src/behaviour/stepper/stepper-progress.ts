@@ -18,11 +18,13 @@ export type Stop = {
   state: StopState;
   status: string;
   position: number;
+  afterCurrent: boolean;
 };
 
 export type StepperProgressOptions = {
   steps: readonly string[];
   current: number;
+  reached?: number | undefined;
   complete?: boolean | undefined;
   statusNames?: Partial<StatusNames> | undefined;
 };
@@ -32,6 +34,7 @@ export type StepperProgress = {
   positionStop: Stop | undefined;
   direction: TravelDirection;
   hasMoved: boolean;
+  complete: boolean;
 };
 
 const englishStatusNames: StatusNames = {
@@ -41,17 +44,22 @@ const englishStatusNames: StatusNames = {
   later: "Later",
 };
 
-function stateOf(index: number, current: number, complete: boolean): StopState {
-  if (complete || index < current) {
-    return "done";
+function stateOf(
+  index: number,
+  current: number,
+  furthest: number,
+  complete: boolean,
+): StopState {
+  if (index === current && !complete) {
+    return "current";
   }
 
-  return index === current ? "current" : "ahead";
+  return complete || index < furthest ? "done" : "ahead";
 }
 
 function statusOf(
   index: number,
-  current: number,
+  firstAhead: number,
   state: StopState,
   names: StatusNames,
 ) {
@@ -63,39 +71,43 @@ function statusOf(
     return names.current;
   }
 
-  return index === current + 1 ? names.next : names.later;
+  return index === firstAhead ? names.next : names.later;
 }
 
 export function useStepperProgress({
   steps,
   current,
+  reached = current,
   complete = false,
   statusNames,
 }: StepperProgressOptions): StepperProgress {
+  const furthest = Math.max(current, reached);
+  const firstAhead = Math.max(current + 1, furthest);
   const names = { ...englishStatusNames, ...statusNames };
-  const reached = complete ? steps.length : current;
-  const previousReached = useRef(reached);
+  const whereNow = complete ? steps.length : current;
+  const previousWhereNow = useRef(whereNow);
   const hasMoved = useRef(false);
   const direction: TravelDirection =
-    reached < previousReached.current ? "back" : "forward";
-  const movedNow = reached !== previousReached.current;
+    whereNow < previousWhereNow.current ? "back" : "forward";
+  const movedNow = whereNow !== previousWhereNow.current;
 
   useLayoutEffect(() => {
-    if (previousReached.current !== reached) {
+    if (previousWhereNow.current !== whereNow) {
       hasMoved.current = true;
     }
 
-    previousReached.current = reached;
-  }, [reached]);
+    previousWhereNow.current = whereNow;
+  }, [whereNow]);
 
   const stops = steps.map((label, index) => {
-    const state = stateOf(index, current, complete);
+    const state = stateOf(index, current, furthest, complete);
 
     return {
       label,
       state,
-      status: statusOf(index, current, state, names),
+      status: statusOf(index, firstAhead, state, names),
       position: index + 1,
+      afterCurrent: !complete && index > current,
     };
   });
 
@@ -105,5 +117,6 @@ export function useStepperProgress({
       stops.find((stop) => stop.state === "current") ?? stops.at(-1),
     direction,
     hasMoved: hasMoved.current || movedNow,
+    complete,
   };
 }

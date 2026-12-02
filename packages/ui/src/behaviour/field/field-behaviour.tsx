@@ -1,7 +1,13 @@
 "use client";
 
 import { Field as BaseField } from "@base-ui/react/field";
-import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { FieldConditionContext } from "./field-context";
 
 export type FieldBehaviourProperties = {
@@ -12,8 +18,10 @@ export type FieldBehaviourProperties = {
   children: ReactNode;
   className?: string | undefined;
   labelClassName?: string | undefined;
-  messageClassName?: string | undefined;
+  helpClassName?: string | undefined;
+  errorClassName?: string | undefined;
   errorMark?: ReactNode;
+  doneMark?: ReactNode;
 };
 
 const fieldAttribute = "data-bottega-field";
@@ -31,16 +39,36 @@ function isFirstInvalidFieldOfItsForm(
   return form.querySelector(`[${fieldAttribute}][data-invalid]`) === root;
 }
 
-function focusControlOf(root: HTMLElement) {
-  root.querySelector<HTMLElement>("input, textarea, select")?.focus();
+function focusAndCentreControlOf(root: HTMLElement) {
+  const control = root.querySelector<HTMLElement>("input, textarea, select");
+  if (!control) {
+    return;
+  }
+
+  control.focus({ preventScroll: true });
+  control.scrollIntoView({ block: "center", behavior: "instant" });
 }
 
-function useAnswerToFailedSubmit(invalid: boolean) {
+function useAnswerToSubmit(invalid: boolean) {
   const rootReference = useRef<HTMLDivElement>(null);
   const invalidReference = useRef(invalid);
+  const hadErrorSinceLastSubmit = useRef(invalid);
+  const [corrected, setCorrected] = useState(false);
+  const [wasInvalid, setWasInvalid] = useState(invalid);
+  const [submitted, setSubmitted] = useState(false);
+
+  if (invalid !== wasInvalid) {
+    setWasInvalid(invalid);
+    if (invalid) {
+      setCorrected(false);
+    }
+  }
 
   useLayoutEffect(() => {
     invalidReference.current = invalid;
+    if (invalid) {
+      hadErrorSinceLastSubmit.current = true;
+    }
   }, [invalid]);
 
   useEffect(() => {
@@ -53,14 +81,25 @@ function useAnswerToFailedSubmit(invalid: boolean) {
     let pendingFrame = 0;
 
     function answerOnceTheHostHasValidated() {
+      setSubmitted(true);
       pendingFrame = requestAnimationFrame(() => {
-        if (!root || !form || !invalidReference.current) {
+        if (!root || !form) {
+          return;
+        }
+
+        if (!invalidReference.current) {
+          if (hadErrorSinceLastSubmit.current) {
+            setCorrected(true);
+          }
+
+          hadErrorSinceLastSubmit.current = false;
+
           return;
         }
 
         replayShake(root);
         if (isFirstInvalidFieldOfItsForm(root, form)) {
-          focusControlOf(root);
+          focusAndCentreControlOf(root);
         }
       });
     }
@@ -73,7 +112,7 @@ function useAnswerToFailedSubmit(invalid: boolean) {
     };
   }, []);
 
-  return rootReference;
+  return { rootReference, corrected, submitted };
 }
 
 export function FieldBehaviour({
@@ -84,11 +123,16 @@ export function FieldBehaviour({
   children,
   className,
   labelClassName,
-  messageClassName,
+  helpClassName,
+  errorClassName,
   errorMark,
+  doneMark,
 }: FieldBehaviourProperties) {
   const invalid = error !== undefined && error !== null && error !== false;
-  const rootReference = useAnswerToFailedSubmit(invalid);
+  const { rootReference, corrected, submitted } = useAnswerToSubmit(invalid);
+  const hasHelp =
+    help !== undefined && help !== null && help !== false && help !== "";
+  const errorRowClassName = errorClassName ?? helpClassName;
 
   return (
     <FieldConditionContext value={{ invalid, disabled }}>
@@ -108,14 +152,24 @@ export function FieldBehaviour({
       >
         <BaseField.Label className={labelClassName}>{label}</BaseField.Label>
         {children}
-        {invalid ? (
-          <BaseField.Error className={messageClassName} match>
+        {hasHelp && (
+          <BaseField.Description className={helpClassName}>
+            {corrected && doneMark}
+            {help}
+          </BaseField.Description>
+        )}
+        {invalid && (
+          <BaseField.Error className={errorRowClassName} match>
             {errorMark}
             {error}
           </BaseField.Error>
-        ) : (
-          <BaseField.Description className={messageClassName}>
-            {help}
+        )}
+        {submitted && !invalid && hasHelp && (
+          <span className={errorRowClassName} aria-hidden="true" />
+        )}
+        {submitted && !invalid && !hasHelp && (
+          <BaseField.Description className={helpClassName}>
+            {corrected && doneMark}
           </BaseField.Description>
         )}
       </BaseField.Root>

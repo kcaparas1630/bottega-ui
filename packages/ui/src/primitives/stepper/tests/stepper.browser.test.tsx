@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { afterEach, expect, test } from "vitest";
 import { commands, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
@@ -145,6 +146,13 @@ test("every state of the stepper passes an accessibility scan", async () => {
     <div className="grid gap-8 bg-stone-ground p-6">
       <Stepper steps={checkout} current={0} label="Checkout, first step" />
       <Stepper steps={checkout} current={2} label="Checkout, part way" />
+      <Stepper
+        steps={checkout}
+        current={1}
+        reached={3}
+        onReturn={() => undefined}
+        label="Checkout, returned to after reaching further"
+      />
       <Stepper
         steps={checkout}
         current={3}
@@ -322,4 +330,342 @@ test("stops are spaced by their labels, so a longer label gets a wider share of 
 
   expect(widthOf(1)).toBeGreaterThan(widthOf(0));
   expect(widthOf(1)).toBeGreaterThan(widthOf(2));
+});
+
+test("a stepper says nothing when it first appears, then announces the new step and its position when the step changes", async () => {
+  const screen = await render(<Stepper steps={checkout} current={1} />);
+  const announcement = screen.getByRole("status");
+
+  await expect.element(announcement).toBeInTheDocument();
+  expect(announcement.element().textContent).toBe("");
+
+  await screen.rerender(<Stepper steps={checkout} current={2} />);
+
+  await expect
+    .poll(() => announcement.element().textContent)
+    .toBe("Payment, step 3 of 4");
+  expect(isOnScreen(announcement.element())).toBe(false);
+});
+
+test("a stepper announces a step change in the language and word order it is given", async () => {
+  const spanish = ["Cesta", "Entrega", "Pago", "Revisión"];
+  const announcementName = (label: string, position: number, total: number) =>
+    `Paso ${String(position)} de ${String(total)}: ${label}`;
+  const screen = await render(
+    <Stepper steps={spanish} current={1} announcementName={announcementName} />,
+  );
+
+  await screen.rerender(
+    <Stepper steps={spanish} current={2} announcementName={announcementName} />,
+  );
+
+  await expect
+    .poll(() => screen.getByRole("status").element().textContent)
+    .toBe("Paso 3 de 4: Pago");
+});
+
+test("the behaviour layer keeps the announcement out of sight even when no styles are given", async () => {
+  const { StepperBehaviour } = await import("@bottega/ui/behaviour");
+  const screen = await render(
+    <StepperBehaviour steps={checkout} current={1} />,
+  );
+
+  await screen.rerender(<StepperBehaviour steps={checkout} current={2} />);
+
+  expect(isOnScreen(screen.getByRole("status").element())).toBe(false);
+});
+
+test("a completed stepper in a narrow space says its steps are done instead of naming the last step", async () => {
+  const screen = await render(
+    <div className="w-80">
+      <Stepper steps={checkout} current={3} complete />
+    </div>,
+  );
+
+  expect(isOnScreen(screen.getByText("All 4 steps done").element())).toBe(true);
+  expect(screen.container.textContent).not.toContain("Step 4 of 4");
+});
+
+test("completing the last step is announced, in the language the stepper is given", async () => {
+  const screen = await render(<Stepper steps={checkout} current={3} />);
+
+  await screen.rerender(<Stepper steps={checkout} current={3} complete />);
+  await expect
+    .poll(() => screen.getByRole("status").element().textContent)
+    .toBe("All 4 steps done");
+
+  await screen.rerender(
+    <Stepper
+      steps={checkout}
+      current={3}
+      complete
+      completeName={(total) => `Los ${String(total)} pasos están hechos`}
+    />,
+  );
+  await expect
+    .poll(() => screen.getByRole("status").element().textContent)
+    .toBe("Los 4 pasos están hechos");
+});
+
+test("a narrow stepper can show only its position when the page heading already names the step", async () => {
+  const screen = await render(
+    <div className="w-80">
+      <Stepper steps={checkout} current={1} positionText="position only" />
+    </div>,
+  );
+  const deliveryOnScreen = screen
+    .getByText("Delivery", { exact: true })
+    .elements()
+    .filter((element) => isOnScreen(element));
+
+  expect(isOnScreen(screen.getByText("Step 2 of 4").element())).toBe(true);
+  expect(deliveryOnScreen).toHaveLength(0);
+});
+
+test("completing from an earlier step announces that the steps are done, not the last step", async () => {
+  const screen = await render(<Stepper steps={checkout} current={1} />);
+
+  await screen.rerender(<Stepper steps={checkout} current={1} complete />);
+
+  await expect
+    .poll(() => screen.getByRole("status").element().textContent)
+    .toBe("All 4 steps done");
+});
+
+test("a stepper without a way to go back has no buttons", async () => {
+  const screen = await render(<Stepper steps={checkout} current={2} />);
+
+  expect(screen.container.querySelectorAll("button")).toHaveLength(0);
+});
+
+test("a stepper that can return makes each done stop a button named first with what it shows, then where it goes, and leaves the others plain", async () => {
+  const screen = await render(
+    <Stepper steps={checkout} current={2} onReturn={() => undefined} />,
+  );
+
+  expect(screen.container.querySelectorAll("button")).toHaveLength(2);
+  await expect
+    .element(
+      screen.getByRole("button", { name: "Cart, Done, return to this step" }),
+    )
+    .toBeInTheDocument();
+  await expect
+    .element(
+      screen.getByRole("button", {
+        name: "Delivery, Done, return to this step",
+      }),
+    )
+    .toBeInTheDocument();
+});
+
+test("a done stop goes back to its step when pressed with Enter or Space", async () => {
+  const chosen: number[] = [];
+  await render(
+    <Stepper
+      steps={checkout}
+      current={2}
+      onReturn={(index) => chosen.push(index)}
+    />,
+  );
+
+  await userEvent.tab();
+  await userEvent.keyboard("{Enter}");
+  await userEvent.tab();
+  await userEvent.keyboard(" ");
+
+  expect(chosen).toEqual([0, 1]);
+});
+
+function GoingBackCheckout() {
+  const [current, setCurrent] = useState(2);
+
+  return <Stepper steps={checkout} current={current} onReturn={setCurrent} />;
+}
+
+test("going back keeps keyboard focus on the stepper instead of dropping it", async () => {
+  const screen = await render(<GoingBackCheckout />);
+
+  await userEvent.tab();
+  await userEvent.keyboard("{Enter}");
+
+  await expect
+    .poll(() =>
+      screen
+        .getByRole("list", { name: "Progress" })
+        .element()
+        .contains(document.activeElement),
+    )
+    .toBe(true);
+});
+
+test("a completed stepper offers no way back", async () => {
+  const screen = await render(
+    <Stepper
+      steps={checkout}
+      current={3}
+      complete
+      onReturn={() => undefined}
+    />,
+  );
+
+  expect(screen.container.querySelectorAll("button")).toHaveLength(0);
+});
+
+test("a stepper can name its way back in another language and word order", async () => {
+  const screen = await render(
+    <Stepper
+      steps={["Cesta", "Entrega", "Pago", "Revisión"]}
+      current={1}
+      statusNames={{ done: "Hecho" }}
+      onReturn={() => undefined}
+      returnName={(label, status) => `${label}, ${status}, volver a este paso`}
+    />,
+  );
+
+  await expect
+    .element(
+      screen.getByRole("button", { name: "Cesta, Hecho, volver a este paso" }),
+    )
+    .toBeInTheDocument();
+});
+
+test("a done stop's button name starts with the label and status it shows, so it can be spoken as seen", async () => {
+  const screen = await render(
+    <Stepper steps={checkout} current={1} onReturn={() => undefined} />,
+  );
+  const button = screen.getByRole("button").element();
+  const label = button.querySelector("[title]")?.textContent ?? "";
+  const status = button.querySelector("[title] + span")?.textContent ?? "";
+
+  expect([label, status]).toEqual(["Cart", "Done"]);
+  expect(button.getAttribute("aria-label")).toMatch(/^Cart, Done, /);
+});
+
+function stopStates(container: Element) {
+  return [...container.querySelectorAll("li")].map((stop) => ({
+    state: stop.getAttribute("data-state"),
+    status: stop.textContent.replace(
+      /^.*?(Done|In progress|Next|Later)$/,
+      "$1",
+    ),
+  }));
+}
+
+test("a stepper that remembers how far it reached keeps the stops between there and the current one done, and calls the first stop ahead next", async () => {
+  const screen = await render(
+    <Stepper steps={checkout} current={1} reached={3} />,
+  );
+
+  expect(stopStates(screen.container)).toEqual([
+    { state: "done", status: "Done" },
+    { state: "current", status: "In progress" },
+    { state: "done", status: "Done" },
+    { state: "ahead", status: "Next" },
+  ]);
+});
+
+test("a done stop ahead of the current one can be returned to, while the reached stop itself cannot", async () => {
+  const chosen: number[] = [];
+  const screen = await render(
+    <Stepper
+      steps={checkout}
+      current={1}
+      reached={3}
+      onReturn={(index) => chosen.push(index)}
+    />,
+  );
+
+  await screen
+    .getByRole("button", { name: "Payment, Done, return to this step" })
+    .click();
+
+  expect(screen.container.querySelectorAll("button")).toHaveLength(2);
+  expect(chosen).toEqual([2]);
+});
+
+test("the line is travelled only up to the current stop, even when stops ahead are done", async () => {
+  const screen = await render(
+    <Stepper steps={checkout} current={1} reached={3} />,
+  );
+  const travelled = [...screen.container.querySelectorAll("li")].map(
+    (stop) =>
+      stop.querySelector("[data-travelled]") !== null ||
+      stop.querySelector("[aria-hidden] > span") === null,
+  );
+
+  expect(travelled).toEqual([true, false, false, true]);
+});
+
+test("a reached stop behind the current one is ignored", async () => {
+  const screen = await render(
+    <Stepper steps={checkout} current={2} reached={0} />,
+  );
+
+  expect(stopStates(screen.container).map((stop) => stop.state)).toEqual([
+    "done",
+    "done",
+    "current",
+    "ahead",
+  ]);
+});
+
+test("hovering a done stop that can be returned to deepens its mark and underlines its label, with no box drawn behind it", async () => {
+  const screen = await render(
+    <Stepper steps={checkout} current={1} onReturn={() => undefined} />,
+  );
+  const button = screen.getByRole("button");
+  const mark = button.element().querySelector("[aria-hidden='true']");
+  const label = button.element().querySelector("[title]");
+  if (!mark || !label) {
+    throw new Error("The done stop has no mark or label.");
+  }
+
+  const markAtRest = getComputedStyle(mark).backgroundColor;
+
+  await userEvent.hover(button);
+  await expect.poll(() => button.element().matches(":hover")).toBe(true);
+  await expect
+    .poll(() => button.element().getAnimations({ subtree: true }).length)
+    .toBe(0);
+
+  expect(getComputedStyle(button.element()).backgroundColor).toBe(
+    "rgba(0, 0, 0, 0)",
+  );
+  expect(getComputedStyle(label).textDecorationLine).toBe("underline");
+  expect(getComputedStyle(mark).backgroundColor).not.toBe(markAtRest);
+});
+
+test("a done stop's name contains its visible text as axe reads it", async () => {
+  const { default: axe } = await import("axe-core");
+  const screen = await render(
+    <Stepper steps={checkout} current={2} onReturn={() => undefined} />,
+  );
+
+  const results = await axe.run(screen.container, {
+    runOnly: ["label-content-name-mismatch"],
+    rules: { "label-content-name-mismatch": { enabled: true } },
+  });
+
+  expect(results.violations).toEqual([]);
+});
+
+test("a done stop ahead of the current one is outlined, so yellow stays behind the person", async () => {
+  const screen = await render(
+    <Stepper steps={checkout} current={1} reached={3} />,
+  );
+  const marks = [...screen.container.querySelectorAll("li")].map((stop) =>
+    stop.querySelector("[aria-hidden='true']:not(:has(> span))"),
+  );
+  const fillOf = (index: number) => {
+    const mark = marks[index];
+    if (!mark) {
+      throw new Error("The stop has no mark.");
+    }
+
+    return getComputedStyle(mark).backgroundColor;
+  };
+
+  expect(fillOf(2)).not.toBe(fillOf(0));
+  expect(fillOf(2)).toBe(fillOf(3));
+  expect(marks[2]?.querySelector("svg")).not.toBeNull();
 });

@@ -17,7 +17,7 @@ The source is Bob Noorda's signage for the Milan Metro, 1964: one coloured band 
 
 The world lends four things only: type, palette, density and the line. It never supplies layout, navigation or controls. A button is a button and an input is an input, sized and weighted like signage so they read at a glance: 48px tall, 2px ink borders, labels at weight 700. The surface is flat. There are no shadows, no gradients and no decoration that does not carry state.
 
-Motion follows the same grammar in three parts. **Depart:** a control answers a pointer or key immediately. **Travel:** progress moves along the line at a steady speed. **Arrive:** it slows into the stop, and the stop marker settles. Exits are quicker than entrances. Under reduced motion every change is an instant swap and the line fills without travelling. The motion tokens are provisional until proven on button, field and stepper: depart 80ms, quick 150ms, travel 520ms on a steady-then-slowing curve (`cubic-bezier(0.3, 0.3, 0.12, 1)`), arrive 260ms with a small overshoot (`cubic-bezier(0.34, 1.36, 0.64, 1)`), return 260ms, and a settling curve (`cubic-bezier(0.22, 1, 0.36, 1)`) for everything else. A field that fails a submit shakes its input once, 280ms, reaching 6px and settling at 4px; it shakes again on every further failed submit and never under reduced motion. Other distances are `[to be resolved during implementation]`.
+Motion follows the same grammar in three parts. **Depart:** a control answers a pointer or key immediately. **Travel:** progress moves along the line at a steady speed. **Arrive:** it slows into the stop, and the stop marker settles. Exits are quicker than entrances. Under reduced motion every change is an instant swap and the line fills without travelling. The one exception is a loading button: its mark cannot travel, so it spans the button and fades in and out over 1600ms instead, never standing still where it would read as an underlined label. The motion tokens are provisional until proven on button, field and stepper: depart 80ms, quick 150ms, travel 520ms on a steady-then-slowing curve (`cubic-bezier(0.3, 0.3, 0.12, 1)`), arrive 260ms with a small overshoot (`cubic-bezier(0.34, 1.36, 0.64, 1)`), return 260ms, and a settling curve (`cubic-bezier(0.22, 1, 0.36, 1)`) for everything else. A field that fails a submit shakes its input once, 280ms, reaching 6px and settling at 4px; it shakes again on every further failed submit and never under reduced motion. Other distances are `[to be resolved during implementation]`.
 
 The author confirmed four outcomes this system must avoid: reading as a costume, reading as a restyled default kit, being too loud for a serious app, and being too quiet to recognise.
 
@@ -38,12 +38,12 @@ A stone ground and near-black ink carry almost everything; one yellow does the m
 ### Primary
 
 - **Line Yellow** (#F2B90C): the action that moves a person forward (primary button), the travelled part of a line, the fill of a done stop, the ring of the current stop, and the catalogue site's header band. Ink text on it measures 10.02:1. Yellow itself measures 1.51:1 on stone and 1.79:1 on white, so it is never the only thing marking an edge.
-- **Yellow Deep** (#D49F00): hover on a yellow control and the fill of a loading button. Ink text on it measures 7.49:1.
+- **Yellow Deep** (#D49F00): hover on a yellow control. Ink text on it measures 7.49:1. A loading button keeps its resting fill and shows the loading mark instead.
 
 ### Secondary
 
 - **Signal Red** (#B01E14): the border and message of an invalid field, and the fill of the destructive button, whose white label measures 6.90:1. 5.82:1 on stone, 6.90:1 on white. It is never used for anything that moves a person forward.
-- **Signal Red Deep** (#8E170F): hover and loading on the destructive button.
+- **Signal Red Deep** (#8E170F): hover on the destructive button.
 
 ### Tertiary
 
@@ -51,7 +51,7 @@ A stone ground and near-black ink carry almost everything; one yellow does the m
 
 ### Neutral
 
-- **Stone Ground** (#ECECE6): the page background.
+- **Stone Ground** (#ECECE6): the page background, and the hover fill of the quiet button, which keeps its ink edge and label. A hovered quiet button sinks toward the page instead of filling with ink, so it never outweighs the one yellow action; solid ink is kept for pressed.
 - **Panel White** (#FFFFFF): input fills, panels, the quiet button, the gap inside the focus ring.
 - **Sign Ink** (#171715): text, every control border, the edge on every yellow shape, the focus ring, the pressed state of the primary button (white label, 17.95:1). 15.14:1 on stone.
 - **Timetable Grey** (#55554E): help text, step status, secondary labels. 6.33:1 on stone, 7.51:1 on white.
@@ -64,7 +64,7 @@ A dark theme has not been designed. `[to be resolved during implementation]`
 
 **The Ink Edge Rule.** Yellow never stands alone on a light surface. Every yellow shape (button, line, stop) carries a 2px Sign Ink edge, because yellow against stone is 1.51:1 and the edge is what makes the shape visible.
 
-**The Travelled Rule.** On a line, yellow means behind you and grey means ahead. No third colour appears on a line.
+**The Travelled Rule.** On a line, yellow means behind you and grey means ahead. No third colour appears on a line. A done stop ahead of the current one, left there when a person returns to an earlier step, keeps its ink check on a white mark: never yellow.
 
 **The Forward Rule.** Yellow is spent on the one action that moves a person forward. A screen has one yellow button. An action that destroys something is Signal Red with a white label, and its label names what it destroys. Everything else is ink on white, which is why a button with no variant chosen is the quiet one.
 
@@ -101,7 +101,7 @@ The face is provisional. It was chosen in the sketch because the system needs we
 
 Density is comfortable. Controls are 48px tall, which keeps every target above 44px. A 42px size appeared in the sketch's states panel; whether the system has a compact density is `[to be resolved during implementation]`.
 
-A sequence runs along its line, and the content it governs sits below it. Help text and messages sit under their control, and the row is reserved whether or not it has content, so a message appearing never moves the layout.
+A sequence runs along its line, and the content it governs sits below it. Help text and messages sit under their control. A form stays compact until its first submit; from then on each field keeps its message row whether or not it has content, so correcting one never moves the fields below it.
 
 A line runs horizontally by default, with every stop labelled beneath it. When the stepper's own container is too narrow for its labels, it compacts: the stops stay, the labels beneath them go, and the stepper shows only the current step's name and its position ("Step 2 of 4"). The other labels stay available to assistive technology. The switch follows the stepper's container width, not the viewport, so it holds wherever a host app places it; the switch happens below 34rem, provisional until tested with more and longer steps. A vertical line in which each step holds its own content was prototyped and deferred until a composition or host app needs it.
 

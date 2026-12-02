@@ -95,3 +95,12 @@ _Avoid_: Node, dot, marker, bullet
 **Confirmation**:
 What a host app shows once something has happened, such as an order placed: an ink check on a green tile and a sentence saying what happened, announced as a status.
 _Avoid_: Toast, snackbar, success banner, alert
+**Reached**:
+The furthest stop a person has arrived at on a line. After returning to an earlier stop, the stops before the reached one stay done, even those ahead of the current stop, while the line stays travelled only up to the current stop. A done stop ahead of the current one is drawn with its ink check on white, so yellow stays behind the person.
+_Avoid_: Visited, max step, high-water mark
+**Done mark**:
+The ink check that means done or chosen, wherever it appears: a done stop, a corrected field, a checked box, a chosen option.
+_Avoid_: Tick, success icon, valid icon
+**Forward action**:
+The one action on a screen that moves a person on to what comes next, drawn as the primary button and allowed to carry the forward arrow. It is never destructive.
+_Avoid_: Call to action, CTA, next button
