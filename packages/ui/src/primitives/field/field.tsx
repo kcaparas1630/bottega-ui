@@ -9,7 +9,8 @@ export type FieldProperties = Omit<
   "errorMark" | "doneMark"
 >;
 
-const root = "group/field grid content-start gap-2 font-house text-sign-ink";
+const root =
+  "group/field grid content-start gap-2 not-last:pb-(--field-stack-space) font-house text-sign-ink";
 
 const label = "text-[15px] leading-tight font-bold";
 
