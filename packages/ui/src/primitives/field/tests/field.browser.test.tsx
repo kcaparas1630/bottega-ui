@@ -18,7 +18,7 @@ test("a text input is found by its field's label and described by its help text"
     .toHaveAccessibleDescription("For the delivery updates");
 });
 
-test("a field with an error marks its input invalid and describes it by the error instead of the help text", async () => {
+test("a field with an error marks its input invalid and describes it by the error", async () => {
   const screen = await render(
     <Field
       label="Email"
@@ -31,9 +31,9 @@ test("a field with an error marks its input invalid and describes it by the erro
   const input = screen.getByRole("textbox", { name: "Email" });
 
   await expect.element(input).toHaveAttribute("aria-invalid", "true");
-  await expect
-    .element(input)
-    .toHaveAccessibleDescription("Add the ending, like name@example.com");
+  expect(describedTextOf(input.element())).toContain(
+    "Add the ending, like name@example.com",
+  );
 });
 
 test("a disabled field cannot be reached with Tab or typed into", async () => {
@@ -386,4 +386,54 @@ test("the done mark settles in without moving when motion is reduced", async () 
   await expect.poll(() => doneMarkOf(screen.container)).not.toBeNull();
 
   expect(doneMarkOf(screen.container)?.getAnimations()).toEqual([]);
+});
+
+function describedTextOf(input: Element) {
+  return (input.getAttribute("aria-describedby") ?? "")
+    .split(/\s+/)
+    .map((id) => document.getElementById(id)?.textContent ?? "")
+    .join(" ");
+}
+
+test("an invalid field with help text keeps the help visible and described, with the error below it", async () => {
+  const screen = await render(
+    <Field
+      label="Postcode"
+      help="Sets the delivery cost"
+      error="Use the five digits of the postcode"
+    >
+      <TextInput defaultValue="28O04" />
+    </Field>,
+  );
+  const input = screen.getByRole("textbox", { name: "Postcode" }).element();
+  const help = screen.getByText("Sets the delivery cost").element();
+  const error = screen
+    .getByText("Use the five digits of the postcode")
+    .element();
+
+  expect(describedTextOf(input)).toContain("Sets the delivery cost");
+  expect(describedTextOf(input)).toContain(
+    "Use the five digits of the postcode",
+  );
+  expect(help.getBoundingClientRect().height).toBeGreaterThan(0);
+  expect(error.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+    help.getBoundingClientRect().bottom,
+  );
+});
+
+test("an error appearing under a field with help text does not change the field's height", async () => {
+  const stage = (error?: string) => (
+    <div data-testid="field-frame" className="w-80">
+      <Field label="Postcode" help="Sets the delivery cost" error={error}>
+        <TextInput defaultValue="28O04" />
+      </Field>
+    </div>
+  );
+  const screen = await render(stage());
+  const frame = screen.getByTestId("field-frame").element();
+  const heightWithoutError = frame.getBoundingClientRect().height;
+
+  await screen.rerender(stage("Use the five digits of the postcode"));
+
+  expect(frame.getBoundingClientRect().height).toBe(heightWithoutError);
 });

@@ -13,8 +13,11 @@ const root = "group/field grid content-start gap-2 font-house text-sign-ink";
 
 const label = "text-[15px] leading-tight font-bold";
 
-const message =
-  "flex min-h-5 items-start gap-1.5 text-sm leading-5 font-medium text-timetable-grey transition-opacity duration-(--motion-quick) ease-(--ease-settle) group-data-invalid/field:font-bold group-data-invalid/field:text-signal-red data-starting-style:opacity-0 motion-reduce:transition-none";
+const helpRow =
+  "flex min-h-5 items-start gap-1.5 text-sm leading-5 font-medium text-timetable-grey";
+
+const errorMessage =
+  "flex min-h-5 items-start gap-1.5 text-sm leading-5 font-bold text-signal-red transition-opacity duration-(--motion-quick) ease-(--ease-settle) data-starting-style:opacity-0 motion-reduce:transition-none";
 
 function ErrorMark() {
   return (
@@ -57,7 +60,8 @@ function DoneMark() {
 export function Field({
   className,
   labelClassName,
-  messageClassName,
+  helpClassName,
+  errorClassName,
   ...properties
 }: FieldProperties) {
   return (
@@ -65,7 +69,8 @@ export function Field({
       {...properties}
       className={mergeClasses(root, className)}
       labelClassName={mergeClasses(label, labelClassName)}
-      messageClassName={mergeClasses(message, messageClassName)}
+      helpClassName={mergeClasses(helpRow, helpClassName)}
+      errorClassName={mergeClasses(errorMessage, errorClassName)}
       errorMark={<ErrorMark />}
       doneMark={<DoneMark />}
     />
