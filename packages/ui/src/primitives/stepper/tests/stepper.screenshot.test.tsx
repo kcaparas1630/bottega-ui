@@ -9,6 +9,7 @@ const checkout = ["Cart", "Delivery", "Payment", "Review"];
 type StepperState = {
   name: string;
   current: number;
+  reached?: number;
   complete?: boolean;
   steps?: string[];
   width: "wide" | "narrow";
@@ -18,6 +19,12 @@ type StepperState = {
 const states: StepperState[] = [
   { name: "on its first step", current: 0, width: "wide" },
   { name: "part way", current: 1, width: "wide" },
+  {
+    name: "returned to after reaching further",
+    current: 1,
+    reached: 3,
+    width: "wide",
+  },
   { name: "on its last step", current: 3, width: "wide" },
   { name: "complete", current: 3, complete: true, width: "wide" },
   {
@@ -64,6 +71,7 @@ for (const state of states) {
         <Stepper
           steps={state.steps ?? checkout}
           current={state.current}
+          reached={state.reached}
           complete={state.complete}
           positionText={state.positionText}
         />

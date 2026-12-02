@@ -533,3 +533,71 @@ test("a done stop's button name starts with the label and status it shows, so it
   expect([label, status]).toEqual(["Cart", "Done"]);
   expect(button.getAttribute("aria-label")).toMatch(/^Cart, Done, /);
 });
+
+function stopStates(container: Element) {
+  return [...container.querySelectorAll("li")].map((stop) => ({
+    state: stop.getAttribute("data-state"),
+    status: stop.textContent.replace(
+      /^.*?(Done|In progress|Next|Later)$/,
+      "$1",
+    ),
+  }));
+}
+
+test("a stepper that remembers how far it reached keeps the stops between there and the current one done, and calls the first stop ahead next", async () => {
+  const screen = await render(
+    <Stepper steps={checkout} current={1} reached={3} />,
+  );
+
+  expect(stopStates(screen.container)).toEqual([
+    { state: "done", status: "Done" },
+    { state: "current", status: "In progress" },
+    { state: "done", status: "Done" },
+    { state: "ahead", status: "Next" },
+  ]);
+});
+
+test("a done stop ahead of the current one can be returned to, while the reached stop itself cannot", async () => {
+  const chosen: number[] = [];
+  const screen = await render(
+    <Stepper
+      steps={checkout}
+      current={1}
+      reached={3}
+      onReturn={(index) => chosen.push(index)}
+    />,
+  );
+
+  await screen
+    .getByRole("button", { name: "Payment, Done, return to this step" })
+    .click();
+
+  expect(screen.container.querySelectorAll("button")).toHaveLength(2);
+  expect(chosen).toEqual([2]);
+});
+
+test("the line is travelled only up to the current stop, even when stops ahead are done", async () => {
+  const screen = await render(
+    <Stepper steps={checkout} current={1} reached={3} />,
+  );
+  const travelled = [...screen.container.querySelectorAll("li")].map(
+    (stop) =>
+      stop.querySelector("[data-travelled]") !== null ||
+      stop.querySelector("[aria-hidden] > span") === null,
+  );
+
+  expect(travelled).toEqual([true, false, false, true]);
+});
+
+test("a reached stop behind the current one is ignored", async () => {
+  const screen = await render(
+    <Stepper steps={checkout} current={2} reached={0} />,
+  );
+
+  expect(stopStates(screen.container).map((stop) => stop.state)).toEqual([
+    "done",
+    "done",
+    "current",
+    "ahead",
+  ]);
+});

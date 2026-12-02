@@ -175,7 +175,9 @@ export function StepperBehaviour({
                 <span className={classNames.lineToNextStop} aria-hidden="true">
                   <span
                     className={classNames.travelledLine}
-                    data-travelled={nextStop.state === "ahead" ? undefined : ""}
+                    data-travelled={
+                      complete || index < options.current ? "" : undefined
+                    }
                   />
                 </span>
               )}

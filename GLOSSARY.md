@@ -91,3 +91,7 @@ _Avoid_: Track, bar, rail, progress bar
 **Stop**:
 One step's place on a line, drawn as a ring. A stop is done, current or ahead; an ahead stop is next or later.
 _Avoid_: Node, dot, marker, bullet
+
+**Reached**:
+The furthest stop a person has arrived at on a line. After returning to an earlier stop, the stops before the reached one stay done, even those ahead of the current stop, while the line stays travelled only up to the current stop.
+_Avoid_: Visited, max step, high-water mark
