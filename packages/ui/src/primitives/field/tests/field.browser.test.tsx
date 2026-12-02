@@ -415,3 +415,28 @@ test("an error appearing under a field with help text does not change the field'
 
   expect(frame.getBoundingClientRect().height).toBe(heightWithoutError);
 });
+
+test("stacked fields keep at least twice their label's gap between them when the host sets no gap of its own", async () => {
+  const screen = await render(
+    <div className="grid w-80 gap-0">
+      <Field label="City" help="Town or city">
+        <TextInput defaultValue="Madrid" />
+      </Field>
+      <Field label="Postcode" help="Sets the delivery cost">
+        <TextInput defaultValue="28004" />
+      </Field>
+    </div>,
+  );
+  const cityLabel = screen.getByText("City").element();
+  const cityInput = screen.getByRole("textbox", { name: "City" }).element();
+  const cityLastRow = cityInput.parentElement?.lastElementChild;
+  const postcodeLabel = screen.getByText("Postcode").element();
+  const labelGap =
+    cityInput.getBoundingClientRect().top -
+    cityLabel.getBoundingClientRect().bottom;
+  const gapBetweenFields =
+    postcodeLabel.getBoundingClientRect().top -
+    (cityLastRow?.getBoundingClientRect().bottom ?? 0);
+
+  expect(gapBetweenFields).toBeGreaterThanOrEqual(2 * labelGap);
+});
