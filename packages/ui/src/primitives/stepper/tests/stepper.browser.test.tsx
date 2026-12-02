@@ -148,6 +148,13 @@ test("every state of the stepper passes an accessibility scan", async () => {
       <Stepper steps={checkout} current={2} label="Checkout, part way" />
       <Stepper
         steps={checkout}
+        current={1}
+        reached={3}
+        onReturn={() => undefined}
+        label="Checkout, returned to after reaching further"
+      />
+      <Stepper
+        steps={checkout}
         current={3}
         complete
         label="Checkout, complete"
@@ -600,6 +607,32 @@ test("a reached stop behind the current one is ignored", async () => {
     "current",
     "ahead",
   ]);
+});
+
+test("hovering a done stop that can be returned to deepens its mark and underlines its label, with no box drawn behind it", async () => {
+  const screen = await render(
+    <Stepper steps={checkout} current={1} onReturn={() => undefined} />,
+  );
+  const button = screen.getByRole("button");
+  const mark = button.element().querySelector("[aria-hidden='true']");
+  const label = button.element().querySelector("[title]");
+  if (!mark || !label) {
+    throw new Error("The done stop has no mark or label.");
+  }
+
+  const markAtRest = getComputedStyle(mark).backgroundColor;
+
+  await userEvent.hover(button);
+  await expect.poll(() => button.element().matches(":hover")).toBe(true);
+  await expect
+    .poll(() => button.element().getAnimations({ subtree: true }).length)
+    .toBe(0);
+
+  expect(getComputedStyle(button.element()).backgroundColor).toBe(
+    "rgba(0, 0, 0, 0)",
+  );
+  expect(getComputedStyle(label).textDecorationLine).toBe("underline");
+  expect(getComputedStyle(mark).backgroundColor).not.toBe(markAtRest);
 });
 
 test("a done stop's name contains its visible text as axe reads it", async () => {
