@@ -29,6 +29,8 @@ export type StepperClassNames = {
 export type StepperBehaviourProperties = StepperProgressOptions & {
   label?: string | undefined;
   positionName?: ((position: number, total: number) => string) | undefined;
+  completeName?: ((total: number) => string) | undefined;
+  positionLine?: "step and position" | "position only" | undefined;
   announcementName?:
     ((label: string, position: number, total: number) => string) | undefined;
   classNames?: StepperClassNames | undefined;
@@ -55,6 +57,10 @@ function englishAnnouncementName(
   return `${label}, step ${String(position)} of ${String(total)}`;
 }
 
+function englishCompleteName(total: number) {
+  return `All ${String(total)} steps done`;
+}
+
 function englishPositionName(position: number, total: number) {
   return `Step ${String(position)} of ${String(total)}`;
 }
@@ -63,6 +69,8 @@ export function StepperBehaviour({
   label = "Progress",
   positionName = englishPositionName,
   announcementName = englishAnnouncementName,
+  completeName = englishCompleteName,
+  positionLine = "step and position",
   classNames = {},
   doneMark,
   ...options
@@ -70,6 +78,25 @@ export function StepperBehaviour({
   const { stops, positionStop, direction, hasMoved } =
     useStepperProgress(options);
   const stopCountStyle: StopCountStyle = { "--stop-count": stops.length };
+  const complete = options.complete ?? false;
+
+  function announcementOf() {
+    if (!hasMoved) {
+      return "";
+    }
+
+    if (complete) {
+      return completeName(stops.length);
+    }
+
+    return positionStop
+      ? announcementName(
+          positionStop.label,
+          positionStop.position,
+          stops.length,
+        )
+      : "";
+  }
 
   return (
     <div
@@ -114,20 +141,26 @@ export function StepperBehaviour({
           );
         })}
       </ol>
-      {positionStop && (
+      {complete ? (
         <p className={classNames.position} aria-hidden="true">
-          <span className={classNames.positionLabel}>{positionStop.label}</span>
-          <span>{positionName(positionStop.position, stops.length)}</span>
+          <span className={classNames.positionLabel}>
+            {completeName(stops.length)}
+          </span>
         </p>
+      ) : (
+        positionStop && (
+          <p className={classNames.position} aria-hidden="true">
+            {positionLine === "step and position" && (
+              <span className={classNames.positionLabel}>
+                {positionStop.label}
+              </span>
+            )}
+            <span>{positionName(positionStop.position, stops.length)}</span>
+          </p>
+        )
       )}
       <p className={classNames.announcement} style={outOfSight} role="status">
-        {hasMoved && positionStop
-          ? announcementName(
-              positionStop.label,
-              positionStop.position,
-              stops.length,
-            )
-          : ""}
+        {announcementOf()}
       </p>
     </div>
   );
