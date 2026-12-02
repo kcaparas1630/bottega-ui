@@ -38,12 +38,12 @@ A stone ground and near-black ink carry almost everything; one yellow does the m
 ### Primary
 
 - **Line Yellow** (#F2B90C): the action that moves a person forward (primary button), the travelled part of a line, the fill of a done stop, the ring of the current stop, and the catalogue site's header band. Ink text on it measures 10.02:1. Yellow itself measures 1.51:1 on stone and 1.79:1 on white, so it is never the only thing marking an edge.
-- **Yellow Deep** (#D49F00): hover on a yellow control and the fill of a loading button. Ink text on it measures 7.49:1.
+- **Yellow Deep** (#D49F00): hover on a yellow control. Ink text on it measures 7.49:1. A loading button keeps its resting fill and shows the loading mark instead.
 
 ### Secondary
 
 - **Signal Red** (#B01E14): the border and message of an invalid field, and the fill of the destructive button, whose white label measures 6.90:1. 5.82:1 on stone, 6.90:1 on white. It is never used for anything that moves a person forward.
-- **Signal Red Deep** (#8E170F): hover and loading on the destructive button.
+- **Signal Red Deep** (#8E170F): hover on the destructive button.
 
 ### Tertiary
 

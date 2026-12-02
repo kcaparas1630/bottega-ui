@@ -18,32 +18,26 @@ export type ButtonProperties = ButtonBehaviourProperties &
   );
 
 const shape =
-  "group/button inline-flex min-h-12 cursor-pointer items-center justify-center gap-2.5 rounded-control border-2 border-sign-ink px-[22px] py-2.5 text-center font-house text-base leading-tight font-bold transition-[background-color,color,translate] duration-(--motion-quick) ease-(--ease-settle) focus-visible:focus-ring not-data-disabled:active:translate-y-px not-data-disabled:active:duration-(--motion-depart) motion-reduce:transition-none data-loading:cursor-progress data-disabled:not-data-loading:cursor-not-allowed data-disabled:not-data-loading:border-disabled-border data-disabled:not-data-loading:bg-disabled-fill data-disabled:not-data-loading:text-timetable-grey";
+  "group/button relative inline-flex min-h-12 overflow-hidden cursor-pointer items-center justify-center gap-2.5 rounded-control border-2 border-sign-ink px-[22px] py-2.5 text-center font-house text-base leading-tight font-bold transition-[background-color,color,translate] duration-(--motion-quick) ease-(--ease-settle) focus-visible:focus-ring not-data-disabled:active:translate-y-px not-data-disabled:active:duration-(--motion-depart) motion-reduce:transition-none data-loading:cursor-progress data-disabled:not-data-loading:cursor-not-allowed data-disabled:not-data-loading:border-disabled-border data-disabled:not-data-loading:bg-disabled-fill data-disabled:not-data-loading:text-timetable-grey";
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary:
-    "bg-line-yellow text-sign-ink not-data-disabled:hover:bg-yellow-deep not-data-disabled:active:bg-sign-ink not-data-disabled:active:text-panel-white data-loading:bg-yellow-deep",
+    "bg-line-yellow text-sign-ink not-data-disabled:hover:bg-yellow-deep not-data-disabled:active:bg-sign-ink not-data-disabled:active:text-panel-white",
   quiet:
     "bg-panel-white text-sign-ink not-data-disabled:hover:bg-stone-ground not-data-disabled:active:bg-sign-ink not-data-disabled:active:text-panel-white",
   destructive:
-    "bg-signal-red text-panel-white not-data-disabled:hover:bg-signal-red-deep not-data-disabled:active:bg-sign-ink data-loading:bg-signal-red-deep",
+    "bg-signal-red text-panel-white not-data-disabled:hover:bg-signal-red-deep not-data-disabled:active:bg-sign-ink",
 };
 
 function LoadingMark() {
   return (
-    <svg
-      className="size-[18px] shrink-0 animate-loading motion-reduce:animate-none"
-      viewBox="0 0 18 18"
-      fill="none"
+    <span
+      data-loading-mark=""
+      className="absolute inset-x-3 bottom-1.5 h-[3px] overflow-hidden rounded-full motion-safe:bg-current/25"
       aria-hidden="true"
     >
-      <path
-        d="M9 2a7 7 0 1 0 7 7"
-        stroke="currentColor"
-        strokeWidth="2.5"
-        strokeLinecap="round"
-      />
-    </svg>
+      <span className="block h-full w-1/3 rounded-full bg-current motion-safe:animate-loading-travel motion-reduce:w-full" />
+    </span>
   );
 }
 

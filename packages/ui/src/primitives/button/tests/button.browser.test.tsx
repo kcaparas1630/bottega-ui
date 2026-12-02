@@ -190,9 +190,11 @@ test("a forward button's arrow stays still when motion is reduced", async () => 
 
 test("a forward button's arrow departs while the button is held down with the keyboard", async () => {
   const screen = await render(
-    <Button variant="primary" forward>
-      Continue to payment
-    </Button>,
+    <div className="pointer-events-none">
+      <Button variant="primary" forward>
+        Continue to payment
+      </Button>
+    </div>,
   );
   const arrow = arrowOf(screen.getByRole("button").element());
   await document.fonts.ready;
@@ -219,4 +221,53 @@ test("a disabled forward button's arrow stays still when hovered", async () => {
   await new Promise((resolve) => setTimeout(resolve, 300));
 
   expect(leftEdgeOf(arrow)).toBe(atRest);
+});
+
+function loadingMarkOf(button: Element) {
+  return button.querySelector("[data-loading-mark]");
+}
+
+test("a loading primary keeps its resting fill and shows a mark travelling along its bottom", async () => {
+  const screen = await render(
+    <div className="flex gap-3">
+      <Button variant="primary">Continue to payment</Button>
+      <Button variant="primary" loading>
+        Placing order
+      </Button>
+    </div>,
+  );
+  const resting = screen
+    .getByRole("button", { name: "Continue to payment" })
+    .element();
+  const loading = screen
+    .getByRole("button", { name: "Placing order" })
+    .element();
+  const mark = loadingMarkOf(loading);
+
+  expect(getComputedStyle(loading).backgroundColor).toBe(
+    getComputedStyle(resting).backgroundColor,
+  );
+  expect(mark?.closest("[aria-hidden='true']")).not.toBeNull();
+  await expect
+    .poll(() => mark?.getAnimations({ subtree: true }).length ?? 0)
+    .toBeGreaterThan(0);
+});
+
+test("a loading button's mark is still and spans the button when motion is reduced", async () => {
+  await commands.emulateMotionPreference("reduce");
+  const screen = await render(
+    <Button variant="primary" loading>
+      Placing order
+    </Button>,
+  );
+  const loading = screen
+    .getByRole("button", { name: "Placing order" })
+    .element();
+  const mark = loadingMarkOf(loading);
+  const travelling = mark?.firstElementChild;
+
+  expect(mark?.getAnimations({ subtree: true })).toEqual([]);
+  expect(travelling?.getBoundingClientRect().width).toBe(
+    mark?.getBoundingClientRect().width,
+  );
 });
