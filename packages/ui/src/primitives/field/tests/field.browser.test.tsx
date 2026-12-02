@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { afterEach, expect, test } from "vitest";
-import { commands, userEvent } from "vitest/browser";
+import { commands, page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import "../../../tokens/tests/test-host.css";
 import { Button } from "../../button";
@@ -235,4 +235,50 @@ test("a failed submit moves focus to the invalid input, with or without reduced 
 
   await submit.click();
   await expect.element(input).toHaveFocus();
+});
+
+function FormBehindPinnedActions() {
+  const [error, setError] = useState<string>();
+
+  return (
+    <form
+      noValidate
+      onSubmit={(event) => {
+        event.preventDefault();
+        setError("Use the 3 digits on the back");
+      }}
+    >
+      <div className="h-[calc(100vh-110px)]" />
+      <Field label="Security code" error={error}>
+        <TextInput defaultValue="" />
+      </Field>
+      <div className="h-[30vh]" />
+      <div
+        className="fixed inset-x-0 bottom-0 h-[120px] bg-panel-white"
+        data-testid="pinned-actions"
+      >
+        <Button type="submit" variant="primary">
+          Continue to review
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+test("a failed submit brings the invalid input into view clear of actions pinned to the bottom of the screen", async () => {
+  await page.viewport(390, 844);
+  const screen = await render(<FormBehindPinnedActions />);
+  const input = screen.getByRole("textbox", { name: "Security code" });
+  const pinnedActionsTop = window.innerHeight - 120;
+
+  await screen.getByRole("button", { name: "Continue to review" }).click();
+  await expect.element(input).toHaveFocus();
+
+  await expect
+    .poll(() => {
+      const box = input.element().getBoundingClientRect();
+
+      return box.top >= 0 && box.bottom <= pinnedActionsTop;
+    })
+    .toBe(true);
 });

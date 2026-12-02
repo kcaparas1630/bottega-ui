@@ -32,7 +32,19 @@ function isFirstInvalidFieldOfItsForm(
 }
 
 function focusControlOf(root: HTMLElement) {
-  root.querySelector<HTMLElement>("input, textarea, select")?.focus();
+  const control = root.querySelector<HTMLElement>("input, textarea, select");
+  if (!control) {
+    return;
+  }
+
+  const prefersReducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)",
+  ).matches;
+  control.focus({ preventScroll: true });
+  control.scrollIntoView({
+    block: "center",
+    behavior: prefersReducedMotion ? "instant" : "smooth",
+  });
 }
 
 function useAnswerToFailedSubmit(invalid: boolean) {
