@@ -627,3 +627,38 @@ test("hovering a done stop that can be returned to deepens its mark and underlin
   expect(getComputedStyle(label).textDecorationLine).toBe("underline");
   expect(getComputedStyle(mark).backgroundColor).not.toBe(markAtRest);
 });
+
+test("a done stop's name contains its visible text as axe reads it", async () => {
+  const { default: axe } = await import("axe-core");
+  const screen = await render(
+    <Stepper steps={checkout} current={2} onReturn={() => undefined} />,
+  );
+
+  const results = await axe.run(screen.container, {
+    runOnly: ["label-content-name-mismatch"],
+    rules: { "label-content-name-mismatch": { enabled: true } },
+  });
+
+  expect(results.violations).toEqual([]);
+});
+
+test("a done stop ahead of the current one is outlined, so yellow stays behind the person", async () => {
+  const screen = await render(
+    <Stepper steps={checkout} current={1} reached={3} />,
+  );
+  const marks = [...screen.container.querySelectorAll("li")].map((stop) =>
+    stop.querySelector("[aria-hidden='true']:not(:has(> span))"),
+  );
+  const fillOf = (index: number) => {
+    const mark = marks[index];
+    if (!mark) {
+      throw new Error("The stop has no mark.");
+    }
+
+    return getComputedStyle(mark).backgroundColor;
+  };
+
+  expect(fillOf(2)).not.toBe(fillOf(0));
+  expect(fillOf(2)).toBe(fillOf(3));
+  expect(marks[2]?.querySelector("svg")).not.toBeNull();
+});

@@ -93,5 +93,5 @@ One step's place on a line, drawn as a ring. A stop is done, current or ahead; a
 _Avoid_: Node, dot, marker, bullet
 
 **Reached**:
-The furthest stop a person has arrived at on a line. After returning to an earlier stop, the stops before the reached one stay done, even those ahead of the current stop, while the line stays travelled only up to the current stop.
+The furthest stop a person has arrived at on a line. After returning to an earlier stop, the stops before the reached one stay done, even those ahead of the current stop, while the line stays travelled only up to the current stop. A done stop ahead of the current one is drawn with its ink check on white, so yellow stays behind the person.
 _Avoid_: Visited, max step, high-water mark

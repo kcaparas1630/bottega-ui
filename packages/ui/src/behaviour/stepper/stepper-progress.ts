@@ -18,6 +18,7 @@ export type Stop = {
   state: StopState;
   status: string;
   position: number;
+  afterCurrent: boolean;
 };
 
 export type StepperProgressOptions = {
@@ -106,6 +107,7 @@ export function useStepperProgress({
       state,
       status: statusOf(index, firstAhead, state, names),
       position: index + 1,
+      afterCurrent: !complete && index > current,
     };
   });
 
