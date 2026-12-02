@@ -55,6 +55,7 @@ function useAnswerToSubmit(invalid: boolean) {
   const hadErrorSinceLastSubmit = useRef(invalid);
   const [corrected, setCorrected] = useState(false);
   const [wasInvalid, setWasInvalid] = useState(invalid);
+  const [submitted, setSubmitted] = useState(false);
 
   if (invalid !== wasInvalid) {
     setWasInvalid(invalid);
@@ -80,6 +81,7 @@ function useAnswerToSubmit(invalid: boolean) {
     let pendingFrame = 0;
 
     function answerOnceTheHostHasValidated() {
+      setSubmitted(true);
       pendingFrame = requestAnimationFrame(() => {
         if (!root || !form) {
           return;
@@ -110,7 +112,7 @@ function useAnswerToSubmit(invalid: boolean) {
     };
   }, []);
 
-  return { rootReference, corrected };
+  return { rootReference, corrected, submitted };
 }
 
 export function FieldBehaviour({
@@ -127,7 +129,7 @@ export function FieldBehaviour({
   doneMark,
 }: FieldBehaviourProperties) {
   const invalid = error !== undefined && error !== null && error !== false;
-  const { rootReference, corrected } = useAnswerToSubmit(invalid);
+  const { rootReference, corrected, submitted } = useAnswerToSubmit(invalid);
   const hasHelp =
     help !== undefined && help !== null && help !== false && help !== "";
   const errorRowClassName = errorClassName ?? helpClassName;
@@ -162,10 +164,10 @@ export function FieldBehaviour({
             {error}
           </BaseField.Error>
         )}
-        {!invalid && hasHelp && (
+        {submitted && !invalid && hasHelp && (
           <span className={errorRowClassName} aria-hidden="true" />
         )}
-        {!invalid && !hasHelp && (
+        {submitted && !invalid && !hasHelp && (
           <BaseField.Description className={helpClassName}>
             {corrected && doneMark}
           </BaseField.Description>

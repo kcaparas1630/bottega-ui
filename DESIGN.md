@@ -101,7 +101,7 @@ The face is provisional. It was chosen in the sketch because the system needs we
 
 Density is comfortable. Controls are 48px tall, which keeps every target above 44px. A 42px size appeared in the sketch's states panel; whether the system has a compact density is `[to be resolved during implementation]`.
 
-A sequence runs along its line, and the content it governs sits below it. Help text and messages sit under their control, and the row is reserved whether or not it has content, so a message appearing never moves the layout.
+A sequence runs along its line, and the content it governs sits below it. Help text and messages sit under their control. A form stays compact until its first submit; from then on each field keeps its message row whether or not it has content, so correcting one never moves the fields below it.
 
 A line runs horizontally by default, with every stop labelled beneath it. When the stepper's own container is too narrow for its labels, it compacts: the stops stay, the labels beneath them go, and the stepper shows only the current step's name and its position ("Step 2 of 4"). The other labels stay available to assistive technology. The switch follows the stepper's container width, not the viewport, so it holds wherever a host app places it; the switch happens below 34rem, provisional until tested with more and longer steps. A vertical line in which each step holds its own content was prototyped and deferred until a composition or host app needs it.
 
