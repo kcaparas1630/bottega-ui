@@ -2,7 +2,7 @@ import { Button as BaseButton } from "@base-ui/react/button";
 import type { ComponentProps } from "react";
 
 export type ButtonBehaviourProperties = ComponentProps<"button"> & {
-  loading?: boolean;
+  loading?: boolean | undefined;
 };
 
 export function ButtonBehaviour({

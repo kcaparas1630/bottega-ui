@@ -2,6 +2,19 @@ import path from "node:path";
 import tailwindcss from "@tailwindcss/vite";
 import { playwright } from "@vitest/browser-playwright";
 import { defineConfig } from "vitest/config";
+import type { BrowserCommand } from "vitest/node";
+
+const emulateMotionPreference: BrowserCommand<
+  [preference: "reduce" | "no-preference"]
+> = async (context, preference) => {
+  if (context.provider.name !== "playwright") {
+    throw new Error(
+      "Motion preference can only be emulated through Playwright.",
+    );
+  }
+
+  await context.page.emulateMedia({ reducedMotion: preference });
+};
 
 const publicEntryPointsInSource = {
   "@bottega/ui/behaviour": path.resolve(
@@ -16,9 +29,11 @@ const publicEntryPointsInSource = {
 
 const chromiumRunner = {
   enabled: true,
+  commands: { emulateMotionPreference },
   provider: playwright(),
   headless: true,
   instances: [{ browser: "chromium" as const }],
+  viewport: { width: 1280, height: 800 },
 };
 
 const stillChromiumRunner = {
@@ -42,6 +57,8 @@ export default defineConfig({
       "react-dom",
       "react-dom/client",
       "@base-ui/react/button",
+      "@base-ui/react/field",
+      "@base-ui/react/input",
     ],
   },
   test: {

@@ -9,7 +9,7 @@ export const buttonVariants = ["quiet", "primary", "destructive"] as const;
 export type ButtonVariant = (typeof buttonVariants)[number];
 
 export type ButtonProperties = ButtonBehaviourProperties & {
-  variant?: ButtonVariant;
+  variant?: ButtonVariant | undefined;
 };
 
 const shape =
