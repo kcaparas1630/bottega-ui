@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { expect, test, vi } from "vitest";
-import { userEvent } from "vitest/browser";
+import { commands, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import "../../../tokens/tests/test-host.css";
 import { Button, buttonVariants } from "../index";
@@ -133,4 +133,52 @@ test("a hovered quiet button visibly changes from rest yet stays lighter than th
   expect(luminanceOf(hovered)).toBeGreaterThan(
     luminanceOf(getComputedStyle(primary.element()).backgroundColor),
   );
+});
+
+function arrowOf(button: Element) {
+  const arrow = button.querySelector("[data-forward-arrow]");
+  if (!arrow) {
+    throw new Error("The forward button has no arrow.");
+  }
+
+  return arrow;
+}
+
+function leftEdgeOf(element: Element) {
+  return element.getBoundingClientRect().left;
+}
+
+test("a forward button carries an arrow that assistive technology does not read, and that departs when hovered", async () => {
+  const screen = await render(
+    <Button variant="primary" forward>
+      Continue to payment
+    </Button>,
+  );
+  const button = screen.getByRole("button", { name: "Continue to payment" });
+  const arrow = arrowOf(button.element());
+
+  const atRest = leftEdgeOf(arrow);
+
+  expect(arrow.closest("[aria-hidden='true']")).not.toBeNull();
+
+  await userEvent.hover(button);
+  await expect.poll(() => leftEdgeOf(arrow) - atRest).toBe(3);
+});
+
+test("a forward button's arrow stays still when motion is reduced", async () => {
+  await commands.emulateMotionPreference("reduce");
+  const screen = await render(
+    <Button variant="primary" forward>
+      Continue to payment
+    </Button>,
+  );
+  const button = screen.getByRole("button", { name: "Continue to payment" });
+  const arrow = arrowOf(button.element());
+  const atRest = leftEdgeOf(arrow);
+
+  await userEvent.hover(button);
+  await new Promise((resolve) => setTimeout(resolve, 300));
+
+  expect(leftEdgeOf(arrow)).toBe(atRest);
+  await commands.emulateMotionPreference("no-preference");
 });
