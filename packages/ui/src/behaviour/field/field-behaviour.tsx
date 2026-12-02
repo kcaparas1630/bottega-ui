@@ -16,7 +16,7 @@ export type FieldBehaviourProperties = {
   errorMark?: ReactNode;
 };
 
-const fieldMarker = "data-bottega-field";
+const fieldAttribute = "data-bottega-field";
 
 function replayShake(root: HTMLElement) {
   root.removeAttribute("data-shaking");
@@ -28,7 +28,7 @@ function isFirstInvalidFieldOfItsForm(
   root: HTMLElement,
   form: HTMLFormElement,
 ) {
-  return form.querySelector(`[${fieldMarker}][data-invalid]`) === root;
+  return form.querySelector(`[${fieldAttribute}][data-invalid]`) === root;
 }
 
 function focusControlOf(root: HTMLElement) {
@@ -97,7 +97,7 @@ export function FieldBehaviour({
         className={className}
         invalid={invalid}
         disabled={disabled}
-        {...{ [fieldMarker]: "" }}
+        {...{ [fieldAttribute]: "" }}
         data-invalid={invalid ? "" : undefined}
         data-disabled={disabled ? "" : undefined}
         onAnimationEnd={(event) => {

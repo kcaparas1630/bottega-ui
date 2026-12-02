@@ -33,6 +33,7 @@ const chromiumRunner = {
   provider: playwright(),
   headless: true,
   instances: [{ browser: "chromium" as const }],
+  viewport: { width: 1280, height: 800 },
 };
 
 const stillChromiumRunner = {

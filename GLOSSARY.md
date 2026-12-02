@@ -83,3 +83,11 @@ _Avoid_: Docs, library, storybook, playground
 **Slice**:
 One sub-folder of a family holding a single component with its own code: the base component, a treatment, or a distinct member such as an icon button. A slice is the unit that gets ejected.
 _Avoid_: Sub-component, module, variant folder
+
+**Line**:
+The one continuous band that carries a sequence, such as the steps of a stepper. The part behind the current stop is travelled; the part after it is ahead.
+_Avoid_: Track, bar, rail, progress bar
+
+**Stop**:
+One step's place on a line, drawn as a ring. A stop is done, current or ahead; an ahead stop is next or later.
+_Avoid_: Node, dot, marker, bullet
