@@ -57,28 +57,6 @@ test("a disabled field cannot be reached with Tab or typed into", async () => {
   await expect.element(country).toHaveValue("Spain");
 });
 
-test("a message appearing under a field does not change the field's height", async () => {
-  const screen = await render(
-    <div data-testid="field-frame" className="w-80">
-      <Field label="Postcode">
-        <TextInput defaultValue="28O04" />
-      </Field>
-    </div>,
-  );
-  const frame = screen.getByTestId("field-frame").element();
-  const heightWithoutMessage = frame.getBoundingClientRect().height;
-
-  await screen.rerender(
-    <div data-testid="field-frame" className="w-80">
-      <Field label="Postcode" error="Use digits only">
-        <TextInput defaultValue="28O04" />
-      </Field>
-    </div>,
-  );
-
-  expect(frame.getBoundingClientRect().height).toBe(heightWithoutMessage);
-});
-
 function DeliveryForm({
   initialEmail = "maria@okafor",
 }: {
@@ -421,21 +399,100 @@ test("an invalid field with help text keeps the help visible and described, with
   );
 });
 
-test("an error appearing under a field with help text does not change the field's height", async () => {
+function DeliveryCostForm({ help }: { help?: string | undefined }) {
+  const [postcode, setPostcode] = useState("28004");
+  const [error, setError] = useState<string>();
+
+  return (
+    <form
+      noValidate
+      className="w-80"
+      onSubmit={(event) => {
+        event.preventDefault();
+        setError(
+          /^\d{5}$/.test(postcode)
+            ? undefined
+            : "Use the five digits of the postcode",
+        );
+      }}
+    >
+      <Field label="Postcode" help={help} error={error}>
+        <TextInput
+          value={postcode}
+          onChange={(event) => {
+            setPostcode(event.target.value);
+          }}
+        />
+      </Field>
+      <Button type="submit" variant="primary">
+        Continue to payment
+      </Button>
+    </form>
+  );
+}
+
+function fieldHeightOf(input: Element) {
+  return (
+    input.closest("[data-bottega-field]")?.getBoundingClientRect().height ?? 0
+  );
+}
+
+test.each(["Sets the delivery cost", undefined])(
+  "a field in a form keeps no empty error row until the form is first submitted (help: %s)",
+  async (help) => {
+    const screen = await render(<DeliveryCostForm help={help} />);
+    const input = screen.getByRole("textbox", { name: "Postcode" }).element();
+    const heightBeforeSubmit = fieldHeightOf(input);
+
+    await screen.getByRole("button", { name: "Continue to payment" }).click();
+
+    await expect
+      .poll(() => fieldHeightOf(input))
+      .toBeGreaterThan(heightBeforeSubmit);
+  },
+);
+
+test.each(["Sets the delivery cost", undefined])(
+  "after a form's first submit, an error appearing or clearing under a field does not change the field's height (help: %s)",
+  async (help) => {
+    const screen = await render(<DeliveryCostForm help={help} />);
+    const input = screen.getByRole("textbox", { name: "Postcode" });
+    const submit = screen.getByRole("button", { name: "Continue to payment" });
+    const heightBeforeSubmit = fieldHeightOf(input.element());
+
+    await submit.click();
+    await expect
+      .poll(() => fieldHeightOf(input.element()))
+      .toBeGreaterThan(heightBeforeSubmit);
+    const heightWithoutError = fieldHeightOf(input.element());
+
+    await userEvent.fill(input, "28O04");
+    await submit.click();
+    await expect.element(input).toHaveAttribute("aria-invalid", "true");
+    expect(fieldHeightOf(input.element())).toBe(heightWithoutError);
+
+    await userEvent.fill(input, "28004");
+    await submit.click();
+    await expect.element(input).not.toHaveAttribute("aria-invalid");
+    expect(fieldHeightOf(input.element())).toBe(heightWithoutError);
+  },
+);
+
+test("a field outside a form keeps no empty row for an error it does not have", async () => {
   const stage = (error?: string) => (
-    <div data-testid="field-frame" className="w-80">
+    <div className="w-80">
       <Field label="Postcode" help="Sets the delivery cost" error={error}>
         <TextInput defaultValue="28O04" />
       </Field>
     </div>
   );
   const screen = await render(stage());
-  const frame = screen.getByTestId("field-frame").element();
-  const heightWithoutError = frame.getBoundingClientRect().height;
+  const input = screen.getByRole("textbox", { name: "Postcode" }).element();
+  const heightWithoutError = fieldHeightOf(input);
 
   await screen.rerender(stage("Use the five digits of the postcode"));
 
-  expect(frame.getBoundingClientRect().height).toBe(heightWithoutError);
+  expect(fieldHeightOf(input)).toBeGreaterThan(heightWithoutError);
 });
 
 test("stacked fields keep at least twice their label's gap between them when the host sets no gap of its own", async () => {
