@@ -31,7 +31,7 @@ const markAtRest =
   "relative z-10 grid size-11 shrink-0 place-items-center rounded-full bg-panel-white text-base leading-none font-extrabold tabular-nums transition-[background-color] duration-(--motion-quick) ease-(--ease-settle) motion-reduce:transition-none";
 
 const markByState: Record<Stop["state"], string> = {
-  done: "border-2 border-sign-ink bg-line-yellow text-sign-ink",
+  done: "border-2 border-sign-ink bg-line-yellow text-sign-ink group-hover/stop:bg-yellow-deep",
   current:
     "border-[6px] border-line-yellow text-sign-ink shadow-[inset_0_0_0_2px_var(--color-sign-ink),0_0_0_3px_var(--color-sign-ink)]",
   ahead: "border-[6px] border-ahead-grey text-timetable-grey",
@@ -76,7 +76,7 @@ export function Stepper({ className, ...properties }: StepperProperties) {
         stop,
         lineToNextStop,
         stopButton:
-          "group/stop -m-1 flex cursor-pointer flex-col items-start gap-2.5 rounded-control p-1 text-left transition-[background-color,translate] duration-(--motion-quick) ease-(--ease-settle) hover:bg-panel-white focus-visible:focus-ring active:translate-y-px active:duration-(--motion-depart) motion-reduce:transition-none",
+          "group/stop -m-1 flex cursor-pointer flex-col items-start gap-2.5 rounded-control p-1 text-left transition-[translate] duration-(--motion-quick) ease-(--ease-settle) focus-visible:focus-ring active:translate-y-px active:duration-(--motion-depart) motion-reduce:transition-none",
         travelledLine,
         mark: markClassName,
         stopText: "grid max-w-56 min-w-0 gap-0.5 @max-[34rem]/stepper:sr-only",

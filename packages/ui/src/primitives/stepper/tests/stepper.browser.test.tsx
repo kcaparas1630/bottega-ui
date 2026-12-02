@@ -601,3 +601,29 @@ test("a reached stop behind the current one is ignored", async () => {
     "ahead",
   ]);
 });
+
+test("hovering a done stop that can be returned to deepens its mark and underlines its label, with no box drawn behind it", async () => {
+  const screen = await render(
+    <Stepper steps={checkout} current={1} onReturn={() => undefined} />,
+  );
+  const button = screen.getByRole("button");
+  const mark = button.element().querySelector("[aria-hidden='true']");
+  const label = button.element().querySelector("[title]");
+  if (!mark || !label) {
+    throw new Error("The done stop has no mark or label.");
+  }
+
+  const markAtRest = getComputedStyle(mark).backgroundColor;
+
+  await userEvent.hover(button);
+  await expect.poll(() => button.element().matches(":hover")).toBe(true);
+  await expect
+    .poll(() => button.element().getAnimations({ subtree: true }).length)
+    .toBe(0);
+
+  expect(getComputedStyle(button.element()).backgroundColor).toBe(
+    "rgba(0, 0, 0, 0)",
+  );
+  expect(getComputedStyle(label).textDecorationLine).toBe("underline");
+  expect(getComputedStyle(mark).backgroundColor).not.toBe(markAtRest);
+});
