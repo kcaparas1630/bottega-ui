@@ -1,6 +1,6 @@
 "use client";
 
-import type { CSSProperties, ReactNode } from "react";
+import { useRef, type CSSProperties, type ReactNode } from "react";
 import {
   useStepperProgress,
   type Stop,
@@ -35,7 +35,8 @@ export type StepperBehaviourProperties = StepperProgressOptions & {
   announcementName?:
     ((label: string, position: number, total: number) => string) | undefined;
   classNames?: StepperClassNames | undefined;
-  onSelectStep?: ((index: number) => void) | undefined;
+  onGoBack?: ((index: number) => void) | undefined;
+  goBackName?: ((label: string) => string) | undefined;
   doneMark?: ReactNode;
 };
 
@@ -59,12 +60,45 @@ function englishAnnouncementName(
   return `${label}, step ${String(position)} of ${String(total)}`;
 }
 
+function englishGoBackName(label: string) {
+  return `Go back to ${label}`;
+}
+
 function englishCompleteName(total: number) {
   return `All ${String(total)} steps done`;
 }
 
 function englishPositionName(position: number, total: number) {
   return `Step ${String(position)} of ${String(total)}`;
+}
+
+function StopContent({
+  canGoBack,
+  buttonClassName,
+  name,
+  onPress,
+  children,
+}: {
+  canGoBack: boolean;
+  buttonClassName: string | undefined;
+  name: string;
+  onPress: () => void;
+  children: ReactNode;
+}) {
+  if (!canGoBack) {
+    return children;
+  }
+
+  return (
+    <button
+      type="button"
+      className={buttonClassName}
+      aria-label={name}
+      onClick={onPress}
+    >
+      {children}
+    </button>
+  );
 }
 
 export function StepperBehaviour({
@@ -75,12 +109,25 @@ export function StepperBehaviour({
   positionText = "step and position",
   classNames = {},
   doneMark,
-  onSelectStep,
+  onGoBack,
+  goBackName = englishGoBackName,
   ...options
 }: StepperBehaviourProperties) {
   const { stops, positionStop, direction, hasMoved, complete } =
     useStepperProgress(options);
   const stopCountStyle: StopCountStyle = { "--stop-count": stops.length };
+  const listReference = useRef<HTMLOListElement>(null);
+  const canGoBack = onGoBack !== undefined && !complete;
+
+  function goBackTo(index: number) {
+    onGoBack?.(index);
+    requestAnimationFrame(() => {
+      const list = listReference.current;
+      if (list && !list.contains(document.activeElement)) {
+        list.focus();
+      }
+    });
+  }
 
   function describeTheMove() {
     if (!hasMoved) {
@@ -106,7 +153,12 @@ export function StepperBehaviour({
       data-direction={direction}
       style={stopCountStyle}
     >
-      <ol className={classNames.list} aria-label={label}>
+      <ol
+        ref={listReference}
+        className={classNames.list}
+        aria-label={label}
+        tabIndex={-1}
+      >
         {stops.map((stop, index) => {
           const nextStop = stops[index + 1];
           const arriving =
@@ -127,40 +179,29 @@ export function StepperBehaviour({
                   />
                 </span>
               )}
-              {(() => {
-                const markAndText = (
-                  <>
-                    <span
-                      className={classNames.mark?.(stop, arriving)}
-                      aria-hidden="true"
-                    >
-                      {stop.state === "done" ? doneMark : stop.position}
-                    </span>
-                    <span className={classNames.stopText}>
-                      <span className={classNames.stopLabel} title={stop.label}>
-                        {stop.label}
-                      </span>
-                      <span className={classNames.stopStatus}>
-                        {stop.status}
-                      </span>
-                    </span>
-                  </>
-                );
-
-                return onSelectStep && stop.state === "done" ? (
-                  <button
-                    type="button"
-                    className={classNames.stopButton}
-                    onClick={() => {
-                      onSelectStep(index);
-                    }}
+              <StopContent
+                canGoBack={canGoBack && stop.state === "done"}
+                buttonClassName={classNames.stopButton}
+                name={goBackName(stop.label)}
+                onPress={() => {
+                  goBackTo(index);
+                }}
+              >
+                <>
+                  <span
+                    className={classNames.mark?.(stop, arriving)}
+                    aria-hidden="true"
                   >
-                    {markAndText}
-                  </button>
-                ) : (
-                  markAndText
-                );
-              })()}
+                    {stop.state === "done" ? doneMark : stop.position}
+                  </span>
+                  <span className={classNames.stopText}>
+                    <span className={classNames.stopLabel} title={stop.label}>
+                      {stop.label}
+                    </span>
+                    <span className={classNames.stopStatus}>{stop.status}</span>
+                  </span>
+                </>
+              </StopContent>
             </li>
           );
         })}
