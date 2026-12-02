@@ -52,8 +52,35 @@
   --motion-arrive: 260ms;
   --motion-return: 260ms;
   --motion-loading-turn: 800ms;
+  --motion-shake: 280ms;
+  --motion-shake-reach: 6px;
+  --motion-shake-settle: 4px;
 
   --animate-loading: loading-turn var(--motion-loading-turn) linear infinite;
+
+  --animate-field-shake: field-shake var(--motion-shake) linear;
+
+  @keyframes field-shake {
+    0% {
+      transform: translateX(0);
+      animation-timing-function: var(--ease-settle);
+    }
+    28.57% {
+      transform: translateX(var(--motion-shake-reach));
+      animation-timing-function: var(--ease-settle);
+    }
+    57.14% {
+      transform: translateX(calc(var(--motion-shake-reach) * -1));
+      animation-timing-function: var(--ease-settle);
+    }
+    78.57% {
+      transform: translateX(var(--motion-shake-settle));
+      animation-timing-function: var(--ease-settle);
+    }
+    100% {
+      transform: translateX(0);
+    }
+  }
 
   @keyframes loading-turn {
     to {
@@ -65,8 +92,17 @@
 @utility focus-ring {
   outline: none;
   box-shadow:
+    var(--inner-edge, 0 0 #0000),
     0 0 0 3px var(--color-panel-white),
     0 0 0 6px var(--color-sign-ink);
+}
+
+@utility inner-edge {
+  box-shadow: var(--inner-edge, 0 0 #0000);
+}
+
+@utility invalid-edge {
+  --inner-edge: inset 0 0 0 1px var(--color-signal-red);
 }
 
 @source "./";

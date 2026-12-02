@@ -1,0 +1,124 @@
+"use client";
+
+import { Field as BaseField } from "@base-ui/react/field";
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
+import { FieldConditionContext } from "./field-context";
+
+export type FieldBehaviourProperties = {
+  label: ReactNode;
+  help?: ReactNode;
+  error?: ReactNode;
+  disabled?: boolean | undefined;
+  children: ReactNode;
+  className?: string | undefined;
+  labelClassName?: string | undefined;
+  messageClassName?: string | undefined;
+  errorMark?: ReactNode;
+};
+
+const fieldMarker = "data-bottega-field";
+
+function replayShake(root: HTMLElement) {
+  root.removeAttribute("data-shaking");
+  root.getBoundingClientRect();
+  root.setAttribute("data-shaking", "");
+}
+
+function isFirstInvalidFieldOfItsForm(
+  root: HTMLElement,
+  form: HTMLFormElement,
+) {
+  return form.querySelector(`[${fieldMarker}][data-invalid]`) === root;
+}
+
+function focusControlOf(root: HTMLElement) {
+  root.querySelector<HTMLElement>("input, textarea, select")?.focus();
+}
+
+function useAnswerToFailedSubmit(invalid: boolean) {
+  const rootReference = useRef<HTMLDivElement>(null);
+  const invalidReference = useRef(invalid);
+
+  useLayoutEffect(() => {
+    invalidReference.current = invalid;
+  }, [invalid]);
+
+  useEffect(() => {
+    const root = rootReference.current;
+    const form = root?.closest("form");
+    if (!root || !form) {
+      return;
+    }
+
+    let pendingFrame = 0;
+
+    function answerOnceTheHostHasValidated() {
+      pendingFrame = requestAnimationFrame(() => {
+        if (!root || !form || !invalidReference.current) {
+          return;
+        }
+
+        replayShake(root);
+        if (isFirstInvalidFieldOfItsForm(root, form)) {
+          focusControlOf(root);
+        }
+      });
+    }
+
+    form.addEventListener("submit", answerOnceTheHostHasValidated);
+
+    return () => {
+      cancelAnimationFrame(pendingFrame);
+      form.removeEventListener("submit", answerOnceTheHostHasValidated);
+    };
+  }, []);
+
+  return rootReference;
+}
+
+export function FieldBehaviour({
+  label,
+  help,
+  error,
+  disabled = false,
+  children,
+  className,
+  labelClassName,
+  messageClassName,
+  errorMark,
+}: FieldBehaviourProperties) {
+  const invalid = error !== undefined && error !== null && error !== false;
+  const rootReference = useAnswerToFailedSubmit(invalid);
+
+  return (
+    <FieldConditionContext value={{ invalid, disabled }}>
+      <BaseField.Root
+        ref={rootReference}
+        className={className}
+        invalid={invalid}
+        disabled={disabled}
+        {...{ [fieldMarker]: "" }}
+        data-invalid={invalid ? "" : undefined}
+        data-disabled={disabled ? "" : undefined}
+        onAnimationEnd={(event) => {
+          if (event.target !== event.currentTarget) {
+            event.currentTarget.removeAttribute("data-shaking");
+          }
+        }}
+      >
+        <BaseField.Label className={labelClassName}>{label}</BaseField.Label>
+        {children}
+        {invalid ? (
+          <BaseField.Error className={messageClassName} match>
+            {errorMark}
+            {error}
+          </BaseField.Error>
+        ) : (
+          <BaseField.Description className={messageClassName}>
+            {help}
+          </BaseField.Description>
+        )}
+      </BaseField.Root>
+    </FieldConditionContext>
+  );
+}
