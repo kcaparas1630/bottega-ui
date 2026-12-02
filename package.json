@@ -12,6 +12,7 @@
   ],
   "scripts": {
     "build": "bun run --filter @bottega/ui build",
+    "fix": "prettier --write . && eslint --fix .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "eslint --max-warnings=0 .",
@@ -68,6 +69,7 @@
     "testPathIgnorePatterns": [
       "/node_modules/",
       "/\\.impeccable/",
+      "/\\.claude/",
       "/\\.next/",
       "/dist/",
       "/packages/"
