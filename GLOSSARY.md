@@ -91,3 +91,7 @@ _Avoid_: Track, bar, rail, progress bar
 **Stop**:
 One step's place on a line, drawn as a ring. A stop is done, current or ahead; an ahead stop is next or later.
 _Avoid_: Node, dot, marker, bullet
+
+**Forward action**:
+The one action on a screen that moves a person on to what comes next, drawn as the primary button and allowed to carry the forward arrow. It is never destructive.
+_Avoid_: Call to action, CTA, next button
