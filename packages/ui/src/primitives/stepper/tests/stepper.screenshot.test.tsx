@@ -11,6 +11,7 @@ type StepperState = {
   complete?: boolean;
   steps?: string[];
   width: "wide" | "narrow";
+  positionText?: "step and position" | "position only";
 };
 
 const states: StepperState[] = [
@@ -42,6 +43,12 @@ const states: StepperState[] = [
   },
   { name: "narrow, part way", current: 1, width: "narrow" },
   { name: "narrow and complete", current: 3, complete: true, width: "narrow" },
+  {
+    name: "narrow, showing its position only",
+    current: 1,
+    width: "narrow",
+    positionText: "position only",
+  },
 ];
 
 const widths = { wide: "w-[46rem]", narrow: "w-80" } as const;
@@ -57,6 +64,7 @@ for (const state of states) {
           steps={state.steps ?? checkout}
           current={state.current}
           complete={state.complete}
+          positionText={state.positionText}
         />
       </div>,
     );

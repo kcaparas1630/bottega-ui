@@ -402,11 +402,24 @@ test("completing the last step is announced, in the language the stepper is give
 test("a narrow stepper can show only its position when the page heading already names the step", async () => {
   const screen = await render(
     <div className="w-80">
-      <Stepper steps={checkout} current={1} positionLine="position only" />
+      <Stepper steps={checkout} current={1} positionText="position only" />
     </div>,
   );
-  const positionLine = screen.getByText("Step 2 of 4").element().parentElement;
+  const deliveryOnScreen = screen
+    .getByText("Delivery", { exact: true })
+    .elements()
+    .filter((element) => isOnScreen(element));
 
   expect(isOnScreen(screen.getByText("Step 2 of 4").element())).toBe(true);
-  expect(positionLine?.textContent).toBe("Step 2 of 4");
+  expect(deliveryOnScreen).toHaveLength(0);
+});
+
+test("completing from an earlier step announces that the steps are done, not the last step", async () => {
+  const screen = await render(<Stepper steps={checkout} current={1} />);
+
+  await screen.rerender(<Stepper steps={checkout} current={1} complete />);
+
+  await expect
+    .poll(() => screen.getByRole("status").element().textContent)
+    .toBe("All 4 steps done");
 });
