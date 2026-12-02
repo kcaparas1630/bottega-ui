@@ -15,6 +15,7 @@ Read these before writing code. They are the only prose in this repo; everything
 
 ## Commands
 
+- `git lfs install --skip-repo`: once per machine. Screenshot baselines are stored with Git LFS; the repo's hooks upload them on push.
 - `bun install`: install packages and the commit hook.
 - `bun run check`: everything a pull request must pass.
 - `bun run format`
