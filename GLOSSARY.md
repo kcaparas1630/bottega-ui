@@ -91,3 +91,7 @@ _Avoid_: Track, bar, rail, progress bar
 **Stop**:
 One step's place on a line, drawn as a ring. A stop is done, current or ahead; an ahead stop is next or later.
 _Avoid_: Node, dot, marker, bullet
+
+**Confirmation**:
+What a host app shows once something has happened, such as an order placed: an ink check on a green tile and a sentence saying what happened, announced as a status.
+_Avoid_: Toast, snackbar, success banner, alert
