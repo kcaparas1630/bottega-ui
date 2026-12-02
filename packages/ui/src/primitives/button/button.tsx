@@ -29,14 +29,14 @@ const variantClasses: Record<ButtonVariant, string> = {
     "bg-signal-red text-panel-white not-data-disabled:hover:bg-signal-red-deep not-data-disabled:active:bg-sign-ink",
 };
 
-function LoadingLine() {
+function LoadingMark() {
   return (
     <span
-      data-loading-line=""
-      className="absolute inset-x-3 bottom-1.5 h-[3px] overflow-hidden rounded-full bg-current/25"
+      data-loading-mark=""
+      className="absolute inset-x-3 bottom-1.5 h-[3px] overflow-hidden rounded-full motion-safe:bg-current/25"
       aria-hidden="true"
     >
-      <span className="block h-full w-1/3 rounded-full bg-current motion-safe:animate-loading-travel" />
+      <span className="block h-full w-1/3 rounded-full bg-current motion-safe:animate-loading-travel motion-reduce:w-full" />
     </span>
   );
 }
@@ -75,7 +75,7 @@ export function Button({
       loading={loading}
       className={mergeClasses(shape, variantClasses[variant], className)}
     >
-      {loading && <LoadingLine />}
+      {loading && <LoadingMark />}
       {children}
       {forward && <ForwardArrow />}
     </ButtonBehaviour>

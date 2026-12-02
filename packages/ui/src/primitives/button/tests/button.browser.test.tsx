@@ -190,9 +190,11 @@ test("a forward button's arrow stays still when motion is reduced", async () => 
 
 test("a forward button's arrow departs while the button is held down with the keyboard", async () => {
   const screen = await render(
-    <Button variant="primary" forward>
-      Continue to payment
-    </Button>,
+    <div className="pointer-events-none">
+      <Button variant="primary" forward>
+        Continue to payment
+      </Button>
+    </div>,
   );
   const arrow = arrowOf(screen.getByRole("button").element());
   await document.fonts.ready;
@@ -221,11 +223,11 @@ test("a disabled forward button's arrow stays still when hovered", async () => {
   expect(leftEdgeOf(arrow)).toBe(atRest);
 });
 
-function loadingLineOf(button: Element) {
-  return button.querySelector("[data-loading-line]");
+function loadingMarkOf(button: Element) {
+  return button.querySelector("[data-loading-mark]");
 }
 
-test("a loading primary keeps its resting fill and shows a line travelling along its bottom", async () => {
+test("a loading primary keeps its resting fill and shows a mark travelling along its bottom", async () => {
   const screen = await render(
     <div className="flex gap-3">
       <Button variant="primary">Continue to payment</Button>
@@ -240,16 +242,18 @@ test("a loading primary keeps its resting fill and shows a line travelling along
   const loading = screen
     .getByRole("button", { name: "Placing order" })
     .element();
-  const line = loadingLineOf(loading);
+  const mark = loadingMarkOf(loading);
 
   expect(getComputedStyle(loading).backgroundColor).toBe(
     getComputedStyle(resting).backgroundColor,
   );
-  expect(line?.closest("[aria-hidden='true']")).not.toBeNull();
-  expect(line?.getAnimations({ subtree: true }).length ?? 0).toBeGreaterThan(0);
+  expect(mark?.closest("[aria-hidden='true']")).not.toBeNull();
+  await expect
+    .poll(() => mark?.getAnimations({ subtree: true }).length ?? 0)
+    .toBeGreaterThan(0);
 });
 
-test("a loading button's line holds still, part way along, when motion is reduced", async () => {
+test("a loading button's mark is still and spans the button when motion is reduced", async () => {
   await commands.emulateMotionPreference("reduce");
   const screen = await render(
     <Button variant="primary" loading>
@@ -259,14 +263,11 @@ test("a loading button's line holds still, part way along, when motion is reduce
   const loading = screen
     .getByRole("button", { name: "Placing order" })
     .element();
-  const line = loadingLineOf(loading);
-  const travelling = line?.firstElementChild;
+  const mark = loadingMarkOf(loading);
+  const travelling = mark?.firstElementChild;
 
-  expect(line?.getAnimations({ subtree: true })).toEqual([]);
-  const travelledWidth = travelling?.getBoundingClientRect().width ?? 0;
-  const lineWidth = line?.getBoundingClientRect().width ?? 0;
-
-  expect(travelledWidth).toBeGreaterThan(0);
-  expect(travelledWidth).toBeLessThan(lineWidth);
-  await commands.emulateMotionPreference("no-preference");
+  expect(mark?.getAnimations({ subtree: true })).toEqual([]);
+  expect(travelling?.getBoundingClientRect().width).toBe(
+    mark?.getBoundingClientRect().width,
+  );
 });
