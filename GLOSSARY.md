@@ -104,3 +104,7 @@ _Avoid_: Tick, success icon, valid icon
 **Forward action**:
 The one action on a screen that moves a person on to what comes next, drawn as the primary button and allowed to carry the forward arrow. It is never destructive.
 _Avoid_: Call to action, CTA, next button
+
+**Character limit**:
+The most characters a host wants in a textarea, shown as a count such as "120 of 500" under it. It is advice, not a wall: a person can type past it, the count turns red, and the host's validation decides whether the form accepts it.
+_Avoid_: Max length, counter, character cap

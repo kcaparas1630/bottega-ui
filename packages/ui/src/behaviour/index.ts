@@ -1,8 +1,10 @@
 export { ButtonBehaviour, type ButtonBehaviourProperties } from "./button";
 export {
   FieldBehaviour,
+  TextareaBehaviour,
   TextInputBehaviour,
   type FieldBehaviourProperties,
+  type TextareaBehaviourProperties,
   type TextInputBehaviourProperties,
 } from "./field";
 export {
