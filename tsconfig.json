@@ -17,7 +17,11 @@
     "verbatimModuleSyntax": true,
     "jsx": "react-jsx",
     "incremental": true,
-    "types": ["node", "jest"]
+    "types": ["node", "jest", "vite/client"],
+    "paths": {
+      "@bottega/ui/behaviour": ["./packages/ui/src/behaviour/index.ts"],
+      "@bottega/ui/tokens": ["./packages/ui/src/tokens/index.ts"]
+    }
   },
   "include": ["**/*.ts", "**/*.tsx", "**/*.mts", "**/*.mjs"],
   "exclude": ["node_modules", "**/.next", "**/dist", ".impeccable"]

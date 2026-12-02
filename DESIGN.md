@@ -17,7 +17,7 @@ The source is Bob Noorda's signage for the Milan Metro, 1964: one coloured band 
 
 The world lends four things only: type, palette, density and the line. It never supplies layout, navigation or controls. A button is a button and an input is an input, sized and weighted like signage so they read at a glance: 48px tall, 2px ink borders, labels at weight 700. The surface is flat. There are no shadows, no gradients and no decoration that does not carry state.
 
-Motion follows the same grammar in three parts. **Depart:** a control answers a pointer or key immediately. **Travel:** progress moves along the line at a steady speed. **Arrive:** it slows into the stop, and the stop marker settles. Exits are quicker than entrances. Under reduced motion every change is an instant swap and the line fills without travelling. Durations, easings and distances are `[to be resolved during implementation]` as motion tokens.
+Motion follows the same grammar in three parts. **Depart:** a control answers a pointer or key immediately. **Travel:** progress moves along the line at a steady speed. **Arrive:** it slows into the stop, and the stop marker settles. Exits are quicker than entrances. Under reduced motion every change is an instant swap and the line fills without travelling. The one exception is a loading button: its mark cannot travel, so it spans the button and fades in and out over 1600ms instead, never standing still where it would read as an underlined label. The motion tokens are provisional until proven on button, field and stepper: depart 80ms, quick 150ms, travel 520ms on a steady-then-slowing curve (`cubic-bezier(0.3, 0.3, 0.12, 1)`), arrive 260ms with a small overshoot (`cubic-bezier(0.34, 1.36, 0.64, 1)`), return 260ms, and a settling curve (`cubic-bezier(0.22, 1, 0.36, 1)`) for everything else. A field that fails a submit shakes its input once, 280ms, reaching 6px and settling at 4px; it shakes again on every further failed submit and never under reduced motion. Other distances are `[to be resolved during implementation]`.
 
 The author confirmed four outcomes this system must avoid: reading as a costume, reading as a restyled default kit, being too loud for a serious app, and being too quiet to recognise.
 
@@ -38,23 +38,24 @@ A stone ground and near-black ink carry almost everything; one yellow does the m
 ### Primary
 
 - **Line Yellow** (#F2B90C): the action that moves a person forward (primary button), the travelled part of a line, the fill of a done stop, the ring of the current stop, and the catalogue site's header band. Ink text on it measures 10.02:1. Yellow itself measures 1.51:1 on stone and 1.79:1 on white, so it is never the only thing marking an edge.
-- **Yellow Deep** (#D49F00): hover on a yellow control and the fill of a loading button. Ink text on it measures 7.49:1.
+- **Yellow Deep** (#D49F00): hover on a yellow control. Ink text on it measures 7.49:1. A loading button keeps its resting fill and shows the loading mark instead.
 
 ### Secondary
 
-- **Signal Red** (#B01E14): the border and message of an invalid field, and reserved for destructive actions. 5.82:1 on stone, 6.90:1 on white. It is never used for anything that moves a person forward.
+- **Signal Red** (#B01E14): the border and message of an invalid field, and the fill of the destructive button, whose white label measures 6.90:1. 5.82:1 on stone, 6.90:1 on white. It is never used for anything that moves a person forward.
+- **Signal Red Deep** (#8E170F): hover on the destructive button.
 
 ### Tertiary
 
-- **Line Green** (#0A8F4E): in the chosen palette but not yet used on a component. Proposed for success. It measures 3.51:1 on stone and 4.16:1 on white, which fails for small text. Role and final value `[to be resolved during implementation]`.
+- **Line Green** (#0A8F4E): the fill of the confirmation's check tile, and nothing else. It measures 3.51:1 on stone, 4.16:1 on white and 4.32:1 under the ink check, enough for a graphic and too little for small text, so it is never used for text. It never appears on a line. Provisional until a confirmation is built in the package.
 
 ### Neutral
 
-- **Stone Ground** (#ECECE6): the page background.
+- **Stone Ground** (#ECECE6): the page background, and the hover fill of the quiet button, which keeps its ink edge and label. A hovered quiet button sinks toward the page instead of filling with ink, so it never outweighs the one yellow action; solid ink is kept for pressed.
 - **Panel White** (#FFFFFF): input fills, panels, the quiet button, the gap inside the focus ring.
 - **Sign Ink** (#171715): text, every control border, the edge on every yellow shape, the focus ring, the pressed state of the primary button (white label, 17.95:1). 15.14:1 on stone.
 - **Timetable Grey** (#55554E): help text, step status, secondary labels. 6.33:1 on stone, 7.51:1 on white.
-- **Ahead Grey** (#A9A9A1): the part of a line not yet travelled and the ring of an upcoming stop. It measures 1.99:1 on stone, below the 3:1 a meaningful graphic needs. It must darken to at least #85857D (3.13:1) before release. `[to be resolved during implementation]`
+- **Ahead Grey** (#85857D): the part of a line not yet travelled and the ring of an upcoming stop. It measures 3.13:1 on stone, the 3:1 a meaningful graphic needs. Darkened from the sketch's #A9A9A1 (1.99:1); provisional until proven on the stepper.
 - **Disabled Fill** (#D9D9D2) with **Disabled Border** (#8A8A82): disabled inputs and buttons, with Timetable Grey text (5.30:1).
 
 A dark theme has not been designed. `[to be resolved during implementation]`
@@ -63,13 +64,13 @@ A dark theme has not been designed. `[to be resolved during implementation]`
 
 **The Ink Edge Rule.** Yellow never stands alone on a light surface. Every yellow shape (button, line, stop) carries a 2px Sign Ink edge, because yellow against stone is 1.51:1 and the edge is what makes the shape visible.
 
-**The Travelled Rule.** On a line, yellow means behind you and grey means ahead. No third colour appears on a line.
+**The Travelled Rule.** On a line, yellow means behind you and grey means ahead. No third colour appears on a line. A done stop ahead of the current one, left there when a person returns to an earlier step, keeps its ink check on a white mark: never yellow.
 
-**The Forward Rule.** Yellow is spent on the one action that moves a person forward. A screen has one yellow button. Everything else is ink on white.
+**The Forward Rule.** Yellow is spent on the one action that moves a person forward. A screen has one yellow button. An action that destroys something is Signal Red with a white label, and its label names what it destroys. Everything else is ink on white, which is why a button with no variant chosen is the quiet one.
 
-**The Second Signal Rule.** No state is carried by colour alone. Invalid adds a warning triangle, a 3px border and a bold message. Done adds a check. Current adds a second ring. Disabled changes fill and border together.
+**The Second Signal Rule.** No state is carried by colour alone. Invalid adds a warning triangle, a 3px border and a bold message. Done adds a check. A confirmation adds the check and a sentence that says what happened. Current adds a second ring. Disabled changes fill and border together.
 
-Open conflict: yellow is the forward colour here and the warning colour by convention. A warning status must be told apart from a primary action by something other than hue. `[to be resolved during implementation]` The destructive button variant is also `[to be resolved during implementation]`; Signal Red is reserved for it.
+Open conflict: yellow is the forward colour here and the warning colour by convention. A warning status must be told apart from a primary action by something other than hue. `[to be resolved during implementation]`
 
 ## Typography
 
@@ -100,9 +101,9 @@ The face is provisional. It was chosen in the sketch because the system needs we
 
 Density is comfortable. Controls are 48px tall, which keeps every target above 44px. A 42px size appeared in the sketch's states panel; whether the system has a compact density is `[to be resolved during implementation]`.
 
-A sequence runs along its line, and the content it governs sits below it. Help text and messages sit under their control, and the row is reserved whether or not it has content, so a message appearing never moves the layout.
+A sequence runs along its line, and the content it governs sits below it. Help text and messages sit under their control. A form stays compact until its first submit; from then on each field keeps its message row whether or not it has content, so correcting one never moves the fields below it.
 
-A line runs horizontally by default, with every stop labelled beneath it. When the stepper's own container is too narrow for its labels, it compacts: the stops stay, the labels beneath them go, and the stepper shows only the current step's name and its position ("Step 2 of 4"). The other labels stay available to assistive technology. The switch follows the stepper's container width, not the viewport, so it holds wherever a host app places it; the exact width is `[to be resolved during implementation]`. A vertical line in which each step holds its own content was prototyped and deferred until a composition or host app needs it.
+A line runs horizontally by default, with every stop labelled beneath it. When the stepper's own container is too narrow for its labels, it compacts: the stops stay, the labels beneath them go, and the stepper shows only the current step's name and its position ("Step 2 of 4"). The other labels stay available to assistive technology. The switch follows the stepper's container width, not the viewport, so it holds wherever a host app places it; the switch happens below 34rem, provisional until tested with more and longer steps. A vertical line in which each step holds its own content was prototyped and deferred until a composition or host app needs it.
 
 The spacing scale, container widths and breakpoints are `[to be resolved during implementation]`. One invariant is already fixed: a line never breaks into separate pieces.
 
@@ -126,6 +127,33 @@ Borders are 2px Sign Ink on every control, the yellow button included, and 3px S
 
 The line is 12px thick with square ends, and its travelled part carries a 2px ink edge. A stop is a 44px circle with a 6px ring: filled yellow with an ink check and an ink edge when done, white with a yellow ring and an outer ink ring when current, white with a grey ring when ahead.
 
+## Families
+
+How each family carries the house language when it has no sequence for the line to carry. Provisional until each family is built and reviewed; written before Textarea, Checkbox, Radio group, Switch, Select, List and Carousel so they start from the house language, not from a default kit.
+
+### Shared rules
+
+**One mark, one meaning.** The ink check means done or chosen wherever it appears: a done stop, a checked box, the chosen option in a select, a selected list row. The double ring (an inner ring inside an outer ink ring) means current or selected: the current stop, the selected radio.
+
+**Yellow is spent on moving forward.** Line Yellow fills the one forward action and the travelled part of a line, and nothing else. Choices are marked in ink, so a settings form with ten checkboxes and five switches stays quiet and the yellow button still leads.
+
+**Depart, Travel, Arrive everywhere.** A control answers a press at once (Depart). Anything that moves along a path, such as a switch's thumb or a carousel's position, travels at a steady speed and slows into place (Travel, Arrive). A mark that appears settles with the arrive overshoot. Under reduced motion each is an instant swap.
+
+**Signage weight.** A family's own label is weight 700 and sentence case, set beside or above its control, never inside a tracked capital tag.
+
+### Each family
+
+- **Button.** The forward action carries an arrow in its label's colour that departs `--motion-arrow-depart` (3px) on hover and press and returns quicker than it left; a destructive button never carries it. Quiet hover sinks to Stone Ground; pressed is ink for every variant. A loading button keeps its resting fill and shows a loading mark: a short segment travelling along a faint groove at its bottom, still and full width under reduced motion.
+- **Field, text input and textarea.** The label sits above at weight 700. Help text stays visible while the field is invalid; the error takes its own row below the help, and both rows are reserved so nothing shifts. When a submit finds an earlier error corrected, the done mark settles in before the help text. A field keeps `--field-stack-space` below itself, except the last in its container. The 2px ink edge is the control. A textarea is a taller text input with the same edge, focus ring and invalid state, and grows with its content up to a maximum before it scrolls.
+- **Checkbox.** A 24px square with a 2px ink edge and a 4px radius. Checked fills with ink and carries the white check, which draws in with the arrive timing. Mixed shows a white dash. The label sits to its right at weight 700; the whole row is the target.
+- **Radio group.** A circle, by convention, and the one circle allowed off a line, because a person expects it. Selected takes the double ring: an ink dot inside an ink ring with a white gap. Options stack vertically with the group's label above, like a field.
+- **Switch.** A short line with two stops: a 44px by 24px track with a 2px ink edge. Off is an Ahead Grey track; on is an ink track. The thumb travels between the stops with the travel timing and arrives with the overshoot. The label sits to its left at weight 700 and says what is switched on, not "on" or "off".
+- **Select.** The trigger is a text input with a down arrow drawn in ink. The list of options opens below it on Panel White with a 2px ink edge and no shadow (the Flat Rule). The highlighted option takes the Stone Ground fill; the chosen option carries the ink check.
+- **List.** Rows are separated by 2px Disabled Fill rules, never boxed into cards. A selected row takes the Stone Ground fill and the ink check before its primary text, never a coloured stripe down its side. Row actions are quiet buttons.
+- **Stepper.** The line itself. When the host lets a person go back, each done stop becomes a button with the house focus ring, and its label underlines on hover; current and ahead stops stay plain. Step changes are announced politely; a finished stepper says its steps are done.
+- **Confirmation.** What a host app shows once something has happened, such as an order placed or a change saved. A Panel White panel on the Stone Ground with the panel radius and no border, so it cannot be read as an input, which is the one place a 2px ink edge around white means "type here". Inside it, a 32px square tile in Line Green with a 2px ink edge and the control radius carries the ink check, the same check as a done stop and a corrected field. Beside the tile, one sentence at weight 700 in Sign Ink says what happened; a second line in Timetable Grey may say what follows. The panel is a `role="status"` region, so it is announced politely without moving focus. The check settles in with the arrive timing; under reduced motion it is simply there. It stays until the person moves on and never closes on a timer.
+- **Carousel.** Its position is a sequence, so it carries the line: one stop per slide, travelled in yellow up to the current slide, which takes the double ring. Moving to the next slide sends the line travelling. Slides change only when a person asks; nothing advances on a timer.
+
 ## Do's and Don'ts
 
 ### Do:
@@ -147,4 +175,5 @@ The line is 12px thick with square ends, and its travelled part carries a 2px in
 - **Don't** use red for anything that moves a person forward. Red means something is wrong or will be destroyed.
 - **Don't** use tracked capitals for labels.
 - **Don't** let the yellow header band into the package. It belongs to the catalogue site's shell; a host app decides its own shell.
+- **Don't** draw a confirmation as a white box with a full ink border, as green text, as a stripe down its side or as a yellow fill. It is a borderless panel, an ink check on a green tile and an ink sentence.
 - **Don't** show a state by fading alone. Hover, pressed and disabled each change fill or border.

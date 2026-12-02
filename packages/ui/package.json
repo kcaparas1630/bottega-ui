@@ -1,0 +1,46 @@
+{
+  "name": "@bottega/ui",
+  "version": "0.0.0",
+  "description": "Deliberately designed React components for apps that use Tailwind CSS v4.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.mts",
+      "import": "./dist/index.mjs"
+    },
+    "./behaviour": {
+      "types": "./dist/behaviour/index.d.mts",
+      "import": "./dist/behaviour/index.mjs"
+    },
+    "./tokens": {
+      "types": "./dist/tokens/index.d.mts",
+      "import": "./dist/tokens/index.mjs"
+    },
+    "./styles.css": "./dist/styles.css"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kcaparas1630/bottega-ui.git",
+    "directory": "packages/ui"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "test": "vitest run --project host --project browser",
+    "test:screenshots": "vitest run --project screenshots --passWithNoTests"
+  },
+  "peerDependencies": {
+    "react": ">=19",
+    "react-dom": ">=19"
+  },
+  "dependencies": {
+    "@base-ui/react": "1.9.0",
+    "tailwind-merge": "3.7.1"
+  }
+}

@@ -15,6 +15,7 @@ Read these before writing code. They are the only prose in this repo; everything
 
 ## Commands
 
+- `git lfs install --skip-repo`: once per machine. Screenshot baselines are stored with Git LFS; the repo's hooks upload them on push.
 - `bun install`: install packages and the commit hook.
 - `bun run check`: everything a pull request must pass.
 - `bun run fix`: format and apply lint fixes. Run it before `bun run check`.
@@ -23,7 +24,10 @@ Read these before writing code. They are the only prose in this repo; everything
 - `bun run typecheck`
 - `bun run boundaries`: dependency-cruiser.
 - `bun run prose`: Markdown only in the allowed places.
-- `bun run test`, or `bun run test <path>` for one file or folder.
+- `bun run build`: build `@bottega/ui` into `packages/ui/dist`.
+- `bun run test`: the tooling tests (Jest) and the package tests (Vitest, host and real-browser). `bun run test:tooling <path>` or `bunx vitest run <path>` inside `packages/ui` for one file.
+- `bun run test:screenshots`: screenshot comparisons, inside Playwright's Linux Docker image so they match CI. Add `-- --update` to write new baselines. Needs Docker running.
+- `bun run changeset`: add the changelog note every change carries.
 
 ## How work moves
 

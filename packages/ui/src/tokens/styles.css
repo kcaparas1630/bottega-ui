@@ -1,0 +1,153 @@
+@font-face {
+  font-family: "Schibsted Grotesk";
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url("./fonts/schibsted-grotesk-latin-ext.woff2") format("woff2");
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304,
+    U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
+    U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Schibsted Grotesk";
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: url("./fonts/schibsted-grotesk-latin.woff2") format("woff2");
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC,
+    U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212,
+    U+2215, U+FEFF, U+FFFD;
+}
+
+@theme {
+  --font-house: "Schibsted Grotesk", system-ui, sans-serif;
+
+  --color-line-yellow: #f2b90c;
+  --color-yellow-deep: #d49f00;
+  --color-signal-red: #b01e14;
+  --color-signal-red-deep: #8e170f;
+  --color-line-green: #0a8f4e;
+  --color-stone-ground: #ecece6;
+  --color-panel-white: #ffffff;
+  --color-sign-ink: #171715;
+  --color-timetable-grey: #55554e;
+  --color-ahead-grey: #85857d;
+  --color-disabled-fill: #d9d9d2;
+  --color-disabled-border: #8a8a82;
+
+  --radius-control: 4px;
+
+  --field-clearance: 0px;
+  --field-stack-space: 1rem;
+  --radius-panel: 6px;
+  --radius-tag: 3px;
+
+  --ease-travel: cubic-bezier(0.3, 0.3, 0.12, 1);
+  --ease-arrive: cubic-bezier(0.34, 1.36, 0.64, 1);
+  --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --motion-depart: 80ms;
+  --motion-quick: 150ms;
+  --motion-travel: 520ms;
+  --motion-arrive: 260ms;
+  --motion-return: 260ms;
+  --motion-arrive-delay: calc(var(--motion-travel) * 0.78);
+  --motion-arrive-from: 0.84;
+  --motion-loading-travel: 1100ms;
+  --motion-loading-fade: 1600ms;
+  --motion-shake: 280ms;
+  --motion-arrow-depart: 3px;
+  --motion-shake-reach: 6px;
+  --motion-shake-settle: 4px;
+
+  --animate-loading-travel: loading-travel var(--motion-loading-travel) linear
+    infinite;
+  --animate-loading-fade: loading-fade var(--motion-loading-fade) ease-in-out
+    infinite;
+
+  --animate-stop-arrive: stop-arrive var(--motion-arrive) var(--ease-arrive)
+    both;
+
+  @keyframes stop-arrive {
+    from {
+      transform: scale(var(--motion-arrive-from));
+      border-color: var(--color-ahead-grey);
+      box-shadow: none;
+    }
+    to {
+      transform: scale(1);
+    }
+  }
+
+  --animate-mark-arrive: mark-arrive var(--motion-arrive) var(--ease-arrive)
+    both;
+
+  @keyframes mark-arrive {
+    from {
+      transform: scale(var(--motion-arrive-from));
+    }
+    to {
+      transform: scale(1);
+    }
+  }
+
+  --animate-field-shake: field-shake var(--motion-shake) linear;
+
+  @keyframes field-shake {
+    0% {
+      transform: translateX(0);
+      animation-timing-function: var(--ease-settle);
+    }
+    28.57% {
+      transform: translateX(var(--motion-shake-reach));
+      animation-timing-function: var(--ease-settle);
+    }
+    57.14% {
+      transform: translateX(calc(var(--motion-shake-reach) * -1));
+      animation-timing-function: var(--ease-settle);
+    }
+    78.57% {
+      transform: translateX(var(--motion-shake-settle));
+      animation-timing-function: var(--ease-settle);
+    }
+    100% {
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes loading-fade {
+    50% {
+      opacity: 0.3;
+    }
+  }
+
+  @keyframes loading-travel {
+    from {
+      transform: translateX(-100%);
+    }
+    to {
+      transform: translateX(300%);
+    }
+  }
+}
+
+@utility focus-ring {
+  outline: none;
+  box-shadow:
+    var(--inner-edge, 0 0 #0000),
+    0 0 0 3px var(--color-panel-white),
+    0 0 0 6px var(--color-sign-ink);
+}
+
+@utility inner-edge {
+  box-shadow: var(--inner-edge, 0 0 #0000);
+}
+
+@utility invalid-edge {
+  --inner-edge: inset 0 0 0 1px var(--color-signal-red);
+}
+
+@source "./";

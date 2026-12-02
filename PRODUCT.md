@@ -93,6 +93,8 @@ The first tranche is ten primitives, chosen because together they build the two 
 
 The second tranche is the overlay and navigation primitives: dialog, popover, tooltip, tabs, accordion, toast, combobox, menu.
 
+The third tranche is further primitives from shadcn/ui's list that neither tranche above names: badge, separator, avatar, skeleton, progress, slider, toggle, toggle group, one-time-code input, kbd.
+
 shadcn/ui's component list is the reference for which primitives the catalogue eventually contains. It is a list of what to build and nothing more: its look, its code and its API are not taken from it.
 
 The house design language is settled first, in DESIGN.md with tokens and motion tokens, and proven on three components (button, field with text input, stepper) before the other seven are built.
@@ -165,7 +167,7 @@ Constraints:
 - Components must work inside Next.js, including alongside React Server Components.
 - Accessible behaviour is built on Base UI rather than written from scratch. Base UI has no stepper, carousel or selectable list, so those three are built in this project.
 - Base UI is a hidden dependency. Host apps and ejected components import from this package, never from Base UI directly, so it can be replaced.
-- The behaviour layer is internal structure. It is not offered as a public unstyled API for building visuals from scratch.
+- The behaviour layer is internal structure. It is not offered as a public unstyled API for building visuals from scratch; its one public entry point exists for ejected components (ADR 0007).
 - Component source is plain, readable TypeScript so that an ejected copy can be linted and edited under the host app's own rules. Conforming it to those rules is the host's job.
 - The installed package is the default. A browse-only gallery was considered and not chosen.
 

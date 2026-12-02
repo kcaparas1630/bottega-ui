@@ -113,6 +113,21 @@ export default {
       to: { path: familyFile, pathNot: familyOrSliceEntry },
     },
     {
+      name: "styled-slice-reaches-the-package-only-by-its-public-names",
+      comment:
+        "A styled slice is ejected into a host app as it stands, so anything outside its own family is imported through @bottega/ui, @bottega/ui/behaviour or @bottega/ui/tokens, never by a relative path (ADR 0007).",
+      severity: "error",
+      from: {
+        path: `^packages/ui/src/(${componentLayers}/[^/]+)/`,
+        pathNot: "/tests/",
+      },
+      to: {
+        path: "^packages/ui/src/",
+        pathNot: "^packages/ui/src/$1/",
+        dependencyTypesNot: ["aliased-tsconfig"],
+      },
+    },
+    {
       name: "slice-never-imports-a-sibling-slice",
       comment:
         "A slice is ejected alone, so it never imports another slice of its family. It may import its family's base component.",
