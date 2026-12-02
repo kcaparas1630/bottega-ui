@@ -252,3 +252,50 @@ test("a stepper speaks the language it is given for its statuses and its positio
   expect(stopTexts[3]).toContain("Después");
   expect(isOnScreen(screen.getByText("Paso 2 de 4").element())).toBe(true);
 });
+
+const longCheckout = [
+  "Cart",
+  "Delivery address, time slot and instructions for the courier",
+  "Pay",
+  "Review",
+];
+
+test("a stop label too long for its space stays on one line, cut short, with its full text still available", async () => {
+  const screen = await render(
+    <div className="w-[46rem]">
+      <Stepper steps={longCheckout} current={1} />
+    </div>,
+  );
+  const label = screen
+    .getByRole("listitem")
+    .nth(1)
+    .getByText(longCheckout[1] ?? "")
+    .element();
+  const lineHeight = Number.parseFloat(getComputedStyle(label).lineHeight);
+
+  expect(label.getBoundingClientRect().height).toBeLessThanOrEqual(
+    lineHeight + 1,
+  );
+  expect(label.scrollWidth).toBeGreaterThan(label.clientWidth);
+  expect(label.getAttribute("title")).toBe(longCheckout[1]);
+  expect(screen.getByRole("listitem").nth(1).element().textContent).toContain(
+    longCheckout[1],
+  );
+});
+
+test("stops are spaced by their labels, so a longer label gets a wider share of the line", async () => {
+  const screen = await render(
+    <div className="w-[46rem]">
+      <Stepper
+        steps={["Cart", "Delivery address", "Pay", "Review"]}
+        current={1}
+      />
+    </div>,
+  );
+  const stops = screen.getByRole("listitem").elements();
+  const widthOf = (index: number) =>
+    stops[index]?.getBoundingClientRect().width ?? 0;
+
+  expect(widthOf(1)).toBeGreaterThan(widthOf(0));
+  expect(widthOf(1)).toBeGreaterThan(widthOf(2));
+});

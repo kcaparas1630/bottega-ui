@@ -29,6 +29,17 @@ const states: StepperState[] = [
     ],
     width: "wide",
   },
+  {
+    name: "given a label too long to fit",
+    current: 1,
+    steps: [
+      "Cart",
+      "Delivery address, time slot and instructions for the courier",
+      "Pay",
+      "Review",
+    ],
+    width: "wide",
+  },
   { name: "narrow, part way", current: 1, width: "narrow" },
   { name: "narrow and complete", current: 3, complete: true, width: "narrow" },
 ];
