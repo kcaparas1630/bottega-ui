@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { expect, test } from "vitest";
 import { userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
@@ -74,22 +75,55 @@ for (const state of states) {
   });
 }
 
-test("a field looks as designed once its error is fixed", async () => {
-  const stage = (error?: string) => (
-    <div
+function CorrectableField() {
+  const [postcode, setPostcode] = useState("28O04");
+  const [error, setError] = useState<string>();
+
+  return (
+    <form
+      noValidate
       className="pointer-events-none w-80 bg-stone-ground p-4"
       data-testid="stage"
+      onSubmit={(event) => {
+        event.preventDefault();
+        setError(
+          postcode.length === 5 && !postcode.includes("O")
+            ? undefined
+            : "Use the five digits of the postcode",
+        );
+      }}
     >
       <Field label="Postcode" help="Sets the delivery cost" error={error}>
-        <TextInput defaultValue="28004" />
+        <TextInput
+          value={postcode}
+          onChange={(event) => {
+            setPostcode(event.target.value);
+          }}
+        />
       </Field>
-    </div>
+      <button type="submit" hidden>
+        Check
+      </button>
+    </form>
   );
-  const screen = await render(stage("Use the five digits of the postcode"));
+}
 
-  await screen.rerender(stage());
+test("a field looks as designed once a submit finds its error corrected", async () => {
+  const screen = await render(<CorrectableField />);
+  const stage = screen.getByTestId("stage").element();
+  const form = stage instanceof HTMLFormElement ? stage : undefined;
+
+  form?.requestSubmit();
+  await userEvent.fill(
+    screen.getByRole("textbox", { name: "Postcode" }),
+    "28004",
+  );
+  form?.requestSubmit();
+  await expect
+    .poll(() => stage.querySelector("[data-done-mark]"))
+    .not.toBeNull();
 
   await expect
     .element(screen.getByTestId("stage"))
-    .toMatchScreenshot("field-fixed");
+    .toMatchScreenshot("field-corrected");
 });

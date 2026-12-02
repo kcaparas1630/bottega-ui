@@ -20,7 +20,7 @@ export type FieldBehaviourProperties = {
   labelClassName?: string | undefined;
   messageClassName?: string | undefined;
   errorMark?: ReactNode;
-  fixedMark?: ReactNode;
+  doneMark?: ReactNode;
 };
 
 const fieldAttribute = "data-bottega-field";
@@ -48,12 +48,25 @@ function focusAndCentreControlOf(root: HTMLElement) {
   control.scrollIntoView({ block: "center", behavior: "instant" });
 }
 
-function useAnswerToFailedSubmit(invalid: boolean) {
+function useAnswerToSubmit(invalid: boolean) {
   const rootReference = useRef<HTMLDivElement>(null);
   const invalidReference = useRef(invalid);
+  const hadErrorSinceLastSubmit = useRef(invalid);
+  const [corrected, setCorrected] = useState(false);
+  const [wasInvalid, setWasInvalid] = useState(invalid);
+
+  if (invalid !== wasInvalid) {
+    setWasInvalid(invalid);
+    if (invalid) {
+      setCorrected(false);
+    }
+  }
 
   useLayoutEffect(() => {
     invalidReference.current = invalid;
+    if (invalid) {
+      hadErrorSinceLastSubmit.current = true;
+    }
   }, [invalid]);
 
   useEffect(() => {
@@ -67,7 +80,17 @@ function useAnswerToFailedSubmit(invalid: boolean) {
 
     function answerOnceTheHostHasValidated() {
       pendingFrame = requestAnimationFrame(() => {
-        if (!root || !form || !invalidReference.current) {
+        if (!root || !form) {
+          return;
+        }
+
+        if (!invalidReference.current) {
+          if (hadErrorSinceLastSubmit.current) {
+            setCorrected(true);
+          }
+
+          hadErrorSinceLastSubmit.current = false;
+
           return;
         }
 
@@ -86,19 +109,7 @@ function useAnswerToFailedSubmit(invalid: boolean) {
     };
   }, []);
 
-  return rootReference;
-}
-
-function useFixedAfterInvalid(invalid: boolean) {
-  const [fixed, setFixed] = useState(false);
-  const [wasInvalid, setWasInvalid] = useState(invalid);
-
-  if (invalid !== wasInvalid) {
-    setWasInvalid(invalid);
-    setFixed(!invalid);
-  }
-
-  return fixed;
+  return { rootReference, corrected };
 }
 
 export function FieldBehaviour({
@@ -111,11 +122,10 @@ export function FieldBehaviour({
   labelClassName,
   messageClassName,
   errorMark,
-  fixedMark,
+  doneMark,
 }: FieldBehaviourProperties) {
   const invalid = error !== undefined && error !== null && error !== false;
-  const rootReference = useAnswerToFailedSubmit(invalid);
-  const fixed = useFixedAfterInvalid(invalid);
+  const { rootReference, corrected } = useAnswerToSubmit(invalid);
 
   return (
     <FieldConditionContext value={{ invalid, disabled }}>
@@ -127,7 +137,6 @@ export function FieldBehaviour({
         {...{ [fieldAttribute]: "" }}
         data-invalid={invalid ? "" : undefined}
         data-disabled={disabled ? "" : undefined}
-        data-fixed={fixed ? "" : undefined}
         onAnimationEnd={(event) => {
           if (event.target !== event.currentTarget) {
             event.currentTarget.removeAttribute("data-shaking");
@@ -143,7 +152,7 @@ export function FieldBehaviour({
           </BaseField.Error>
         ) : (
           <BaseField.Description className={messageClassName}>
-            {fixed && fixedMark}
+            {corrected && doneMark}
             {help}
           </BaseField.Description>
         )}
