@@ -323,3 +323,34 @@ test("stops are spaced by their labels, so a longer label gets a wider share of 
   expect(widthOf(1)).toBeGreaterThan(widthOf(0));
   expect(widthOf(1)).toBeGreaterThan(widthOf(2));
 });
+
+test("a stepper says nothing when it first appears, then announces the new step and its position when the step changes", async () => {
+  const screen = await render(<Stepper steps={checkout} current={1} />);
+  const announcement = screen.getByRole("status");
+
+  await expect.element(announcement).toBeInTheDocument();
+  expect(announcement.element().textContent).toBe("");
+
+  await screen.rerender(<Stepper steps={checkout} current={2} />);
+
+  await expect
+    .poll(() => announcement.element().textContent)
+    .toBe("Payment. Step 3 of 4");
+});
+
+test("a stepper announces a step change in the language it is given", async () => {
+  const spanish = ["Cesta", "Entrega", "Pago", "Revisión"];
+  const positionName = (position: number, total: number) =>
+    `Paso ${String(position)} de ${String(total)}`;
+  const screen = await render(
+    <Stepper steps={spanish} current={1} positionName={positionName} />,
+  );
+
+  await screen.rerender(
+    <Stepper steps={spanish} current={2} positionName={positionName} />,
+  );
+
+  await expect
+    .poll(() => screen.getByRole("status").element().textContent)
+    .toBe("Pago. Paso 3 de 4");
+});

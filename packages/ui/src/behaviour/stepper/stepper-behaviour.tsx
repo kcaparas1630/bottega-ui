@@ -23,6 +23,7 @@ export type StepperClassNames = {
   stopStatus?: string | undefined;
   position?: string | undefined;
   positionLabel?: string | undefined;
+  announcement?: string | undefined;
 };
 
 export type StepperBehaviourProperties = StepperProgressOptions & {
@@ -96,6 +97,11 @@ export function StepperBehaviour({
           <span>{positionName(positionStop.position, stops.length)}</span>
         </p>
       )}
+      <p className={classNames.announcement} role="status">
+        {hasMoved && positionStop
+          ? `${positionStop.label}. ${positionName(positionStop.position, stops.length)}`
+          : ""}
+      </p>
     </div>
   );
 }
