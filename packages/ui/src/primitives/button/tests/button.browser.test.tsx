@@ -97,3 +97,37 @@ test("every variant and state of the button passes an accessibility scan", async
 
   expect(results.violations).toEqual([]);
 });
+
+function luminanceOf(colour: string) {
+  const [red = 0, green = 0, blue = 0] = (
+    colour.match(/\d+(\.\d+)?/g) ?? []
+  ).map(Number);
+  const linear = (channel: number) => {
+    const share = channel / 255;
+
+    return share <= 0.04045 ? share / 12.92 : ((share + 0.055) / 1.055) ** 2.4;
+  };
+
+  return 0.2126 * linear(red) + 0.7152 * linear(green) + 0.0722 * linear(blue);
+}
+
+test("a hovered quiet button stays lighter than the primary action beside it", async () => {
+  const screen = await render(
+    <div className="flex gap-3 bg-stone-ground p-6">
+      <Button>Back to cart</Button>
+      <Button variant="primary">Continue to payment</Button>
+    </div>,
+  );
+  const quiet = screen.getByRole("button", { name: "Back to cart" });
+  const primary = screen.getByRole("button", { name: "Continue to payment" });
+
+  await userEvent.hover(quiet);
+  await expect.poll(() => quiet.element().matches(":hover")).toBe(true);
+  await expect.poll(() => quiet.element().getAnimations().length).toBe(0);
+
+  expect(
+    luminanceOf(getComputedStyle(quiet.element()).backgroundColor),
+  ).toBeGreaterThan(
+    luminanceOf(getComputedStyle(primary.element()).backgroundColor),
+  );
+});
