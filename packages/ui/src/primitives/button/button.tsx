@@ -19,7 +19,7 @@ const variantClasses: Record<ButtonVariant, string> = {
   primary:
     "bg-line-yellow text-sign-ink not-data-disabled:hover:bg-yellow-deep not-data-disabled:active:bg-sign-ink not-data-disabled:active:text-panel-white data-loading:bg-yellow-deep",
   quiet:
-    "bg-panel-white text-sign-ink not-data-disabled:hover:bg-sign-ink not-data-disabled:hover:text-panel-white not-data-disabled:active:bg-sign-ink not-data-disabled:active:text-panel-white",
+    "bg-panel-white text-sign-ink not-data-disabled:hover:bg-stone-ground not-data-disabled:active:bg-sign-ink not-data-disabled:active:text-panel-white",
   destructive:
     "bg-signal-red text-panel-white not-data-disabled:hover:bg-signal-red-deep not-data-disabled:active:bg-sign-ink data-loading:bg-signal-red-deep",
 };
