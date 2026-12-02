@@ -431,17 +431,23 @@ test("a stepper without a way to go back has no buttons", async () => {
   expect(screen.container.querySelectorAll("button")).toHaveLength(0);
 });
 
-test("a stepper that can go back makes each done stop a button that says where it goes, and leaves the others plain", async () => {
+test("a stepper that can return makes each done stop a button named first with what it shows, then where it goes, and leaves the others plain", async () => {
   const screen = await render(
-    <Stepper steps={checkout} current={2} onGoBack={() => undefined} />,
+    <Stepper steps={checkout} current={2} onReturn={() => undefined} />,
   );
 
   expect(screen.container.querySelectorAll("button")).toHaveLength(2);
   await expect
-    .element(screen.getByRole("button", { name: "Go back to Cart" }))
+    .element(
+      screen.getByRole("button", { name: "Cart, Done, return to this step" }),
+    )
     .toBeInTheDocument();
   await expect
-    .element(screen.getByRole("button", { name: "Go back to Delivery" }))
+    .element(
+      screen.getByRole("button", {
+        name: "Delivery, Done, return to this step",
+      }),
+    )
     .toBeInTheDocument();
 });
 
@@ -451,7 +457,7 @@ test("a done stop goes back to its step when pressed with Enter or Space", async
     <Stepper
       steps={checkout}
       current={2}
-      onGoBack={(index) => chosen.push(index)}
+      onReturn={(index) => chosen.push(index)}
     />,
   );
 
@@ -466,7 +472,7 @@ test("a done stop goes back to its step when pressed with Enter or Space", async
 function GoingBackCheckout() {
   const [current, setCurrent] = useState(2);
 
-  return <Stepper steps={checkout} current={current} onGoBack={setCurrent} />;
+  return <Stepper steps={checkout} current={current} onReturn={setCurrent} />;
 }
 
 test("going back keeps keyboard focus on the stepper instead of dropping it", async () => {
@@ -491,24 +497,39 @@ test("a completed stepper offers no way back", async () => {
       steps={checkout}
       current={3}
       complete
-      onGoBack={() => undefined}
+      onReturn={() => undefined}
     />,
   );
 
   expect(screen.container.querySelectorAll("button")).toHaveLength(0);
 });
 
-test("a stepper can name its way back in another language", async () => {
+test("a stepper can name its way back in another language and word order", async () => {
   const screen = await render(
     <Stepper
       steps={["Cesta", "Entrega", "Pago", "Revisión"]}
       current={1}
-      onGoBack={() => undefined}
-      goBackName={(label) => `Volver a ${label}`}
+      statusNames={{ done: "Hecho" }}
+      onReturn={() => undefined}
+      returnName={(label, status) => `${label}, ${status}, volver a este paso`}
     />,
   );
 
   await expect
-    .element(screen.getByRole("button", { name: "Volver a Cesta" }))
+    .element(
+      screen.getByRole("button", { name: "Cesta, Hecho, volver a este paso" }),
+    )
     .toBeInTheDocument();
+});
+
+test("a done stop's button name starts with the label and status it shows, so it can be spoken as seen", async () => {
+  const screen = await render(
+    <Stepper steps={checkout} current={1} onReturn={() => undefined} />,
+  );
+  const button = screen.getByRole("button").element();
+  const label = button.querySelector("[title]")?.textContent ?? "";
+  const status = button.querySelector("[title] + span")?.textContent ?? "";
+
+  expect([label, status]).toEqual(["Cart", "Done"]);
+  expect(button.getAttribute("aria-label")).toMatch(/^Cart, Done, /);
 });
