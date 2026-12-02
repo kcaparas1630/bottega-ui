@@ -29,9 +29,31 @@ export type StepperClassNames = {
 export type StepperBehaviourProperties = StepperProgressOptions & {
   label?: string | undefined;
   positionName?: ((position: number, total: number) => string) | undefined;
+  announcementName?:
+    ((label: string, position: number, total: number) => string) | undefined;
   classNames?: StepperClassNames | undefined;
   doneMark?: ReactNode;
 };
+
+const outOfSight: CSSProperties = {
+  position: "absolute",
+  width: 1,
+  height: 1,
+  padding: 0,
+  margin: -1,
+  overflow: "hidden",
+  clipPath: "inset(50%)",
+  whiteSpace: "nowrap",
+  border: 0,
+};
+
+function englishAnnouncementName(
+  label: string,
+  position: number,
+  total: number,
+) {
+  return `${label}, step ${String(position)} of ${String(total)}`;
+}
 
 function englishPositionName(position: number, total: number) {
   return `Step ${String(position)} of ${String(total)}`;
@@ -40,6 +62,7 @@ function englishPositionName(position: number, total: number) {
 export function StepperBehaviour({
   label = "Progress",
   positionName = englishPositionName,
+  announcementName = englishAnnouncementName,
   classNames = {},
   doneMark,
   ...options
@@ -97,9 +120,13 @@ export function StepperBehaviour({
           <span>{positionName(positionStop.position, stops.length)}</span>
         </p>
       )}
-      <p className={classNames.announcement} role="status">
+      <p className={classNames.announcement} style={outOfSight} role="status">
         {hasMoved && positionStop
-          ? `${positionStop.label}. ${positionName(positionStop.position, stops.length)}`
+          ? announcementName(
+              positionStop.label,
+              positionStop.position,
+              stops.length,
+            )
           : ""}
       </p>
     </div>

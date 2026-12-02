@@ -84,7 +84,6 @@ export function Stepper({ className, ...properties }: StepperProperties) {
         position:
           "hidden items-baseline gap-2 text-sm text-timetable-grey @max-[34rem]/stepper:flex",
         positionLabel: "text-lg leading-tight font-extrabold text-sign-ink",
-        announcement: "sr-only",
       }}
     />
   );

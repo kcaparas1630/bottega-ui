@@ -335,22 +335,34 @@ test("a stepper says nothing when it first appears, then announces the new step 
 
   await expect
     .poll(() => announcement.element().textContent)
-    .toBe("Payment. Step 3 of 4");
+    .toBe("Payment, step 3 of 4");
+  expect(isOnScreen(announcement.element())).toBe(false);
 });
 
-test("a stepper announces a step change in the language it is given", async () => {
+test("a stepper announces a step change in the language and word order it is given", async () => {
   const spanish = ["Cesta", "Entrega", "Pago", "Revisión"];
-  const positionName = (position: number, total: number) =>
-    `Paso ${String(position)} de ${String(total)}`;
+  const announcementName = (label: string, position: number, total: number) =>
+    `Paso ${String(position)} de ${String(total)}: ${label}`;
   const screen = await render(
-    <Stepper steps={spanish} current={1} positionName={positionName} />,
+    <Stepper steps={spanish} current={1} announcementName={announcementName} />,
   );
 
   await screen.rerender(
-    <Stepper steps={spanish} current={2} positionName={positionName} />,
+    <Stepper steps={spanish} current={2} announcementName={announcementName} />,
   );
 
   await expect
     .poll(() => screen.getByRole("status").element().textContent)
-    .toBe("Pago. Paso 3 de 4");
+    .toBe("Paso 3 de 4: Pago");
+});
+
+test("the behaviour layer keeps the announcement out of sight even when no styles are given", async () => {
+  const { StepperBehaviour } = await import("@bottega/ui/behaviour");
+  const screen = await render(
+    <StepperBehaviour steps={checkout} current={1} />,
+  );
+
+  await screen.rerender(<StepperBehaviour steps={checkout} current={2} />);
+
+  expect(isOnScreen(screen.getByRole("status").element())).toBe(false);
 });
