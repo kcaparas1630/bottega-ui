@@ -127,6 +127,32 @@ Borders are 2px Sign Ink on every control, the yellow button included, and 3px S
 
 The line is 12px thick with square ends, and its travelled part carries a 2px ink edge. A stop is a 44px circle with a 6px ring: filled yellow with an ink check and an ink edge when done, white with a yellow ring and an outer ink ring when current, white with a grey ring when ahead.
 
+## Families
+
+How each family carries the house language when it has no sequence for the line to carry. Provisional until each family is built and reviewed; written before Textarea, Checkbox, Radio group, Switch, Select, List and Carousel so they start from the house language, not from a default kit.
+
+### Shared rules
+
+**One mark, one meaning.** The ink check means done or chosen wherever it appears: a done stop, a checked box, the chosen option in a select, a selected list row. The double ring (an inner ring inside an outer ink ring) means current or selected: the current stop, the selected radio.
+
+**Yellow is spent on moving forward.** Line Yellow fills the one forward action and the travelled part of a line, and nothing else. Choices are marked in ink, so a settings form with ten checkboxes and five switches stays quiet and the yellow button still leads.
+
+**Depart, Travel, Arrive everywhere.** A control answers a press at once (Depart). Anything that moves along a path, such as a switch's thumb or a carousel's position, travels at a steady speed and slows into place (Travel, Arrive). A mark that appears settles with the arrive overshoot. Under reduced motion each is an instant swap.
+
+**Signage weight.** A family's own label is weight 700 and sentence case, set beside or above its control, never inside a tracked capital tag.
+
+### Each family
+
+- **Button.** The forward action carries an arrow in its label's colour that departs `--motion-arrow-depart` (3px) on hover and press and returns quicker than it left; a destructive button never carries it. Quiet hover sinks to Stone Ground; pressed is ink for every variant. A loading button keeps its resting fill and shows a loading mark: a short segment travelling along a faint groove at its bottom, still and full width under reduced motion.
+- **Field, text input and textarea.** The label sits above at weight 700. Help text stays visible while the field is invalid; the error takes its own row below the help, and both rows are reserved so nothing shifts. When a submit finds an earlier error corrected, the done mark settles in before the help text. A field keeps `--field-stack-space` below itself, except the last in its container. The 2px ink edge is the control. A textarea is a taller text input with the same edge, focus ring and invalid state, and grows with its content up to a maximum before it scrolls.
+- **Checkbox.** A 24px square with a 2px ink edge and a 4px radius. Checked fills with ink and carries the white check, which draws in with the arrive timing. Mixed shows a white dash. The label sits to its right at weight 700; the whole row is the target.
+- **Radio group.** A circle, by convention, and the one circle allowed off a line, because a person expects it. Selected takes the double ring: an ink dot inside an ink ring with a white gap. Options stack vertically with the group's label above, like a field.
+- **Switch.** A short line with two stops: a 44px by 24px track with a 2px ink edge. Off is an Ahead Grey track; on is an ink track. The thumb travels between the stops with the travel timing and arrives with the overshoot. The label sits to its left at weight 700 and says what is switched on, not "on" or "off".
+- **Select.** The trigger is a text input with a down arrow drawn in ink. The list of options opens below it on Panel White with a 2px ink edge and no shadow (the Flat Rule). The highlighted option takes the Stone Ground fill; the chosen option carries the ink check.
+- **List.** Rows are separated by 2px Disabled Fill rules, never boxed into cards. A selected row takes the Stone Ground fill and the ink check before its primary text, never a coloured stripe down its side. Row actions are quiet buttons.
+- **Stepper.** The line itself. When the host lets a person go back, each done stop becomes a button with the house focus ring, and its label underlines on hover; current and ahead stops stay plain. Step changes are announced politely; a finished stepper says its steps are done.
+- **Carousel.** Its position is a sequence, so it carries the line: one stop per slide, travelled in yellow up to the current slide, which takes the double ring. Moving to the next slide sends the line travelling. Slides change only when a person asks; nothing advances on a timer.
+
 ## Do's and Don'ts
 
 ### Do:
