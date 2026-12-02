@@ -18,6 +18,7 @@ Read these before writing code. They are the only prose in this repo; everything
 - `git lfs install --skip-repo`: once per machine. Screenshot baselines are stored with Git LFS; the repo's hooks upload them on push.
 - `bun install`: install packages and the commit hook.
 - `bun run check`: everything a pull request must pass.
+- `bun run fix`: format and apply lint fixes. Run it before `bun run check`.
 - `bun run format`
 - `bun run lint`
 - `bun run typecheck`
@@ -34,6 +35,8 @@ Read these before writing code. They are the only prose in this repo; everything
 - An issue labelled `epic` is a tranche, or a coarse part of one. Kent splits it into sub-issues of one to three story points, roughly one per slice. Nobody builds an epic directly.
 - Each epic has its own branch. Each sub-issue has one branch off it and one pull request into it.
 - An epic's branch merges to `main` when all of its sub-issues are done.
+- A fix to work in an open pull request is a commit on that pull request's branch, not a new issue.
+- Tickets are built with `/implement`. The session that orchestrates the work runs its code review, since an agent it starts cannot start reviewers of its own.
 - Agents open pull requests and never merge them.
 - Experiments live on the `prototype` branch, which is never merged to `main`. Nothing on it is evidence that a rule here has been met.
 

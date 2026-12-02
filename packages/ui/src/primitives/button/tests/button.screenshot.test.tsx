@@ -53,3 +53,25 @@ for (const variant of buttonVariants) {
     });
   }
 }
+
+for (const hovered of [false, true]) {
+  test(`a forward primary button looks as designed when ${hovered ? "hovered" : "at rest"}`, async () => {
+    const screen = await render(
+      <div
+        className={`w-72 bg-stone-ground p-4 ${hovered ? "" : "pointer-events-none"}`}
+        data-testid="stage"
+      >
+        <Button variant="primary" forward>
+          Continue to payment
+        </Button>
+      </div>,
+    );
+    if (hovered) {
+      await userEvent.hover(screen.getByRole("button"));
+    }
+
+    await expect
+      .element(screen.getByTestId("stage"))
+      .toMatchScreenshot(`primary-forward-${hovered ? "hovered" : "at-rest"}`);
+  });
+}
