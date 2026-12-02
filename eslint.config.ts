@@ -27,7 +27,13 @@ const nextRulesAsErrors = Object.fromEntries(
 );
 
 export default defineConfig(
-  globalIgnores(["**/.next/", "**/next-env.d.ts", "**/dist/", ".impeccable/"]),
+  globalIgnores([
+    "**/.next/",
+    "**/next-env.d.ts",
+    "**/dist/",
+    ".impeccable/",
+    ".claude/",
+  ]),
   {
     linterOptions: {
       noInlineConfig: true,
