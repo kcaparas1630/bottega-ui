@@ -309,3 +309,81 @@ test("a host that sets the field clearance to the height of its pinned actions k
     )
     .toBe(true);
 });
+
+function doneMarkOf(container: Element) {
+  return container.querySelector("[data-done-mark]");
+}
+
+function PostcodeForm() {
+  const [postcode, setPostcode] = useState("28O04");
+  const [error, setError] = useState<string>();
+
+  return (
+    <form
+      noValidate
+      onSubmit={(event) => {
+        event.preventDefault();
+        setError(
+          /^\d{5}$/.test(postcode)
+            ? undefined
+            : "Use the five digits of the postcode",
+        );
+      }}
+    >
+      <Field label="Postcode" help="Sets the delivery cost" error={error}>
+        <TextInput
+          value={postcode}
+          onChange={(event) => {
+            setPostcode(event.target.value);
+            setError(undefined);
+          }}
+        />
+      </Field>
+      <Button type="submit">Continue to payment</Button>
+    </form>
+  );
+}
+
+test("a field shows the done mark beside its help once a submit finds its error corrected", async () => {
+  const screen = await render(<PostcodeForm />);
+  const input = screen.getByRole("textbox", { name: "Postcode" });
+  const submit = screen.getByRole("button", { name: "Continue to payment" });
+  expect(doneMarkOf(screen.container)).toBeNull();
+
+  await submit.click();
+  await expect.element(input).toHaveAttribute("aria-invalid", "true");
+  await userEvent.clear(input);
+  await userEvent.type(input, "28004");
+  await submit.click();
+
+  await expect.poll(() => doneMarkOf(screen.container)).not.toBeNull();
+  expect(
+    doneMarkOf(screen.container)?.closest("[aria-hidden='true']"),
+  ).not.toBeNull();
+});
+
+test("a field whose error is cleared while its value is still wrong does not show the done mark", async () => {
+  const screen = await render(<PostcodeForm />);
+  const input = screen.getByRole("textbox", { name: "Postcode" });
+
+  await screen.getByRole("button", { name: "Continue to payment" }).click();
+  await userEvent.type(input, "9");
+  await expect.element(input).not.toHaveAttribute("aria-invalid");
+
+  expect(doneMarkOf(screen.container)).toBeNull();
+});
+
+test("the done mark settles in without moving when motion is reduced", async () => {
+  await commands.emulateMotionPreference("reduce");
+  const screen = await render(<PostcodeForm />);
+  const input = screen.getByRole("textbox", { name: "Postcode" });
+  const submit = screen.getByRole("button", { name: "Continue to payment" });
+
+  await submit.click();
+  await userEvent.clear(input);
+  await userEvent.type(input, "28004");
+  await submit.click();
+  await expect.poll(() => doneMarkOf(screen.container)).not.toBeNull();
+
+  expect(doneMarkOf(screen.container)?.getAnimations()).toEqual([]);
+});

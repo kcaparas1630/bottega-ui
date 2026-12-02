@@ -1,7 +1,13 @@
 "use client";
 
 import { Field as BaseField } from "@base-ui/react/field";
-import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { FieldConditionContext } from "./field-context";
 
 export type FieldBehaviourProperties = {
@@ -14,6 +20,7 @@ export type FieldBehaviourProperties = {
   labelClassName?: string | undefined;
   messageClassName?: string | undefined;
   errorMark?: ReactNode;
+  doneMark?: ReactNode;
 };
 
 const fieldAttribute = "data-bottega-field";
@@ -41,12 +48,25 @@ function focusAndCentreControlOf(root: HTMLElement) {
   control.scrollIntoView({ block: "center", behavior: "instant" });
 }
 
-function useAnswerToFailedSubmit(invalid: boolean) {
+function useAnswerToSubmit(invalid: boolean) {
   const rootReference = useRef<HTMLDivElement>(null);
   const invalidReference = useRef(invalid);
+  const hadErrorSinceLastSubmit = useRef(invalid);
+  const [corrected, setCorrected] = useState(false);
+  const [wasInvalid, setWasInvalid] = useState(invalid);
+
+  if (invalid !== wasInvalid) {
+    setWasInvalid(invalid);
+    if (invalid) {
+      setCorrected(false);
+    }
+  }
 
   useLayoutEffect(() => {
     invalidReference.current = invalid;
+    if (invalid) {
+      hadErrorSinceLastSubmit.current = true;
+    }
   }, [invalid]);
 
   useEffect(() => {
@@ -60,7 +80,17 @@ function useAnswerToFailedSubmit(invalid: boolean) {
 
     function answerOnceTheHostHasValidated() {
       pendingFrame = requestAnimationFrame(() => {
-        if (!root || !form || !invalidReference.current) {
+        if (!root || !form) {
+          return;
+        }
+
+        if (!invalidReference.current) {
+          if (hadErrorSinceLastSubmit.current) {
+            setCorrected(true);
+          }
+
+          hadErrorSinceLastSubmit.current = false;
+
           return;
         }
 
@@ -79,7 +109,7 @@ function useAnswerToFailedSubmit(invalid: boolean) {
     };
   }, []);
 
-  return rootReference;
+  return { rootReference, corrected };
 }
 
 export function FieldBehaviour({
@@ -92,9 +122,10 @@ export function FieldBehaviour({
   labelClassName,
   messageClassName,
   errorMark,
+  doneMark,
 }: FieldBehaviourProperties) {
   const invalid = error !== undefined && error !== null && error !== false;
-  const rootReference = useAnswerToFailedSubmit(invalid);
+  const { rootReference, corrected } = useAnswerToSubmit(invalid);
 
   return (
     <FieldConditionContext value={{ invalid, disabled }}>
@@ -121,6 +152,7 @@ export function FieldBehaviour({
           </BaseField.Error>
         ) : (
           <BaseField.Description className={messageClassName}>
+            {corrected && doneMark}
             {help}
           </BaseField.Description>
         )}

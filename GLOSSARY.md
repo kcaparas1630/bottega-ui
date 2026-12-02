@@ -92,6 +92,9 @@ _Avoid_: Track, bar, rail, progress bar
 One step's place on a line, drawn as a ring. A stop is done, current or ahead; an ahead stop is next or later.
 _Avoid_: Node, dot, marker, bullet
 
+**Done mark**:
+The ink check that means done or chosen, wherever it appears: a done stop, a corrected field, a checked box, a chosen option.
+_Avoid_: Tick, success icon, valid icon
 **Forward action**:
 The one action on a screen that moves a person on to what comes next, drawn as the primary button and allowed to carry the forward arrow. It is never destructive.
 _Avoid_: Call to action, CTA, next button

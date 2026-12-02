@@ -4,7 +4,10 @@ import {
 } from "@bottega/ui/behaviour";
 import { mergeClasses } from "@bottega/ui/tokens";
 
-export type FieldProperties = Omit<FieldBehaviourProperties, "errorMark">;
+export type FieldProperties = Omit<
+  FieldBehaviourProperties,
+  "errorMark" | "doneMark"
+>;
 
 const root = "group/field grid content-start gap-2 font-house text-sign-ink";
 
@@ -31,6 +34,26 @@ function ErrorMark() {
   );
 }
 
+function DoneMark() {
+  return (
+    <svg
+      data-done-mark=""
+      className="mt-[3px] size-3.5 shrink-0 text-sign-ink motion-safe:animate-mark-arrive"
+      viewBox="8 8 30 30"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M14 23l6 6 11-12"
+        stroke="currentColor"
+        strokeWidth="4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 export function Field({
   className,
   labelClassName,
@@ -44,6 +67,7 @@ export function Field({
       labelClassName={mergeClasses(label, labelClassName)}
       messageClassName={mergeClasses(message, messageClassName)}
       errorMark={<ErrorMark />}
+      doneMark={<DoneMark />}
     />
   );
 }

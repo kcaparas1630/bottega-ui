@@ -81,6 +81,18 @@
     }
   }
 
+  --animate-mark-arrive: mark-arrive var(--motion-arrive) var(--ease-arrive)
+    both;
+
+  @keyframes mark-arrive {
+    from {
+      transform: scale(var(--motion-arrive-from));
+    }
+    to {
+      transform: scale(1);
+    }
+  }
+
   --animate-field-shake: field-shake var(--motion-shake) linear;
 
   @keyframes field-shake {

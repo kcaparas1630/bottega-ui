@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { expect, test } from "vitest";
 import { userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
@@ -73,3 +74,60 @@ for (const state of states) {
       .toMatchScreenshot(`field-${state.name.replaceAll(" ", "-")}`);
   });
 }
+
+function CorrectableField() {
+  const [postcode, setPostcode] = useState("28O04");
+  const [error, setError] = useState<string>();
+
+  return (
+    <form
+      noValidate
+      className="pointer-events-none w-80 bg-stone-ground p-4"
+      data-testid="stage"
+      onSubmit={(event) => {
+        event.preventDefault();
+        setError(
+          postcode.length === 5 && !postcode.includes("O")
+            ? undefined
+            : "Use the five digits of the postcode",
+        );
+      }}
+    >
+      <Field label="Postcode" help="Sets the delivery cost" error={error}>
+        <TextInput
+          value={postcode}
+          onChange={(event) => {
+            setPostcode(event.target.value);
+          }}
+        />
+      </Field>
+      <button type="submit" hidden>
+        Check
+      </button>
+    </form>
+  );
+}
+
+test("a field looks as designed once a submit finds its error corrected", async () => {
+  const screen = await render(<CorrectableField />);
+  const stage = screen.getByTestId("stage").element();
+  const form = stage instanceof HTMLFormElement ? stage : undefined;
+
+  form?.requestSubmit();
+  await userEvent.fill(
+    screen.getByRole("textbox", { name: "Postcode" }),
+    "28004",
+  );
+  form?.requestSubmit();
+  await expect
+    .poll(() => stage.querySelector("[data-done-mark]"))
+    .not.toBeNull();
+  const input = screen.getByRole("textbox", { name: "Postcode" }).element();
+  if (input instanceof HTMLElement) {
+    input.blur();
+  }
+
+  await expect
+    .element(screen.getByTestId("stage"))
+    .toMatchScreenshot("field-corrected");
+});
