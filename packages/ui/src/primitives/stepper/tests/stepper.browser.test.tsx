@@ -423,3 +423,44 @@ test("completing from an earlier step announces that the steps are done, not the
     .poll(() => screen.getByRole("status").element().textContent)
     .toBe("All 4 steps done");
 });
+
+test("a stepper without a way to go back has no buttons", async () => {
+  const screen = await render(<Stepper steps={checkout} current={2} />);
+
+  expect(screen.container.querySelectorAll("button")).toHaveLength(0);
+});
+
+test("a stepper that can go back makes each done stop a button named with its label and status, and leaves the others plain", async () => {
+  const screen = await render(
+    <Stepper steps={checkout} current={2} onSelectStep={() => undefined} />,
+  );
+  const buttons = screen.container.querySelectorAll("button");
+
+  expect(buttons).toHaveLength(2);
+  await expect
+    .element(screen.getByRole("button", { name: /Cart/ }))
+    .toHaveAccessibleName("Cart Done");
+  await expect
+    .element(screen.getByRole("button", { name: /Delivery/ }))
+    .toHaveAccessibleName("Delivery Done");
+});
+
+test("pressing Enter on a done stop goes back to that step", async () => {
+  const chosen: number[] = [];
+  const screen = await render(
+    <Stepper
+      steps={checkout}
+      current={2}
+      onSelectStep={(index) => chosen.push(index)}
+    />,
+  );
+
+  await userEvent.tab();
+  await expect
+    .element(screen.getByRole("button", { name: "Cart Done" }))
+    .toHaveFocus();
+  await userEvent.tab();
+  await userEvent.keyboard("{Enter}");
+
+  expect(chosen).toEqual([1]);
+});

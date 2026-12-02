@@ -75,11 +75,13 @@ export function Stepper({ className, ...properties }: StepperProperties) {
         list,
         stop,
         lineToNextStop,
+        stopButton:
+          "group/stop -m-1 flex cursor-pointer flex-col items-start gap-2.5 rounded-control p-1 text-left focus-visible:focus-ring",
         travelledLine,
         mark: markClassName,
         stopText: "grid max-w-56 min-w-0 gap-0.5 @max-[34rem]/stepper:sr-only",
         stopLabel:
-          "line-clamp-2 text-lg leading-tight font-extrabold break-words",
+          "line-clamp-2 text-lg leading-tight font-extrabold break-words decoration-2 underline-offset-4 group-hover/stop:underline",
         stopStatus: "truncate text-sm text-timetable-grey",
         position:
           "hidden items-baseline gap-2 text-sm text-timetable-grey @max-[34rem]/stepper:flex",

@@ -24,6 +24,7 @@ export type StepperClassNames = {
   position?: string | undefined;
   positionLabel?: string | undefined;
   announcement?: string | undefined;
+  stopButton?: string | undefined;
 };
 
 export type StepperBehaviourProperties = StepperProgressOptions & {
@@ -34,6 +35,7 @@ export type StepperBehaviourProperties = StepperProgressOptions & {
   announcementName?:
     ((label: string, position: number, total: number) => string) | undefined;
   classNames?: StepperClassNames | undefined;
+  onSelectStep?: ((index: number) => void) | undefined;
   doneMark?: ReactNode;
 };
 
@@ -73,6 +75,7 @@ export function StepperBehaviour({
   positionText = "step and position",
   classNames = {},
   doneMark,
+  onSelectStep,
   ...options
 }: StepperBehaviourProperties) {
   const { stops, positionStop, direction, hasMoved, complete } =
@@ -124,18 +127,40 @@ export function StepperBehaviour({
                   />
                 </span>
               )}
-              <span
-                className={classNames.mark?.(stop, arriving)}
-                aria-hidden="true"
-              >
-                {stop.state === "done" ? doneMark : stop.position}
-              </span>
-              <span className={classNames.stopText}>
-                <span className={classNames.stopLabel} title={stop.label}>
-                  {stop.label}
-                </span>
-                <span className={classNames.stopStatus}>{stop.status}</span>
-              </span>
+              {(() => {
+                const markAndText = (
+                  <>
+                    <span
+                      className={classNames.mark?.(stop, arriving)}
+                      aria-hidden="true"
+                    >
+                      {stop.state === "done" ? doneMark : stop.position}
+                    </span>
+                    <span className={classNames.stopText}>
+                      <span className={classNames.stopLabel} title={stop.label}>
+                        {stop.label}
+                      </span>
+                      <span className={classNames.stopStatus}>
+                        {stop.status}
+                      </span>
+                    </span>
+                  </>
+                );
+
+                return onSelectStep && stop.state === "done" ? (
+                  <button
+                    type="button"
+                    className={classNames.stopButton}
+                    onClick={() => {
+                      onSelectStep(index);
+                    }}
+                  >
+                    {markAndText}
+                  </button>
+                ) : (
+                  markAndText
+                );
+              })()}
             </li>
           );
         })}
