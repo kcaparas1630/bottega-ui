@@ -83,7 +83,7 @@ for (const focused of [false, true]) {
         className="pointer-events-none w-[46rem] bg-stone-ground p-6"
         data-testid="stage"
       >
-        <Stepper steps={checkout} current={2} onGoBack={() => undefined} />
+        <Stepper steps={checkout} current={2} onReturn={() => undefined} />
       </div>,
     );
     if (focused) {

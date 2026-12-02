@@ -35,8 +35,8 @@ export type StepperBehaviourProperties = StepperProgressOptions & {
   announcementName?:
     ((label: string, position: number, total: number) => string) | undefined;
   classNames?: StepperClassNames | undefined;
-  onGoBack?: ((index: number) => void) | undefined;
-  goBackName?: ((label: string) => string) | undefined;
+  onReturn?: ((index: number) => void) | undefined;
+  returnName?: ((label: string, status: string) => string) | undefined;
   doneMark?: ReactNode;
 };
 
@@ -60,8 +60,8 @@ function englishAnnouncementName(
   return `${label}, step ${String(position)} of ${String(total)}`;
 }
 
-function englishGoBackName(label: string) {
-  return `Go back to ${label}`;
+function englishReturnName(label: string, status: string) {
+  return `${label}, ${status}, return to this step`;
 }
 
 function englishCompleteName(total: number) {
@@ -73,19 +73,19 @@ function englishPositionName(position: number, total: number) {
 }
 
 function StopContent({
-  canGoBack,
+  canReturn,
   buttonClassName,
   name,
   onPress,
   children,
 }: {
-  canGoBack: boolean;
+  canReturn: boolean;
   buttonClassName: string | undefined;
   name: string;
   onPress: () => void;
   children: ReactNode;
 }) {
-  if (!canGoBack) {
+  if (!canReturn) {
     return children;
   }
 
@@ -109,18 +109,18 @@ export function StepperBehaviour({
   positionText = "step and position",
   classNames = {},
   doneMark,
-  onGoBack,
-  goBackName = englishGoBackName,
+  onReturn,
+  returnName = englishReturnName,
   ...options
 }: StepperBehaviourProperties) {
   const { stops, positionStop, direction, hasMoved, complete } =
     useStepperProgress(options);
   const stopCountStyle: StopCountStyle = { "--stop-count": stops.length };
   const listReference = useRef<HTMLOListElement>(null);
-  const canGoBack = onGoBack !== undefined && !complete;
+  const canReturn = onReturn !== undefined && !complete;
 
-  function goBackTo(index: number) {
-    onGoBack?.(index);
+  function returnTo(index: number) {
+    onReturn?.(index);
     requestAnimationFrame(() => {
       const list = listReference.current;
       if (list && !list.contains(document.activeElement)) {
@@ -180,11 +180,11 @@ export function StepperBehaviour({
                 </span>
               )}
               <StopContent
-                canGoBack={canGoBack && stop.state === "done"}
+                canReturn={canReturn && stop.state === "done"}
                 buttonClassName={classNames.stopButton}
-                name={goBackName(stop.label)}
+                name={returnName(stop.label, stop.status)}
                 onPress={() => {
-                  goBackTo(index);
+                  returnTo(index);
                 }}
               >
                 <>
@@ -197,7 +197,7 @@ export function StepperBehaviour({
                   <span className={classNames.stopText}>
                     <span className={classNames.stopLabel} title={stop.label}>
                       {stop.label}
-                    </span>
+                    </span>{" "}
                     <span className={classNames.stopStatus}>{stop.status}</span>
                   </span>
                 </>
