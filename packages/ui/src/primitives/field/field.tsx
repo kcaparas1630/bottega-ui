@@ -6,15 +6,15 @@ import { mergeClasses } from "@bottega/ui/tokens";
 
 export type FieldProperties = Omit<
   FieldBehaviourProperties,
-  "errorMark" | "fixedMark"
+  "errorMark" | "doneMark"
 >;
 
 const root =
-  "group/field grid content-start gap-2 pb-(--field-stack-space) font-house text-sign-ink";
+  "group/field grid content-start gap-2 not-last:pb-(--field-stack-space) font-house text-sign-ink";
 
 const label = "text-[15px] leading-tight font-bold";
 
-const message =
+const helpRow =
   "flex min-h-5 items-start gap-1.5 text-sm leading-5 font-medium text-timetable-grey";
 
 const errorMessage =
@@ -38,11 +38,11 @@ function ErrorMark() {
   );
 }
 
-function FixedMark() {
+function DoneMark() {
   return (
     <svg
-      data-fixed-mark=""
-      className="mt-[3px] size-3.5 shrink-0 text-sign-ink motion-safe:animate-stop-arrive"
+      data-done-mark=""
+      className="mt-[3px] size-3.5 shrink-0 text-sign-ink motion-safe:animate-mark-arrive"
       viewBox="8 8 30 30"
       fill="none"
       aria-hidden="true"
@@ -61,7 +61,7 @@ function FixedMark() {
 export function Field({
   className,
   labelClassName,
-  messageClassName,
+  helpClassName,
   errorClassName,
   ...properties
 }: FieldProperties) {
@@ -70,10 +70,10 @@ export function Field({
       {...properties}
       className={mergeClasses(root, className)}
       labelClassName={mergeClasses(label, labelClassName)}
-      messageClassName={mergeClasses(message, messageClassName)}
+      helpClassName={mergeClasses(helpRow, helpClassName)}
       errorClassName={mergeClasses(errorMessage, errorClassName)}
       errorMark={<ErrorMark />}
-      fixedMark={<FixedMark />}
+      doneMark={<DoneMark />}
     />
   );
 }

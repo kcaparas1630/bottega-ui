@@ -18,10 +18,10 @@ export type FieldBehaviourProperties = {
   children: ReactNode;
   className?: string | undefined;
   labelClassName?: string | undefined;
-  messageClassName?: string | undefined;
+  helpClassName?: string | undefined;
   errorClassName?: string | undefined;
   errorMark?: ReactNode;
-  fixedMark?: ReactNode;
+  doneMark?: ReactNode;
 };
 
 const fieldAttribute = "data-bottega-field";
@@ -49,12 +49,25 @@ function focusAndCentreControlOf(root: HTMLElement) {
   control.scrollIntoView({ block: "center", behavior: "instant" });
 }
 
-function useAnswerToFailedSubmit(invalid: boolean) {
+function useAnswerToSubmit(invalid: boolean) {
   const rootReference = useRef<HTMLDivElement>(null);
   const invalidReference = useRef(invalid);
+  const hadErrorSinceLastSubmit = useRef(invalid);
+  const [corrected, setCorrected] = useState(false);
+  const [wasInvalid, setWasInvalid] = useState(invalid);
+
+  if (invalid !== wasInvalid) {
+    setWasInvalid(invalid);
+    if (invalid) {
+      setCorrected(false);
+    }
+  }
 
   useLayoutEffect(() => {
     invalidReference.current = invalid;
+    if (invalid) {
+      hadErrorSinceLastSubmit.current = true;
+    }
   }, [invalid]);
 
   useEffect(() => {
@@ -68,7 +81,17 @@ function useAnswerToFailedSubmit(invalid: boolean) {
 
     function answerOnceTheHostHasValidated() {
       pendingFrame = requestAnimationFrame(() => {
-        if (!root || !form || !invalidReference.current) {
+        if (!root || !form) {
+          return;
+        }
+
+        if (!invalidReference.current) {
+          if (hadErrorSinceLastSubmit.current) {
+            setCorrected(true);
+          }
+
+          hadErrorSinceLastSubmit.current = false;
+
           return;
         }
 
@@ -87,19 +110,7 @@ function useAnswerToFailedSubmit(invalid: boolean) {
     };
   }, []);
 
-  return rootReference;
-}
-
-function useFixedAfterInvalid(invalid: boolean) {
-  const [fixed, setFixed] = useState(false);
-  const [wasInvalid, setWasInvalid] = useState(invalid);
-
-  if (invalid !== wasInvalid) {
-    setWasInvalid(invalid);
-    setFixed(!invalid);
-  }
-
-  return fixed;
+  return { rootReference, corrected };
 }
 
 export function FieldBehaviour({
@@ -110,17 +121,16 @@ export function FieldBehaviour({
   children,
   className,
   labelClassName,
-  messageClassName,
+  helpClassName,
   errorClassName,
   errorMark,
-  fixedMark,
+  doneMark,
 }: FieldBehaviourProperties) {
   const invalid = error !== undefined && error !== null && error !== false;
-  const rootReference = useAnswerToFailedSubmit(invalid);
-  const fixed = useFixedAfterInvalid(invalid);
+  const { rootReference, corrected } = useAnswerToSubmit(invalid);
   const hasHelp =
     help !== undefined && help !== null && help !== false && help !== "";
-  const errorRowClassName = errorClassName ?? messageClassName;
+  const errorRowClassName = errorClassName ?? helpClassName;
 
   return (
     <FieldConditionContext value={{ invalid, disabled }}>
@@ -132,7 +142,6 @@ export function FieldBehaviour({
         {...{ [fieldAttribute]: "" }}
         data-invalid={invalid ? "" : undefined}
         data-disabled={disabled ? "" : undefined}
-        data-fixed={fixed ? "" : undefined}
         onAnimationEnd={(event) => {
           if (event.target !== event.currentTarget) {
             event.currentTarget.removeAttribute("data-shaking");
@@ -142,8 +151,8 @@ export function FieldBehaviour({
         <BaseField.Label className={labelClassName}>{label}</BaseField.Label>
         {children}
         {hasHelp && (
-          <BaseField.Description className={messageClassName}>
-            {fixed && fixedMark}
+          <BaseField.Description className={helpClassName}>
+            {corrected && doneMark}
             {help}
           </BaseField.Description>
         )}
@@ -157,8 +166,8 @@ export function FieldBehaviour({
           <span className={errorRowClassName} aria-hidden="true" />
         )}
         {!invalid && !hasHelp && (
-          <BaseField.Description className={messageClassName}>
-            {fixed && fixedMark}
+          <BaseField.Description className={helpClassName}>
+            {corrected && doneMark}
           </BaseField.Description>
         )}
       </BaseField.Root>

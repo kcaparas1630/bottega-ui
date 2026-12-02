@@ -91,3 +91,7 @@ _Avoid_: Track, bar, rail, progress bar
 **Stop**:
 One step's place on a line, drawn as a ring. A stop is done, current or ahead; an ahead stop is next or later.
 _Avoid_: Node, dot, marker, bullet
+
+**Done mark**:
+The ink check that means done or chosen, wherever it appears: a done stop, a corrected field, a checked box, a chosen option.
+_Avoid_: Tick, success icon, valid icon

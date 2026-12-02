@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { openSync, readSync, closeSync } from "node:fs";
+import { closeSync, existsSync, openSync, readSync } from "node:fs";
 import path from "node:path";
 
 const repositoryRoot = path.resolve(import.meta.dirname, "..");
@@ -24,6 +24,7 @@ function listBaselinesStillAsPointers() {
   )
     .split("\n")
     .filter((filePath) => filePath.length > 0)
+    .filter((filePath) => existsSync(path.join(repositoryRoot, filePath)))
     .filter((filePath) => startsLikeAnLfsPointer(filePath));
 }
 

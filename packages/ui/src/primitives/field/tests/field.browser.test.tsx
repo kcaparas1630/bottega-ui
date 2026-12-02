@@ -310,60 +310,82 @@ test("a host that sets the field clearance to the height of its pinned actions k
     .toBe(true);
 });
 
-function fixedMarkOf(container: Element) {
-  return container.querySelector("[data-fixed-mark]");
+function doneMarkOf(container: Element) {
+  return container.querySelector("[data-done-mark]");
 }
 
-test("a field shows the done mark beside its help once its error is fixed, but not when it first appears", async () => {
-  const screen = await render(
-    <Field label="Postcode" help="Sets the delivery cost">
-      <TextInput defaultValue="28004" />
-    </Field>,
-  );
-  expect(fixedMarkOf(screen.container)).toBeNull();
+function PostcodeForm() {
+  const [postcode, setPostcode] = useState("28O04");
+  const [error, setError] = useState<string>();
 
-  await screen.rerender(
-    <Field
-      label="Postcode"
-      help="Sets the delivery cost"
-      error="Use the five digits of the postcode"
+  return (
+    <form
+      noValidate
+      onSubmit={(event) => {
+        event.preventDefault();
+        setError(
+          /^\d{5}$/.test(postcode)
+            ? undefined
+            : "Use the five digits of the postcode",
+        );
+      }}
     >
-      <TextInput defaultValue="28O04" />
-    </Field>,
+      <Field label="Postcode" help="Sets the delivery cost" error={error}>
+        <TextInput
+          value={postcode}
+          onChange={(event) => {
+            setPostcode(event.target.value);
+            setError(undefined);
+          }}
+        />
+      </Field>
+      <Button type="submit">Continue to payment</Button>
+    </form>
   );
-  expect(fixedMarkOf(screen.container)).toBeNull();
+}
 
-  await screen.rerender(
-    <Field label="Postcode" help="Sets the delivery cost">
-      <TextInput defaultValue="28004" />
-    </Field>,
-  );
-  const mark = fixedMarkOf(screen.container);
+test("a field shows the done mark beside its help once a submit finds its error corrected", async () => {
+  const screen = await render(<PostcodeForm />);
+  const input = screen.getByRole("textbox", { name: "Postcode" });
+  const submit = screen.getByRole("button", { name: "Continue to payment" });
+  expect(doneMarkOf(screen.container)).toBeNull();
 
-  expect(mark).not.toBeNull();
-  expect(mark?.closest("[aria-hidden='true']")).not.toBeNull();
-  await expect
-    .element(screen.getByRole("textbox", { name: "Postcode" }))
-    .toHaveAccessibleDescription("Sets the delivery cost");
+  await submit.click();
+  await expect.element(input).toHaveAttribute("aria-invalid", "true");
+  await userEvent.clear(input);
+  await userEvent.type(input, "28004");
+  await submit.click();
+
+  await expect.poll(() => doneMarkOf(screen.container)).not.toBeNull();
+  expect(
+    doneMarkOf(screen.container)?.closest("[aria-hidden='true']"),
+  ).not.toBeNull();
+});
+
+test("a field whose error is cleared while its value is still wrong does not show the done mark", async () => {
+  const screen = await render(<PostcodeForm />);
+  const input = screen.getByRole("textbox", { name: "Postcode" });
+
+  await screen.getByRole("button", { name: "Continue to payment" }).click();
+  await userEvent.type(input, "9");
+  await expect.element(input).not.toHaveAttribute("aria-invalid");
+
+  expect(doneMarkOf(screen.container)).toBeNull();
 });
 
 test("the done mark settles in without moving when motion is reduced", async () => {
   await commands.emulateMotionPreference("reduce");
-  const screen = await render(
-    <Field label="Postcode" error="Use the five digits of the postcode">
-      <TextInput defaultValue="28O04" />
-    </Field>,
-  );
+  const screen = await render(<PostcodeForm />);
+  const input = screen.getByRole("textbox", { name: "Postcode" });
+  const submit = screen.getByRole("button", { name: "Continue to payment" });
 
-  await screen.rerender(
-    <Field label="Postcode">
-      <TextInput defaultValue="28004" />
-    </Field>,
-  );
+  await submit.click();
+  await userEvent.clear(input);
+  await userEvent.type(input, "28004");
+  await submit.click();
+  await expect.poll(() => doneMarkOf(screen.container)).not.toBeNull();
 
-  expect(fixedMarkOf(screen.container)?.getAnimations() ?? ["missing"]).toEqual(
-    [],
-  );
+  expect(doneMarkOf(screen.container)?.getAnimations()).toEqual([]);
 });
 
 function describedTextOf(input: Element) {
@@ -439,4 +461,21 @@ test("stacked fields keep at least twice their label's gap between them when the
     (cityLastRow?.getBoundingClientRect().bottom ?? 0);
 
   expect(gapBetweenFields).toBeGreaterThanOrEqual(2 * labelGap);
+});
+
+test("the last field in a stack keeps no stack space below itself", async () => {
+  const screen = await render(
+    <div className="grid w-80" data-testid="stack">
+      <Field label="City" help="Town or city">
+        <TextInput defaultValue="Madrid" />
+      </Field>
+      <Field label="Postcode" help="Sets the delivery cost">
+        <TextInput defaultValue="28004" />
+      </Field>
+    </div>,
+  );
+  const stack = screen.getByTestId("stack").element();
+  const lastField = stack.lastElementChild;
+
+  expect(getComputedStyle(lastField ?? stack).paddingBottom).toBe("0px");
 });
