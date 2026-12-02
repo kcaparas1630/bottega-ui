@@ -31,8 +31,14 @@ function isFirstInvalidFieldOfItsForm(
   return form.querySelector(`[${fieldAttribute}][data-invalid]`) === root;
 }
 
-function focusControlOf(root: HTMLElement) {
-  root.querySelector<HTMLElement>("input, textarea, select")?.focus();
+function focusAndCentreControlOf(root: HTMLElement) {
+  const control = root.querySelector<HTMLElement>("input, textarea, select");
+  if (!control) {
+    return;
+  }
+
+  control.focus({ preventScroll: true });
+  control.scrollIntoView({ block: "center", behavior: "instant" });
 }
 
 function useAnswerToFailedSubmit(invalid: boolean) {
@@ -60,7 +66,7 @@ function useAnswerToFailedSubmit(invalid: boolean) {
 
         replayShake(root);
         if (isFirstInvalidFieldOfItsForm(root, form)) {
-          focusControlOf(root);
+          focusAndCentreControlOf(root);
         }
       });
     }
