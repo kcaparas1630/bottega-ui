@@ -16,14 +16,16 @@ export type StepperProperties = Omit<
 const root =
   "group/stepper @container/stepper grid gap-3 font-house text-sign-ink";
 
-const line =
-  "relative before:absolute before:top-4 before:left-[22px] before:h-3 before:w-[calc((var(--stop-count)-1)/var(--stop-count)*100%)] before:bg-ahead-grey @max-[34rem]/stepper:before:w-[calc(100%-44px)]";
-
-const travelled =
-  "absolute top-4 left-[22px] h-3 w-[calc((var(--stop-count)-1)/var(--stop-count)*100%)] border-y-2 border-sign-ink bg-line-yellow [clip-path:inset(-2px_calc((1-var(--travelled))*100%)_-2px_0)] transition-[clip-path] duration-(--motion-travel) ease-(--ease-travel) group-data-[direction=back]/stepper:duration-(--motion-return) group-data-[direction=back]/stepper:ease-(--ease-settle) motion-reduce:transition-none @max-[34rem]/stepper:w-[calc(100%-44px)]";
-
 const list =
-  "relative grid grid-cols-[repeat(var(--stop-count),minmax(0,1fr))] @max-[34rem]/stepper:grid-cols-[repeat(calc(var(--stop-count)-1),minmax(0,1fr))_44px]";
+  "relative grid grid-cols-[repeat(calc(var(--stop-count)-1),minmax(7rem,auto))_minmax(7rem,max-content)] @max-[34rem]/stepper:grid-cols-[repeat(calc(var(--stop-count)-1),minmax(0,1fr))_44px]";
+
+const stop =
+  "relative flex min-w-0 flex-col items-start gap-2.5 pr-6 last:pr-0";
+
+const lineToNextStop = "absolute top-4 left-[22px] h-3 w-full bg-ahead-grey";
+
+const travelledLine =
+  "absolute inset-0 border-y-2 border-sign-ink bg-line-yellow [clip-path:inset(-2px_100%_-2px_0)] transition-[clip-path] duration-(--motion-travel) ease-(--ease-travel) data-travelled:[clip-path:inset(-2px_0_-2px_0)] group-data-[direction=back]/stepper:duration-(--motion-return) group-data-[direction=back]/stepper:ease-(--ease-settle) motion-reduce:transition-none";
 
 const markAtRest =
   "relative z-10 grid size-11 shrink-0 place-items-center rounded-full bg-panel-white text-base leading-none font-extrabold tabular-nums transition-[background-color] duration-(--motion-quick) ease-(--ease-settle) motion-reduce:transition-none";
@@ -70,14 +72,14 @@ export function Stepper({ className, ...properties }: StepperProperties) {
       doneMark={<DoneMark />}
       classNames={{
         root: mergeClasses(root, className),
-        line,
-        travelled,
         list,
-        stop: "grid content-start justify-items-start gap-2.5",
+        stop,
+        lineToNextStop,
+        travelledLine,
         mark: markClassName,
-        stopText: "grid gap-0.5 @max-[34rem]/stepper:sr-only",
-        stopLabel: "text-lg leading-tight font-extrabold",
-        stopStatus: "text-sm text-timetable-grey",
+        stopText: "grid max-w-56 min-w-0 gap-0.5 @max-[34rem]/stepper:sr-only",
+        stopLabel: "truncate text-lg leading-tight font-extrabold",
+        stopStatus: "truncate text-sm text-timetable-grey",
         position:
           "hidden items-baseline gap-2 text-sm text-timetable-grey @max-[34rem]/stepper:flex",
         positionLabel: "text-lg leading-tight font-extrabold text-sign-ink",

@@ -8,12 +8,12 @@ import {
   type TravelDirection,
 } from "./stepper-progress";
 
-type ProgressStyle = CSSProperties & Record<`--${string}`, number>;
+type StopCountStyle = CSSProperties & Record<"--stop-count", number>;
 
 export type StepperClassNames = {
   root?: string | undefined;
-  line?: string | undefined;
-  travelled?: string | undefined;
+  lineToNextStop?: string | undefined;
+  travelledLine?: string | undefined;
   list?: string | undefined;
   stop?: string | undefined;
   mark?:
@@ -43,48 +43,53 @@ export function StepperBehaviour({
   doneMark,
   ...options
 }: StepperBehaviourProperties) {
-  const { stops, positionStop, travelled, direction, hasMoved } =
+  const { stops, positionStop, direction, hasMoved } =
     useStepperProgress(options);
-  const progressStyle: ProgressStyle = {
-    "--stop-count": stops.length,
-    "--travelled": travelled,
-  };
+  const stopCountStyle: StopCountStyle = { "--stop-count": stops.length };
 
   return (
     <div
       className={classNames.root}
       data-direction={direction}
-      style={progressStyle}
+      style={stopCountStyle}
     >
-      <div className={classNames.line}>
-        <span className={classNames.travelled} aria-hidden="true" />
-        <ol className={classNames.list} aria-label={label}>
-          {stops.map((stop) => {
-            const arriving =
-              stop.state === "current" && hasMoved ? direction : undefined;
+      <ol className={classNames.list} aria-label={label}>
+        {stops.map((stop, index) => {
+          const nextStop = stops[index + 1];
+          const arriving =
+            stop.state === "current" && hasMoved ? direction : undefined;
 
-            return (
-              <li
-                key={stop.position}
-                className={classNames.stop}
-                data-state={stop.state}
-                aria-current={stop.state === "current" ? "step" : undefined}
+          return (
+            <li
+              key={stop.position}
+              className={classNames.stop}
+              data-state={stop.state}
+              aria-current={stop.state === "current" ? "step" : undefined}
+            >
+              {nextStop && (
+                <span className={classNames.lineToNextStop} aria-hidden="true">
+                  <span
+                    className={classNames.travelledLine}
+                    data-travelled={nextStop.state === "ahead" ? undefined : ""}
+                  />
+                </span>
+              )}
+              <span
+                className={classNames.mark?.(stop, arriving)}
+                aria-hidden="true"
               >
-                <span
-                  className={classNames.mark?.(stop, arriving)}
-                  aria-hidden="true"
-                >
-                  {stop.state === "done" ? doneMark : stop.position}
+                {stop.state === "done" ? doneMark : stop.position}
+              </span>
+              <span className={classNames.stopText}>
+                <span className={classNames.stopLabel} title={stop.label}>
+                  {stop.label}
                 </span>
-                <span className={classNames.stopText}>
-                  <span className={classNames.stopLabel}>{stop.label}</span>
-                  <span className={classNames.stopStatus}>{stop.status}</span>
-                </span>
-              </li>
-            );
-          })}
-        </ol>
-      </div>
+                <span className={classNames.stopStatus}>{stop.status}</span>
+              </span>
+            </li>
+          );
+        })}
+      </ol>
       {positionStop && (
         <p className={classNames.position} aria-hidden="true">
           <span className={classNames.positionLabel}>{positionStop.label}</span>

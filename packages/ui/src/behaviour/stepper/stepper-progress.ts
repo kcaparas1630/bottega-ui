@@ -30,7 +30,6 @@ export type StepperProgressOptions = {
 export type StepperProgress = {
   stops: Stop[];
   positionStop: Stop | undefined;
-  travelled: number;
   direction: TravelDirection;
   hasMoved: boolean;
 };
@@ -99,13 +98,11 @@ export function useStepperProgress({
       position: index + 1,
     };
   });
-  const lastIndex = Math.max(steps.length - 1, 1);
 
   return {
     stops,
     positionStop:
       stops.find((stop) => stop.state === "current") ?? stops.at(-1),
-    travelled: complete ? 1 : Math.min(current / lastIndex, 1),
     direction,
     hasMoved: hasMoved.current || movedNow,
   };
