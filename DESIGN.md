@@ -47,7 +47,7 @@ A stone ground and near-black ink carry almost everything; one yellow does the m
 
 ### Tertiary
 
-- **Line Green** (#0A8F4E): in the chosen palette but not yet used on a component. Proposed for success. It measures 3.51:1 on stone and 4.16:1 on white, which fails for small text. Role and final value `[to be resolved during implementation]`.
+- **Line Green** (#0A8F4E): the fill of the confirmation's check tile, and nothing else. It measures 3.51:1 on stone, 4.16:1 on white and 4.32:1 under the ink check, enough for a graphic and too little for small text, so it is never used for text. It never appears on a line. Provisional until a confirmation is built in the package.
 
 ### Neutral
 
@@ -68,7 +68,7 @@ A dark theme has not been designed. `[to be resolved during implementation]`
 
 **The Forward Rule.** Yellow is spent on the one action that moves a person forward. A screen has one yellow button. An action that destroys something is Signal Red with a white label, and its label names what it destroys. Everything else is ink on white, which is why a button with no variant chosen is the quiet one.
 
-**The Second Signal Rule.** No state is carried by colour alone. Invalid adds a warning triangle, a 3px border and a bold message. Done adds a check. Current adds a second ring. Disabled changes fill and border together.
+**The Second Signal Rule.** No state is carried by colour alone. Invalid adds a warning triangle, a 3px border and a bold message. Done adds a check. A confirmation adds the check and a sentence that says what happened. Current adds a second ring. Disabled changes fill and border together.
 
 Open conflict: yellow is the forward colour here and the warning colour by convention. A warning status must be told apart from a primary action by something other than hue. `[to be resolved during implementation]`
 
@@ -151,6 +151,7 @@ How each family carries the house language when it has no sequence for the line 
 - **Select.** The trigger is a text input with a down arrow drawn in ink. The list of options opens below it on Panel White with a 2px ink edge and no shadow (the Flat Rule). The highlighted option takes the Stone Ground fill; the chosen option carries the ink check.
 - **List.** Rows are separated by 2px Disabled Fill rules, never boxed into cards. A selected row takes the Stone Ground fill and the ink check before its primary text, never a coloured stripe down its side. Row actions are quiet buttons.
 - **Stepper.** The line itself. When the host lets a person go back, each done stop becomes a button with the house focus ring, and its label underlines on hover; current and ahead stops stay plain. Step changes are announced politely; a finished stepper says its steps are done.
+- **Confirmation.** What a host app shows once something has happened, such as an order placed or a change saved. A Panel White panel on the Stone Ground with the panel radius and no border, so it cannot be read as an input, which is the one place a 2px ink edge around white means "type here". Inside it, a 32px square tile in Line Green with a 2px ink edge and the control radius carries the ink check, the same check as a done stop and a corrected field. Beside the tile, one sentence at weight 700 in Sign Ink says what happened; a second line in Timetable Grey may say what follows. The panel is a `role="status"` region, so it is announced politely without moving focus. The check settles in with the arrive timing; under reduced motion it is simply there. It stays until the person moves on and never closes on a timer.
 - **Carousel.** Its position is a sequence, so it carries the line: one stop per slide, travelled in yellow up to the current slide, which takes the double ring. Moving to the next slide sends the line travelling. Slides change only when a person asks; nothing advances on a timer.
 
 ## Do's and Don'ts
@@ -174,4 +175,5 @@ How each family carries the house language when it has no sequence for the line 
 - **Don't** use red for anything that moves a person forward. Red means something is wrong or will be destroyed.
 - **Don't** use tracked capitals for labels.
 - **Don't** let the yellow header band into the package. It belongs to the catalogue site's shell; a host app decides its own shell.
+- **Don't** draw a confirmation as a white box with a full ink border, as green text, as a stripe down its side or as a yellow fill. It is a borderless panel, an ink check on a green tile and an ink sentence.
 - **Don't** show a state by fading alone. Hover, pressed and disabled each change fill or border.
