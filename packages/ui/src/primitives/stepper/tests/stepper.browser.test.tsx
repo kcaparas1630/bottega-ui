@@ -260,23 +260,47 @@ const longCheckout = [
   "Review",
 ];
 
-test("a stop label too long for its space stays on one line, cut short, with its full text still available", async () => {
+function lineCountOf(element: Element) {
+  const lineHeight = Number.parseFloat(getComputedStyle(element).lineHeight);
+
+  return Math.round(element.getBoundingClientRect().height / lineHeight);
+}
+
+function isCutShort(element: Element) {
+  return element.scrollHeight > element.clientHeight + 1;
+}
+
+function labelOfStop(
+  screen: Awaited<ReturnType<typeof render>>,
+  position: number,
+  label: string,
+) {
+  return screen.getByRole("listitem").nth(position).getByText(label).element();
+}
+
+test("a stop label that does not fit on one line wraps onto a second line instead of being cut", async () => {
+  const steps = ["Cart", "Delivery address and time slot", "Pay", "Review"];
+  const screen = await render(
+    <div className="w-[46rem]">
+      <Stepper steps={steps} current={1} />
+    </div>,
+  );
+  const label = labelOfStop(screen, 1, "Delivery address and time slot");
+
+  expect(lineCountOf(label)).toBe(2);
+  expect(isCutShort(label)).toBe(false);
+});
+
+test("a stop label too long for two lines is cut after the second, with its full text still available", async () => {
   const screen = await render(
     <div className="w-[46rem]">
       <Stepper steps={longCheckout} current={1} />
     </div>,
   );
-  const label = screen
-    .getByRole("listitem")
-    .nth(1)
-    .getByText(longCheckout[1] ?? "")
-    .element();
-  const lineHeight = Number.parseFloat(getComputedStyle(label).lineHeight);
+  const label = labelOfStop(screen, 1, longCheckout[1] ?? "");
 
-  expect(label.getBoundingClientRect().height).toBeLessThanOrEqual(
-    lineHeight + 1,
-  );
-  expect(label.scrollWidth).toBeGreaterThan(label.clientWidth);
+  expect(lineCountOf(label)).toBe(2);
+  expect(isCutShort(label)).toBe(true);
   expect(label.getAttribute("title")).toBe(longCheckout[1]);
   expect(screen.getByRole("listitem").nth(1).element().textContent).toContain(
     longCheckout[1],

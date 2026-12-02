@@ -78,7 +78,8 @@ export function Stepper({ className, ...properties }: StepperProperties) {
         travelledLine,
         mark: markClassName,
         stopText: "grid max-w-56 min-w-0 gap-0.5 @max-[34rem]/stepper:sr-only",
-        stopLabel: "truncate text-lg leading-tight font-extrabold",
+        stopLabel:
+          "line-clamp-2 text-lg leading-tight font-extrabold break-words",
         stopStatus: "truncate text-sm text-timetable-grey",
         position:
           "hidden items-baseline gap-2 text-sm text-timetable-grey @max-[34rem]/stepper:flex",
