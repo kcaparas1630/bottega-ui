@@ -1,4 +1,5 @@
 import { expect, test } from "vitest";
+import { userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import "../../../tokens/tests/test-host.css";
 import { Stepper } from "../index";
@@ -72,5 +73,27 @@ for (const state of states) {
     await expect
       .element(screen.getByTestId("stage"))
       .toMatchScreenshot(`stepper-${state.name.replaceAll(/[ ,]+/g, "-")}`);
+  });
+}
+
+for (const focused of [false, true]) {
+  test(`a stepper that can go back looks as designed ${focused ? "with a done stop focused" : "at rest"}`, async () => {
+    const screen = await render(
+      <div
+        className="pointer-events-none w-[46rem] bg-stone-ground p-6"
+        data-testid="stage"
+      >
+        <Stepper steps={checkout} current={2} onGoBack={() => undefined} />
+      </div>,
+    );
+    if (focused) {
+      await userEvent.tab();
+    }
+
+    await expect
+      .element(screen.getByTestId("stage"))
+      .toMatchScreenshot(
+        `stepper-can-go-back-${focused ? "done-stop-focused" : "at-rest"}`,
+      );
   });
 }

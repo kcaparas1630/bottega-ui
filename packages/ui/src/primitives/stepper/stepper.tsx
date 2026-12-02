@@ -17,7 +17,7 @@ const root =
   "group/stepper @container/stepper grid gap-3 font-house text-sign-ink";
 
 const list =
-  "relative grid grid-cols-[repeat(calc(var(--stop-count)-1),minmax(7rem,auto))_minmax(7rem,max-content)] @max-[34rem]/stepper:grid-cols-[repeat(calc(var(--stop-count)-1),minmax(0,1fr))_44px]";
+  "relative grid rounded-control outline-none focus-visible:focus-ring grid-cols-[repeat(calc(var(--stop-count)-1),minmax(7rem,auto))_minmax(7rem,max-content)] @max-[34rem]/stepper:grid-cols-[repeat(calc(var(--stop-count)-1),minmax(0,1fr))_44px]";
 
 const stop =
   "relative flex min-w-0 flex-col items-start gap-2.5 pr-6 last:pr-0";
@@ -75,11 +75,13 @@ export function Stepper({ className, ...properties }: StepperProperties) {
         list,
         stop,
         lineToNextStop,
+        stopButton:
+          "group/stop -m-1 flex cursor-pointer flex-col items-start gap-2.5 rounded-control p-1 text-left transition-[background-color,translate] duration-(--motion-quick) ease-(--ease-settle) hover:bg-panel-white focus-visible:focus-ring active:translate-y-px active:duration-(--motion-depart) motion-reduce:transition-none",
         travelledLine,
         mark: markClassName,
         stopText: "grid max-w-56 min-w-0 gap-0.5 @max-[34rem]/stepper:sr-only",
         stopLabel:
-          "line-clamp-2 text-lg leading-tight font-extrabold break-words",
+          "line-clamp-2 text-lg leading-tight font-extrabold break-words decoration-2 underline-offset-4 group-hover/stop:underline",
         stopStatus: "truncate text-sm text-timetable-grey",
         position:
           "hidden items-baseline gap-2 text-sm text-timetable-grey @max-[34rem]/stepper:flex",

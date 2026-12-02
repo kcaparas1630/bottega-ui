@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { afterEach, expect, test } from "vitest";
 import { commands, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
@@ -422,4 +423,92 @@ test("completing from an earlier step announces that the steps are done, not the
   await expect
     .poll(() => screen.getByRole("status").element().textContent)
     .toBe("All 4 steps done");
+});
+
+test("a stepper without a way to go back has no buttons", async () => {
+  const screen = await render(<Stepper steps={checkout} current={2} />);
+
+  expect(screen.container.querySelectorAll("button")).toHaveLength(0);
+});
+
+test("a stepper that can go back makes each done stop a button that says where it goes, and leaves the others plain", async () => {
+  const screen = await render(
+    <Stepper steps={checkout} current={2} onGoBack={() => undefined} />,
+  );
+
+  expect(screen.container.querySelectorAll("button")).toHaveLength(2);
+  await expect
+    .element(screen.getByRole("button", { name: "Go back to Cart" }))
+    .toBeInTheDocument();
+  await expect
+    .element(screen.getByRole("button", { name: "Go back to Delivery" }))
+    .toBeInTheDocument();
+});
+
+test("a done stop goes back to its step when pressed with Enter or Space", async () => {
+  const chosen: number[] = [];
+  await render(
+    <Stepper
+      steps={checkout}
+      current={2}
+      onGoBack={(index) => chosen.push(index)}
+    />,
+  );
+
+  await userEvent.tab();
+  await userEvent.keyboard("{Enter}");
+  await userEvent.tab();
+  await userEvent.keyboard(" ");
+
+  expect(chosen).toEqual([0, 1]);
+});
+
+function GoingBackCheckout() {
+  const [current, setCurrent] = useState(2);
+
+  return <Stepper steps={checkout} current={current} onGoBack={setCurrent} />;
+}
+
+test("going back keeps keyboard focus on the stepper instead of dropping it", async () => {
+  const screen = await render(<GoingBackCheckout />);
+
+  await userEvent.tab();
+  await userEvent.keyboard("{Enter}");
+
+  await expect
+    .poll(() =>
+      screen
+        .getByRole("list", { name: "Progress" })
+        .element()
+        .contains(document.activeElement),
+    )
+    .toBe(true);
+});
+
+test("a completed stepper offers no way back", async () => {
+  const screen = await render(
+    <Stepper
+      steps={checkout}
+      current={3}
+      complete
+      onGoBack={() => undefined}
+    />,
+  );
+
+  expect(screen.container.querySelectorAll("button")).toHaveLength(0);
+});
+
+test("a stepper can name its way back in another language", async () => {
+  const screen = await render(
+    <Stepper
+      steps={["Cesta", "Entrega", "Pago", "Revisión"]}
+      current={1}
+      onGoBack={() => undefined}
+      goBackName={(label) => `Volver a ${label}`}
+    />,
+  );
+
+  await expect
+    .element(screen.getByRole("button", { name: "Volver a Cesta" }))
+    .toBeInTheDocument();
 });
