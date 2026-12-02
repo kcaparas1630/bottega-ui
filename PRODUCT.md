@@ -167,7 +167,7 @@ Constraints:
 - Components must work inside Next.js, including alongside React Server Components.
 - Accessible behaviour is built on Base UI rather than written from scratch. Base UI has no stepper, carousel or selectable list, so those three are built in this project.
 - Base UI is a hidden dependency. Host apps and ejected components import from this package, never from Base UI directly, so it can be replaced.
-- The behaviour layer is internal structure. It is not offered as a public unstyled API for building visuals from scratch.
+- The behaviour layer is internal structure. It is not offered as a public unstyled API for building visuals from scratch; its one public entry point exists for ejected components (ADR 0007).
 - Component source is plain, readable TypeScript so that an ejected copy can be linted and edited under the host app's own rules. Conforming it to those rules is the host's job.
 - The installed package is the default. A browse-only gallery was considered and not chosen.
 

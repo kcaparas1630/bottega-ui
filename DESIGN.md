@@ -42,7 +42,8 @@ A stone ground and near-black ink carry almost everything; one yellow does the m
 
 ### Secondary
 
-- **Signal Red** (#B01E14): the border and message of an invalid field, and reserved for destructive actions. 5.82:1 on stone, 6.90:1 on white. It is never used for anything that moves a person forward.
+- **Signal Red** (#B01E14): the border and message of an invalid field, and the fill of the destructive button, whose white label measures 6.90:1. 5.82:1 on stone, 6.90:1 on white. It is never used for anything that moves a person forward.
+- **Signal Red Deep** (#8E170F): hover and loading on the destructive button.
 
 ### Tertiary
 
@@ -65,11 +66,11 @@ A dark theme has not been designed. `[to be resolved during implementation]`
 
 **The Travelled Rule.** On a line, yellow means behind you and grey means ahead. No third colour appears on a line.
 
-**The Forward Rule.** Yellow is spent on the one action that moves a person forward. A screen has one yellow button. Everything else is ink on white.
+**The Forward Rule.** Yellow is spent on the one action that moves a person forward. A screen has one yellow button. An action that destroys something is Signal Red with a white label, and its label names what it destroys. Everything else is ink on white, which is why a button with no variant chosen is the quiet one.
 
 **The Second Signal Rule.** No state is carried by colour alone. Invalid adds a warning triangle, a 3px border and a bold message. Done adds a check. Current adds a second ring. Disabled changes fill and border together.
 
-Open conflict: yellow is the forward colour here and the warning colour by convention. A warning status must be told apart from a primary action by something other than hue. `[to be resolved during implementation]` The destructive button variant is also `[to be resolved during implementation]`; Signal Red is reserved for it.
+Open conflict: yellow is the forward colour here and the warning colour by convention. A warning status must be told apart from a primary action by something other than hue. `[to be resolved during implementation]`
 
 ## Typography
 

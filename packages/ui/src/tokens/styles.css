@@ -51,6 +51,15 @@
   --motion-travel: 520ms;
   --motion-arrive: 260ms;
   --motion-return: 260ms;
+  --motion-loading-turn: 800ms;
+
+  --animate-loading: loading-turn var(--motion-loading-turn) linear infinite;
+
+  @keyframes loading-turn {
+    to {
+      transform: rotate(360deg);
+    }
+  }
 }
 
 @utility focus-ring {

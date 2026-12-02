@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 import path from "node:path";
 import { compile } from "@tailwindcss/node";
+import { Scanner } from "@tailwindcss/oxide";
 
 const repositoryRoot = path.resolve(import.meta.dirname, "../../..");
 const builtPackage = path.join(repositoryRoot, "packages", "ui", "dist");
@@ -32,4 +33,13 @@ test("a host app gets the house tokens as Tailwind utilities", async () => {
   expect(css).toContain("--color-line-yellow: #f2b90c");
   expect(css).toContain("--color-sign-ink: #171715");
   expect(css).toContain("background-color: var(--color-line-yellow)");
+});
+
+test("a host app's CSS carries the classes the package's components are drawn with", async () => {
+  const compiler = await compileHostStylesheet();
+  const scanner = new Scanner({ sources: compiler.sources });
+  const css = compiler.build(scanner.scan());
+
+  expect(css).toContain(".bg-line-yellow");
+  expect(css).toContain(".rounded-control");
 });

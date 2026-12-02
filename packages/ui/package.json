@@ -15,6 +15,14 @@
       "types": "./dist/index.d.mts",
       "import": "./dist/index.mjs"
     },
+    "./behaviour": {
+      "types": "./dist/behaviour/index.d.mts",
+      "import": "./dist/behaviour/index.mjs"
+    },
+    "./tokens": {
+      "types": "./dist/tokens/index.d.mts",
+      "import": "./dist/tokens/index.mjs"
+    },
     "./styles.css": "./dist/styles.css"
   },
   "repository": {
@@ -32,6 +40,7 @@
     "react-dom": ">=19"
   },
   "dependencies": {
-    "@base-ui/react": "1.9.0"
+    "@base-ui/react": "1.9.0",
+    "tailwind-merge": "3.7.1"
   }
 }
