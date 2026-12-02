@@ -6,8 +6,10 @@ export {
 } from "./primitives/button";
 export {
   Field,
+  Textarea,
   TextInput,
   type FieldProperties,
+  type TextareaProperties,
   type TextInputProperties,
 } from "./primitives/field";
 export { Stepper, type StepperProperties } from "./primitives/stepper";

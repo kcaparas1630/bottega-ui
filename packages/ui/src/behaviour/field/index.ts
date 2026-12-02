@@ -6,3 +6,7 @@ export {
   TextInputBehaviour,
   type TextInputBehaviourProperties,
 } from "./text-input-behaviour";
+export {
+  TextareaBehaviour,
+  type TextareaBehaviourProperties,
+} from "./textarea-behaviour";
