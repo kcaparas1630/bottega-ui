@@ -148,6 +148,13 @@ test("every state of the stepper passes an accessibility scan", async () => {
       <Stepper steps={checkout} current={2} label="Checkout, part way" />
       <Stepper
         steps={checkout}
+        current={1}
+        reached={3}
+        onReturn={() => undefined}
+        label="Checkout, returned to after reaching further"
+      />
+      <Stepper
+        steps={checkout}
         current={3}
         complete
         label="Checkout, complete"
