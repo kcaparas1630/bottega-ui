@@ -122,6 +122,10 @@ test("a field looks as designed once a submit finds its error corrected", async 
   await expect
     .poll(() => stage.querySelector("[data-done-mark]"))
     .not.toBeNull();
+  const input = screen.getByRole("textbox", { name: "Postcode" }).element();
+  if (input instanceof HTMLElement) {
+    input.blur();
+  }
 
   await expect
     .element(screen.getByTestId("stage"))
