@@ -55,12 +55,17 @@
   --motion-return: 260ms;
   --motion-arrive-delay: calc(var(--motion-travel) * 0.78);
   --motion-arrive-from: 0.84;
-  --motion-loading-turn: 800ms;
+  --motion-loading-travel: 1100ms;
+  --motion-loading-fade: 1600ms;
   --motion-shake: 280ms;
+  --motion-arrow-depart: 3px;
   --motion-shake-reach: 6px;
   --motion-shake-settle: 4px;
 
-  --animate-loading: loading-turn var(--motion-loading-turn) linear infinite;
+  --animate-loading-travel: loading-travel var(--motion-loading-travel) linear
+    infinite;
+  --animate-loading-fade: loading-fade var(--motion-loading-fade) ease-in-out
+    infinite;
 
   --animate-stop-arrive: stop-arrive var(--motion-arrive) var(--ease-arrive)
     both;
@@ -112,9 +117,18 @@
     }
   }
 
-  @keyframes loading-turn {
+  @keyframes loading-fade {
+    50% {
+      opacity: 0.3;
+    }
+  }
+
+  @keyframes loading-travel {
+    from {
+      transform: translateX(-100%);
+    }
     to {
-      transform: rotate(360deg);
+      transform: translateX(300%);
     }
   }
 }

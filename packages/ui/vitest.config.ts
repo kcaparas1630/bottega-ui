@@ -43,6 +43,7 @@ const stillChromiumRunner = {
     toMatchScreenshot: {
       comparatorName: "pixelmatch" as const,
       comparatorOptions: { threshold: 0, allowedMismatchedPixelRatio: 0 },
+      screenshotOptions: { animations: "disabled" as const },
     },
   },
 };
