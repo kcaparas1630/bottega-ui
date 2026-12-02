@@ -601,3 +601,17 @@ test("a reached stop behind the current one is ignored", async () => {
     "ahead",
   ]);
 });
+
+test("a done stop's name contains its visible text as axe reads it", async () => {
+  const { default: axe } = await import("axe-core");
+  const screen = await render(
+    <Stepper steps={checkout} current={2} onReturn={() => undefined} />,
+  );
+
+  const results = await axe.run(screen.container, {
+    runOnly: ["label-content-name-mismatch"],
+    rules: { "label-content-name-mismatch": { enabled: true } },
+  });
+
+  expect(results.violations).toEqual([]);
+});
