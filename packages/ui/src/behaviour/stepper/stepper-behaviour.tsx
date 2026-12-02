@@ -197,7 +197,7 @@ export function StepperBehaviour({
                   <span className={classNames.stopText}>
                     <span className={classNames.stopLabel} title={stop.label}>
                       {stop.label}
-                    </span>
+                    </span>{" "}
                     <span className={classNames.stopStatus}>{stop.status}</span>
                   </span>
                 </>
