@@ -111,7 +111,7 @@ function luminanceOf(colour: string) {
   return 0.2126 * linear(red) + 0.7152 * linear(green) + 0.0722 * linear(blue);
 }
 
-test("a hovered quiet button stays lighter than the primary action beside it", async () => {
+test("a hovered quiet button visibly changes from rest yet stays lighter than the primary action beside it", async () => {
   const screen = await render(
     <div className="flex gap-3 bg-stone-ground p-6">
       <Button>Back to cart</Button>
@@ -121,13 +121,16 @@ test("a hovered quiet button stays lighter than the primary action beside it", a
   const quiet = screen.getByRole("button", { name: "Back to cart" });
   const primary = screen.getByRole("button", { name: "Continue to payment" });
 
+  const atRest = getComputedStyle(quiet.element()).backgroundColor;
+
   await userEvent.hover(quiet);
   await expect.poll(() => quiet.element().matches(":hover")).toBe(true);
   await expect.poll(() => quiet.element().getAnimations().length).toBe(0);
 
-  expect(
-    luminanceOf(getComputedStyle(quiet.element()).backgroundColor),
-  ).toBeGreaterThan(
+  const hovered = getComputedStyle(quiet.element()).backgroundColor;
+
+  expect(hovered).not.toBe(atRest);
+  expect(luminanceOf(hovered)).toBeGreaterThan(
     luminanceOf(getComputedStyle(primary.element()).backgroundColor),
   );
 });
