@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { afterEach, expect, test } from "vitest";
 import { commands, page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
@@ -237,6 +237,13 @@ test("a failed submit moves focus to the invalid input, with or without reduced 
   await expect.element(input).toHaveFocus();
 });
 
+const pinnedActionsHeight = 120;
+
+const clearedForPinnedActions: CSSProperties &
+  Record<"--field-clearance", string> = {
+  "--field-clearance": `${String(pinnedActionsHeight)}px`,
+};
+
 function FormBehindPinnedActions() {
   const [error, setError] = useState<string>();
 
@@ -269,7 +276,7 @@ test("a failed submit brings the invalid input into view clear of actions pinned
   await page.viewport(390, 844);
   const screen = await render(<FormBehindPinnedActions />);
   const input = screen.getByRole("textbox", { name: "Security code" });
-  const pinnedActionsTop = window.innerHeight - 120;
+  const pinnedActionsTop = window.innerHeight - pinnedActionsHeight;
 
   await screen.getByRole("button", { name: "Continue to review" }).click();
   await expect.element(input).toHaveFocus();
@@ -280,5 +287,25 @@ test("a failed submit brings the invalid input into view clear of actions pinned
 
       return box.top >= 0 && box.bottom <= pinnedActionsTop;
     })
+    .toBe(true);
+});
+
+test("a host that sets the field clearance to the height of its pinned actions keeps a field reached with Tab clear of them", async () => {
+  await page.viewport(390, 844);
+  const screen = await render(
+    <div style={clearedForPinnedActions}>
+      <FormBehindPinnedActions />
+    </div>,
+  );
+  const input = screen.getByRole("textbox", { name: "Security code" });
+  const pinnedActionsTop = window.innerHeight - pinnedActionsHeight;
+
+  await userEvent.tab();
+  await expect.element(input).toHaveFocus();
+
+  await expect
+    .poll(
+      () => input.element().getBoundingClientRect().bottom <= pinnedActionsTop,
+    )
     .toBe(true);
 });
