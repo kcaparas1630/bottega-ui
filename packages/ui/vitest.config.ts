@@ -60,6 +60,7 @@ export default defineConfig({
       "@base-ui/react/button",
       "@base-ui/react/field",
       "@base-ui/react/input",
+      "@base-ui/react/switch",
     ],
   },
   test: {

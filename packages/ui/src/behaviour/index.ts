@@ -16,3 +16,8 @@ export {
   type StopState,
   type TravelDirection,
 } from "./stepper";
+export {
+  SwitchBehaviour,
+  type SwitchBehaviourProperties,
+  type SwitchClassNames,
+} from "./switch";

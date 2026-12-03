@@ -13,3 +13,4 @@ export {
   type TextInputProperties,
 } from "./primitives/field";
 export { Stepper, type StepperProperties } from "./primitives/stepper";
+export { Switch, type SwitchProperties } from "./primitives/switch";
