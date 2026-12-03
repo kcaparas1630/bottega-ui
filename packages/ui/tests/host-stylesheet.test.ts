@@ -7,7 +7,7 @@ const repositoryRoot = path.resolve(import.meta.dirname, "../../..");
 const builtPackage = path.join(repositoryRoot, "packages", "ui", "dist");
 const hostStylesheet = [
   '@import "tailwindcss";',
-  '@import "@bottega/ui/styles.css";',
+  '@import "bottega-ui/styles.css";',
 ].join("\n");
 
 async function compileHostStylesheet() {

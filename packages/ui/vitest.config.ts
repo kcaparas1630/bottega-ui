@@ -17,14 +17,11 @@ const emulateMotionPreference: BrowserCommand<
 };
 
 const publicEntryPointsInSource = {
-  "@bottega/ui/behaviour": path.resolve(
+  "bottega-ui/behaviour": path.resolve(
     import.meta.dirname,
     "src/behaviour/index.ts",
   ),
-  "@bottega/ui/tokens": path.resolve(
-    import.meta.dirname,
-    "src/tokens/index.ts",
-  ),
+  "bottega-ui/tokens": path.resolve(import.meta.dirname, "src/tokens/index.ts"),
 };
 
 const chromiumRunner = {

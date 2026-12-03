@@ -2,8 +2,8 @@ import {
   SwitchBehaviour,
   type SwitchBehaviourProperties,
   type SwitchClassNames,
-} from "@bottega/ui/behaviour";
-import { mergeClasses } from "@bottega/ui/tokens";
+} from "bottega-ui/behaviour";
+import { mergeClasses } from "bottega-ui/tokens";
 
 export type SwitchProperties = Omit<SwitchBehaviourProperties, "classNames"> & {
   className?: string | undefined;

@@ -2,8 +2,8 @@ import {
   CheckboxBehaviour,
   type CheckboxBehaviourProperties,
   type CheckboxClassNames,
-} from "@bottega/ui/behaviour";
-import { mergeClasses } from "@bottega/ui/tokens";
+} from "bottega-ui/behaviour";
+import { mergeClasses } from "bottega-ui/tokens";
 import { DoneMark, ErrorMark, MixedMark } from "./marks";
 
 export type CheckboxProperties = Omit<

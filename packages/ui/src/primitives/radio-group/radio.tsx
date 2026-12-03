@@ -2,8 +2,8 @@ import {
   RadioBehaviour,
   type RadioBehaviourProperties,
   type RadioClassNames,
-} from "@bottega/ui/behaviour";
-import { mergeClasses } from "@bottega/ui/tokens";
+} from "bottega-ui/behaviour";
+import { mergeClasses } from "bottega-ui/tokens";
 
 export type RadioProperties = Omit<RadioBehaviourProperties, "classNames"> & {
   className?: string | undefined;

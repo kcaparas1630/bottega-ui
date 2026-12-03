@@ -175,11 +175,10 @@ Open decisions:
 
 - What the house design language is. It is designed from scratch, not taken from any existing project.
 - Which real app of the author's adopts the package first.
-- Whether the `@bottega` npm scope can be claimed. Nothing is published under it, but that does not prove it is free.
 
 ## Brand Commitments
 
-The package is named `@bottega/ui`. Chosen by the author. It is unrelated to the author's older Bottega project, which is no longer being developed; that project's look, components and conventions are not a reference for this one.
+The package is named `bottega-ui`, unscoped. Chosen by the author; the `@bottega` npm scope was already taken. It is unrelated to the author's older Bottega project, which is no longer being developed; that project's look, components and conventions are not a reference for this one.
 
 ## Licence
 

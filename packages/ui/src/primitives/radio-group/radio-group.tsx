@@ -2,8 +2,8 @@ import {
   RadioGroupBehaviour,
   type RadioGroupBehaviourProperties,
   type RadioGroupClassNames,
-} from "@bottega/ui/behaviour";
-import { mergeClasses } from "@bottega/ui/tokens";
+} from "bottega-ui/behaviour";
+import { mergeClasses } from "bottega-ui/tokens";
 import { ErrorMark } from "./marks";
 
 export type RadioGroupProperties = Omit<

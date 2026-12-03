@@ -1,4 +1,4 @@
-# @bottega/ui
+# bottega-ui
 
 Read these before writing code. They are the only prose in this repo; everything else is in the code, the tests and the tool configs.
 
@@ -24,7 +24,7 @@ Read these before writing code. They are the only prose in this repo; everything
 - `bun run typecheck`
 - `bun run boundaries`: dependency-cruiser.
 - `bun run prose`: Markdown only in the allowed places.
-- `bun run build`: build `@bottega/ui` into `packages/ui/dist`.
+- `bun run build`: build `bottega-ui` into `packages/ui/dist`.
 - `bun run test`: the tooling tests (Jest) and the package tests (Vitest, host and real-browser). `bun run test:tooling <path>` or `bunx vitest run <path>` inside `packages/ui` for one file.
 - `bun run test:screenshots`: screenshot comparisons, inside Playwright's Linux Docker image so they match CI. Add `-- --update` to write new baselines. Needs Docker running.
 - `bun run changeset`: add the changelog note every change carries.

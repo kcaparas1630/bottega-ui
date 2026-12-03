@@ -11,7 +11,7 @@
     "apps/*"
   ],
   "scripts": {
-    "build": "bun run --filter @bottega/ui build",
+    "build": "bun run --filter bottega-ui build",
     "fix": "prettier --write . && eslint --fix .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

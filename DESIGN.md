@@ -1,11 +1,11 @@
 ---
-name: "@bottega/ui"
-description: The house design language of @bottega/ui. One continuous line carries every sequence, set in signage-weight type on a stone ground.
+name: "bottega-ui"
+description: The house design language of bottega-ui. One continuous line carries every sequence, set in signage-weight type on a stone ground.
 ---
 
 <!-- SEED: established with the user before implementation; re-run /impeccable document once there's code to capture the actual tokens and components. -->
 
-# Design System: @bottega/ui
+# Design System: bottega-ui
 
 Status of every value in this file: a hex code, size or weight written here was shown in the sketch the author chose (`.impeccable/mocks/decision/metro-yellow.html`) and is provisional until proven on button, field and stepper. Anything marked `[to be resolved during implementation]` has not been designed.
 
