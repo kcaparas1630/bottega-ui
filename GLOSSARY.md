@@ -85,7 +85,7 @@ One sub-folder of a family holding a single component with its own code: the bas
 _Avoid_: Sub-component, module, variant folder
 
 **Line**:
-The one continuous band that carries a sequence, such as the steps of a stepper. The part behind the current stop is travelled; the part after it is ahead.
+The one continuous band that carries a sequence, such as the steps of a stepper, or the two stops of a switch. The part behind the current stop is travelled; the part after it is ahead.
 _Avoid_: Track, bar, rail, progress bar
 
 **Stop**:
@@ -108,3 +108,10 @@ _Avoid_: Call to action, CTA, next button
 **Character limit**:
 The most characters a host wants in a textarea, shown as a count such as "120 of 500" under it. It is advice, not a wall: a person can type past it, the count turns red, and the host's validation decides whether the form accepts it.
 _Avoid_: Max length, counter, character cap
+
+**Thumb**:
+The stop that travels along a switch's short line, from off to on and back.
+_Avoid_: Knob, handle, toggle
+**Mixed**:
+The state of a checkbox that stands for a group when some, but not all, of the group is checked. It is drawn as a short white dash on an ink box, and assistive technology hears it as partly checked.
+_Avoid_: Indeterminate, partial, tristate
