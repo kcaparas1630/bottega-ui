@@ -111,4 +111,4 @@ _Avoid_: Max length, counter, character cap
 
 **Slide**:
 One item in a carousel, such as a photo, shown one slide wide by default and named by its place, such as "2 of 4: Pocket".
-_Avoid_: Card, panel, page, frame
+_Avoid_: Card, carousel item
