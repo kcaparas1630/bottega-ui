@@ -5,6 +5,12 @@ export {
   type ButtonVariant,
 } from "./primitives/button";
 export {
+  Carousel,
+  CarouselSlide,
+  type CarouselProperties,
+  type CarouselSlideProperties,
+} from "./primitives/carousel";
+export {
   Field,
   Textarea,
   TextInput,

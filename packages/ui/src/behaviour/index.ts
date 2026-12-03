@@ -1,5 +1,14 @@
 export { ButtonBehaviour, type ButtonBehaviourProperties } from "./button";
 export {
+  CarouselBehaviour,
+  CarouselSlideBehaviour,
+  type CarouselBehaviourProperties,
+  type CarouselClassNames,
+  type CarouselDirection,
+  type CarouselSlideBehaviourProperties,
+  type CarouselStopState,
+} from "./carousel";
+export {
   FieldBehaviour,
   TextareaBehaviour,
   TextInputBehaviour,
