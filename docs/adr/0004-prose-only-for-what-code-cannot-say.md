@@ -8,6 +8,7 @@ Allowed prose:
 - `PRODUCT.md`: who the package is for and what a design must keep true.
 - `DESIGN.md` and `.impeccable/`: the house design language and the records Impeccable keeps to design against it.
 - `.changeset/`: the changelog note each change carries, written by Changesets and turned into the changelog at release.
+- `packages/ui/CHANGELOG.md`: what each released version changed, written by Changesets from those notes and shipped with the package.
 - `docs/adr/`: why a decision was made and what was rejected.
 - `docs/principles/`: rules that need a reviewer's judgment.
 - `docs/agents/`: where agents find the issue tracker and its labels.
