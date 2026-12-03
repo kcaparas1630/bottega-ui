@@ -12,4 +12,10 @@ export {
   type TextareaProperties,
   type TextInputProperties,
 } from "./primitives/field";
+export {
+  List,
+  ListRow,
+  type ListProperties,
+  type ListRowProperties,
+} from "./primitives/list";
 export { Stepper, type StepperProperties } from "./primitives/stepper";
