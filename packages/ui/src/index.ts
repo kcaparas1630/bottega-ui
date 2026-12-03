@@ -5,6 +5,12 @@ export {
   type ButtonVariant,
 } from "./primitives/button";
 export {
+  Checkbox,
+  CheckboxGroup,
+  type CheckboxGroupProperties,
+  type CheckboxProperties,
+} from "./primitives/checkbox";
+export {
   Field,
   Textarea,
   TextInput,
