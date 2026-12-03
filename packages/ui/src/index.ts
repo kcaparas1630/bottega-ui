@@ -21,6 +21,12 @@ export {
   type TextInputProperties,
 } from "./primitives/field";
 export {
+  List,
+  ListRow,
+  type ListProperties,
+  type ListRowProperties,
+} from "./primitives/list";
+export {
   Radio,
   RadioGroup,
   type RadioGroupProperties,
