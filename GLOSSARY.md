@@ -112,3 +112,6 @@ _Avoid_: Max length, counter, character cap
 **Thumb**:
 The stop that travels along a switch's short line, from off to on and back.
 _Avoid_: Knob, handle, toggle
+**Mixed**:
+The state of a checkbox that stands for a group when some, but not all, of the group is checked. It is drawn as a short white dash on an ink box, and assistive technology hears it as partly checked.
+_Avoid_: Indeterminate, partial, tristate
