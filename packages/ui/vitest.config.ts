@@ -63,13 +63,10 @@ export default defineConfig({
       "@base-ui/react/field",
       "@base-ui/react/fieldset",
       "@base-ui/react/input",
-<<<<<<< HEAD
-      "@base-ui/react/select",
-=======
-      "@base-ui/react/switch",
       "@base-ui/react/radio",
       "@base-ui/react/radio-group",
->>>>>>> origin/epic/first-tranche-primitives
+      "@base-ui/react/select",
+      "@base-ui/react/switch",
     ],
   },
   test: {
