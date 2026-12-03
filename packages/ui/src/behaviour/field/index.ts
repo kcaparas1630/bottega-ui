@@ -10,3 +10,9 @@ export {
   TextareaBehaviour,
   type TextareaBehaviourProperties,
 } from "./textarea-behaviour";
+export {
+  SelectBehaviour,
+  type SelectBehaviourProperties,
+  type SelectClassNames,
+  type SelectOption,
+} from "./select-behaviour";
