@@ -70,6 +70,9 @@ export function CheckboxGroupBehaviour({
       <BaseFieldset.Legend className={classNames.legend}>
         {legend}
       </BaseFieldset.Legend>
+      <CheckboxGroupConditionContext value={{ invalid, disabled }}>
+        {children}
+      </CheckboxGroupConditionContext>
       {isShown(help) && (
         <p id={helpId} className={classNames.help}>
           {help}
@@ -81,9 +84,6 @@ export function CheckboxGroupBehaviour({
           {error}
         </p>
       )}
-      <CheckboxGroupConditionContext value={{ invalid, disabled }}>
-        {children}
-      </CheckboxGroupConditionContext>
     </BaseFieldset.Root>
   );
 }
