@@ -365,7 +365,7 @@ test("a stepper announces a step change in the language and word order it is giv
 });
 
 test("the behaviour layer keeps the announcement out of sight even when no styles are given", async () => {
-  const { StepperBehaviour } = await import("@bottega/ui/behaviour");
+  const { StepperBehaviour } = await import("bottega-ui/behaviour");
   const screen = await render(
     <StepperBehaviour steps={checkout} current={1} />,
   );

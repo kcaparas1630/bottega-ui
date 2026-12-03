@@ -1,8 +1,8 @@
 import {
   TextInputBehaviour,
   type TextInputBehaviourProperties,
-} from "@bottega/ui/behaviour";
-import { mergeClasses } from "@bottega/ui/tokens";
+} from "bottega-ui/behaviour";
+import { mergeClasses } from "bottega-ui/tokens";
 import { controlBox } from "./control-box";
 
 export type TextInputProperties = TextInputBehaviourProperties;

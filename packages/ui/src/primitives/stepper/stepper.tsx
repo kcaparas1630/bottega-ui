@@ -3,8 +3,8 @@ import {
   type StepperBehaviourProperties,
   type Stop,
   type TravelDirection,
-} from "@bottega/ui/behaviour";
-import { mergeClasses } from "@bottega/ui/tokens";
+} from "bottega-ui/behaviour";
+import { mergeClasses } from "bottega-ui/tokens";
 
 export type StepperProperties = Omit<
   StepperBehaviourProperties,

@@ -2,8 +2,8 @@ import {
   CheckboxGroupBehaviour,
   type CheckboxGroupBehaviourProperties,
   type CheckboxGroupClassNames,
-} from "@bottega/ui/behaviour";
-import { mergeClasses } from "@bottega/ui/tokens";
+} from "bottega-ui/behaviour";
+import { mergeClasses } from "bottega-ui/tokens";
 import { ErrorMark } from "./marks";
 
 export type CheckboxGroupProperties = Omit<

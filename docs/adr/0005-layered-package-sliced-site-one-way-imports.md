@@ -4,11 +4,11 @@ The package and the catalogue site have boundaries that matter: Base UI must sta
 
 One Bun workspace with two parts:
 
-- `packages/ui/` is the package, `@bottega/ui`. Its `src/` has one folder per layer, bottom to top: `tokens`, `behaviour`, `primitives`, `patterns`, `sections`. A layer imports only the layers below it.
+- `packages/ui/` is the package, `bottega-ui`. Its `src/` has one folder per layer, bottom to top: `tokens`, `behaviour`, `primitives`, `patterns`, `sections`. A layer imports only the layers below it.
 - Inside a component layer there is one folder per family. The base component sits at the family's root, with variants as a setting on it. Each treatment and each distinct member is a slice in its own sub-folder, such as `button/magnetic/`. A slice never imports a sibling slice.
 - Only `behaviour` imports Base UI. Nothing in the package imports GSAP or three.js until the optional motion entry point is decided.
 - `apps/catalogue-site/` is the catalogue site in Next.js. `app/` holds routes only, each re-exporting from `src/`. `src/` is organised by Feature-Sliced Design with the layers `setup`, `screens`, `widgets`, `features` and `shared`. A slice is imported only through its `index.ts`, never imports a sibling, and keeps its files in segments.
-- The catalogue site uses the package the way a host app does: through `@bottega/ui` and its published entry points, never through a path into `packages/ui/`, and never through Base UI.
+- The catalogue site uses the package the way a host app does: through `bottega-ui` and its published entry points, never through a path into `packages/ui/`, and never through Base UI.
 
 There are no cycles. dependency-cruiser fails the build on any violation.
 

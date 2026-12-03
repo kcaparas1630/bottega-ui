@@ -115,7 +115,7 @@ export default {
     {
       name: "styled-slice-reaches-the-package-only-by-its-public-names",
       comment:
-        "A styled slice is ejected into a host app as it stands, so anything outside its own family is imported through @bottega/ui, @bottega/ui/behaviour or @bottega/ui/tokens, never by a relative path (ADR 0007).",
+        "A styled slice is ejected into a host app as it stands, so anything outside its own family is imported through bottega-ui, bottega-ui/behaviour or bottega-ui/tokens, never by a relative path (ADR 0007).",
       severity: "error",
       from: {
         path: `^packages/ui/src/(${componentLayers}/[^/]+)/`,
@@ -141,7 +141,7 @@ export default {
     {
       name: "site-reaches-the-package-only-by-its-name",
       comment:
-        "The catalogue site imports the package as a host app does, through @bottega/ui, never through a path into packages/.",
+        "The catalogue site imports the package as a host app does, through bottega-ui, never through a path into packages/.",
       severity: "error",
       from: { path: `^${site}/` },
       to: {

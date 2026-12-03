@@ -1,8 +1,8 @@
 import {
   FieldBehaviour,
   type FieldBehaviourProperties,
-} from "@bottega/ui/behaviour";
-import { mergeClasses } from "@bottega/ui/tokens";
+} from "bottega-ui/behaviour";
+import { mergeClasses } from "bottega-ui/tokens";
 
 export type FieldProperties = Omit<
   FieldBehaviourProperties,

@@ -1,4 +1,4 @@
-import { mergeClasses } from "@bottega/ui/tokens";
+import { mergeClasses } from "bottega-ui/tokens";
 import {
   Children,
   createContext,

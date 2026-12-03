@@ -6,8 +6,8 @@ import {
   type CarouselDirection,
   type CarouselSlideBehaviourProperties,
   type CarouselStopState,
-} from "@bottega/ui/behaviour";
-import { mergeClasses } from "@bottega/ui/tokens";
+} from "bottega-ui/behaviour";
+import { mergeClasses } from "bottega-ui/tokens";
 
 export type CarouselProperties = Omit<
   CarouselBehaviourProperties,
