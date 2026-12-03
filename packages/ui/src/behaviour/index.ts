@@ -1,5 +1,13 @@
 export { ButtonBehaviour, type ButtonBehaviourProperties } from "./button";
 export {
+  CheckboxBehaviour,
+  CheckboxGroupBehaviour,
+  type CheckboxBehaviourProperties,
+  type CheckboxClassNames,
+  type CheckboxGroupBehaviourProperties,
+  type CheckboxGroupClassNames,
+} from "./checkbox";
+export {
   FieldBehaviour,
   SelectBehaviour,
   TextareaBehaviour,
@@ -12,6 +20,14 @@ export {
   type TextInputBehaviourProperties,
 } from "./field";
 export {
+  RadioBehaviour,
+  RadioGroupBehaviour,
+  type RadioBehaviourProperties,
+  type RadioClassNames,
+  type RadioGroupBehaviourProperties,
+  type RadioGroupClassNames,
+} from "./radio-group";
+export {
   StepperBehaviour,
   type StatusNames,
   type StepperBehaviourProperties,
@@ -20,3 +36,8 @@ export {
   type StopState,
   type TravelDirection,
 } from "./stepper";
+export {
+  SwitchBehaviour,
+  type SwitchBehaviourProperties,
+  type SwitchClassNames,
+} from "./switch";

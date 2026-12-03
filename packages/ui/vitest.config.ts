@@ -58,9 +58,18 @@ export default defineConfig({
       "react-dom",
       "react-dom/client",
       "@base-ui/react/button",
+      "@base-ui/react/checkbox",
+      "@base-ui/react/checkbox-group",
       "@base-ui/react/field",
+      "@base-ui/react/fieldset",
       "@base-ui/react/input",
+<<<<<<< HEAD
       "@base-ui/react/select",
+=======
+      "@base-ui/react/switch",
+      "@base-ui/react/radio",
+      "@base-ui/react/radio-group",
+>>>>>>> origin/epic/first-tranche-primitives
     ],
   },
   test: {
