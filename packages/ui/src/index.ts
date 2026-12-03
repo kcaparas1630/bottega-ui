@@ -25,3 +25,4 @@ export {
   type RadioProperties,
 } from "./primitives/radio-group";
 export { Stepper, type StepperProperties } from "./primitives/stepper";
+export { Switch, type SwitchProperties } from "./primitives/switch";
