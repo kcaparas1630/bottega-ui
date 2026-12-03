@@ -1,5 +1,13 @@
 export { ButtonBehaviour, type ButtonBehaviourProperties } from "./button";
 export {
+  CheckboxBehaviour,
+  CheckboxGroupBehaviour,
+  type CheckboxBehaviourProperties,
+  type CheckboxClassNames,
+  type CheckboxGroupBehaviourProperties,
+  type CheckboxGroupClassNames,
+} from "./checkbox";
+export {
   FieldBehaviour,
   TextareaBehaviour,
   TextInputBehaviour,
