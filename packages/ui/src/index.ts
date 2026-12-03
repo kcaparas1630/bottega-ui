@@ -12,9 +12,11 @@ export {
 } from "./primitives/checkbox";
 export {
   Field,
+  Select,
   Textarea,
   TextInput,
   type FieldProperties,
+  type SelectProperties,
   type TextareaProperties,
   type TextInputProperties,
 } from "./primitives/field";
