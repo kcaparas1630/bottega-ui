@@ -109,6 +109,9 @@ _Avoid_: Call to action, CTA, next button
 The most characters a host wants in a textarea, shown as a count such as "120 of 500" under it. It is advice, not a wall: a person can type past it, the count turns red, and the host's validation decides whether the form accepts it.
 _Avoid_: Max length, counter, character cap
 
+**Slide**:
+One item in a carousel, such as a photo, shown one slide wide by default and named by its place, such as "2 of 4: Pocket".
+_Avoid_: Card, carousel item
 **Thumb**:
 The stop that travels along a switch's short line, from off to on and back.
 _Avoid_: Knob, handle, toggle
