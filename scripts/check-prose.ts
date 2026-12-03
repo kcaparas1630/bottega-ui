@@ -7,6 +7,7 @@ const allowedFiles = [
   "CLAUDE.md",
   "PRODUCT.md",
   "DESIGN.md",
+  "packages/ui/CHANGELOG.md",
 ];
 const allowedFolders = [
   "docs/adr/",
