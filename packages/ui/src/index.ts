@@ -6,9 +6,11 @@ export {
 } from "./primitives/button";
 export {
   Field,
+  Select,
   Textarea,
   TextInput,
   type FieldProperties,
+  type SelectProperties,
   type TextareaProperties,
   type TextInputProperties,
 } from "./primitives/field";
