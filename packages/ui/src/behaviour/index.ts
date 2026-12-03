@@ -8,6 +8,14 @@ export {
   type TextInputBehaviourProperties,
 } from "./field";
 export {
+  RadioBehaviour,
+  RadioGroupBehaviour,
+  type RadioBehaviourProperties,
+  type RadioClassNames,
+  type RadioGroupBehaviourProperties,
+  type RadioGroupClassNames,
+} from "./radio-group";
+export {
   StepperBehaviour,
   type StatusNames,
   type StepperBehaviourProperties,
