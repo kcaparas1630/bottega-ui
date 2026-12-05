@@ -8,18 +8,41 @@ const commit = execFileSync("git", ["rev-parse", "HEAD"], {
   cwd: repositoryRoot,
   encoding: "utf8",
 }).trim();
-const freshClone = mkdtempSync(path.join(tmpdir(), "bottega-check-clean-"));
-const withoutScreenshotBaselines = { ...process.env, GIT_LFS_SKIP_SMUDGE: "1" };
+const freshCloneFolder = mkdtempSync(
+  path.join(tmpdir(), "bottega-check-clean-"),
+);
+const environmentWithoutGitOverrides = Object.fromEntries(
+  Object.entries(process.env).filter(([name]) => !name.startsWith("GIT_")),
+);
+const cloneEnvironment = {
+  ...environmentWithoutGitOverrides,
+  GIT_LFS_SKIP_SMUDGE: "1",
+};
 
-function runInFreshClone(command: string, arguments_: string[]) {
-  execFileSync(command, arguments_, {
-    cwd: freshClone,
+function runInFreshClone(command: string, commandArguments: string[]) {
+  execFileSync(command, commandArguments, {
+    cwd: freshCloneFolder,
     stdio: "inherit",
-    env: withoutScreenshotBaselines,
+    env: cloneEnvironment,
   });
 }
 
-console.log(`Checking ${commit.slice(0, 7)} in a fresh clone at ${freshClone}`);
+function removeFreshClone() {
+  try {
+    rmSync(freshCloneFolder, { recursive: true, force: true, maxRetries: 5 });
+  } catch {
+    console.warn(`Could not remove ${freshCloneFolder}. Delete it by hand.`);
+  }
+}
+
+process.on("SIGINT", () => {
+  removeFreshClone();
+  process.exit(130);
+});
+
+console.log(
+  `Checking ${commit.slice(0, 7)} in a fresh clone at ${freshCloneFolder}`,
+);
 
 try {
   runInFreshClone("git", ["clone", "--quiet", repositoryRoot, "."]);
@@ -27,5 +50,5 @@ try {
   runInFreshClone("bun", ["install", "--frozen-lockfile"]);
   runInFreshClone("bun", ["run", "check"]);
 } finally {
-  rmSync(freshClone, { recursive: true, force: true, maxRetries: 5 });
+  removeFreshClone();
 }
