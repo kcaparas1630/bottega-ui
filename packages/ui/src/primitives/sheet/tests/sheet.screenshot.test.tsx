@@ -102,6 +102,9 @@ for (const state of states) {
     }
 
     if (state.name.includes("pressed")) {
+      await expect
+        .element(screen.getByRole("button", { name: "Close" }))
+        .toHaveFocus();
       await userEvent.keyboard("[Space>]");
     }
 
