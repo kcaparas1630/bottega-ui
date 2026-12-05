@@ -2,6 +2,7 @@ import { expect, test } from "vitest";
 import { userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import "../../../tokens/tests/test-host.css";
+import { scanRecord } from "../../../tokens/tests/wcag-criteria";
 import { Button } from "bottega-ui";
 import { List, ListRow } from "../index";
 
@@ -97,5 +98,11 @@ test("every state of the list passes an accessibility scan", async () => {
     </div>,
   );
 
-  expect((await axe.run(screen.container)).violations).toEqual([]);
+  const results = await axe.run(screen.container);
+
+  expect(results.violations).toEqual([]);
+
+  await expect(scanRecord(results)).toMatchFileSnapshot(
+    "../../../../accessibility/list.json",
+  );
 });

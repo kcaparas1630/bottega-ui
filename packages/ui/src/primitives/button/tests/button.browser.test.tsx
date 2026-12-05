@@ -3,23 +3,28 @@ import { afterEach, expect, test, vi } from "vitest";
 import { commands, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import "../../../tokens/tests/test-host.css";
+import { scanRecord } from "../../../tokens/tests/wcag-criteria";
 import { Button, buttonVariants } from "../index";
 
-test("a button is reached with Tab and pressed with Enter or Space", async () => {
-  const press = vi.fn();
-  const screen = await render(
-    <Button onClick={press}>Continue to payment</Button>,
-  );
+test(
+  "a button is reached with Tab and pressed with Enter or Space",
+  { meta: { criteria: ["2.1.1"] } },
+  async () => {
+    const press = vi.fn();
+    const screen = await render(
+      <Button onClick={press}>Continue to payment</Button>,
+    );
 
-  await userEvent.tab();
-  await expect
-    .element(screen.getByRole("button", { name: "Continue to payment" }))
-    .toHaveFocus();
-  await userEvent.keyboard("{Enter}");
-  await userEvent.keyboard(" ");
+    await userEvent.tab();
+    await expect
+      .element(screen.getByRole("button", { name: "Continue to payment" }))
+      .toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    await userEvent.keyboard(" ");
 
-  expect(press).toHaveBeenCalledTimes(2);
-});
+    expect(press).toHaveBeenCalledTimes(2);
+  },
+);
 
 test("a disabled button is skipped by Tab and cannot be pressed", async () => {
   const press = vi.fn();
@@ -96,6 +101,10 @@ test("every variant and state of the button passes an accessibility scan", async
   const results = await axe.run(screen.container);
 
   expect(results.violations).toEqual([]);
+
+  await expect(scanRecord(results)).toMatchFileSnapshot(
+    "../../../../accessibility/button.json",
+  );
 });
 
 function luminanceOf(colour: string) {

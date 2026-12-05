@@ -3,6 +3,7 @@ import { expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { render, type RenderResult } from "vitest-browser-react";
 import "../../../tokens/tests/test-host.css";
+import { scanRecord } from "../../../tokens/tests/wcag-criteria";
 import { Field, Textarea } from "../index";
 
 test("a textarea in a field is named by the field's label and described by its help", async () => {
@@ -295,6 +296,10 @@ test("every state of the textarea passes an accessibility scan", async () => {
   const results = await axe.run(screen.container);
 
   expect(results.violations).toEqual([]);
+
+  await expect(scanRecord(results)).toMatchFileSnapshot(
+    "../../../../accessibility/textarea.json",
+  );
 });
 
 test("a textarea counts each character a person sees once, even an emoji built from several", async () => {
@@ -359,23 +364,27 @@ test("a textarea starts at three lines and grows to at most eight unless told ot
   );
 });
 
-test("Tab moves focus into a textarea and Shift+Tab moves it back out", async () => {
-  const screen = await render(
-    <>
-      <button type="button">Back</button>
-      <Field label="Delivery note">
-        <Textarea />
-      </Field>
-    </>,
-  );
+test(
+  "Tab moves focus into a textarea and Shift+Tab moves it back out",
+  { meta: { criteria: ["2.4.3"] } },
+  async () => {
+    const screen = await render(
+      <>
+        <button type="button">Back</button>
+        <Field label="Delivery note">
+          <Textarea />
+        </Field>
+      </>,
+    );
 
-  await userEvent.tab();
-  await userEvent.tab();
-  await expect
-    .element(screen.getByRole("textbox", { name: "Delivery note" }))
-    .toHaveFocus();
-  await userEvent.tab({ shift: true });
-  await expect
-    .element(screen.getByRole("button", { name: "Back" }))
-    .toHaveFocus();
-});
+    await userEvent.tab();
+    await userEvent.tab();
+    await expect
+      .element(screen.getByRole("textbox", { name: "Delivery note" }))
+      .toHaveFocus();
+    await userEvent.tab({ shift: true });
+    await expect
+      .element(screen.getByRole("button", { name: "Back" }))
+      .toHaveFocus();
+  },
+);

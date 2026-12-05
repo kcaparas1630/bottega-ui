@@ -3,6 +3,7 @@ import { afterEach, expect, test } from "vitest";
 import { commands, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import "../../../tokens/tests/test-host.css";
+import { scanRecord } from "../../../tokens/tests/wcag-criteria";
 import { Stepper } from "../index";
 
 const checkout = ["Cart", "Delivery", "Payment", "Review"];
@@ -171,25 +172,33 @@ test("every state of the stepper passes an accessibility scan", async () => {
   const results = await axe.run(screen.container);
 
   expect(results.violations).toEqual([]);
-});
 
-test("a stepper adds no stops to the Tab order", async () => {
-  const { Button } = await import("../../button");
-  const screen = await render(
-    <>
-      <Button>Back to cart</Button>
-      <Stepper steps={checkout} current={1} />
-      <Button>Continue to payment</Button>
-    </>,
+  await expect(scanRecord(results)).toMatchFileSnapshot(
+    "../../../../accessibility/stepper.json",
   );
-
-  await userEvent.tab();
-  await userEvent.tab();
-
-  await expect
-    .element(screen.getByRole("button", { name: "Continue to payment" }))
-    .toHaveFocus();
 });
+
+test(
+  "a stepper adds no stops to the Tab order",
+  { meta: { criteria: ["2.4.3"] } },
+  async () => {
+    const { Button } = await import("../../button");
+    const screen = await render(
+      <>
+        <Button>Back to cart</Button>
+        <Stepper steps={checkout} current={1} />
+        <Button>Continue to payment</Button>
+      </>,
+    );
+
+    await userEvent.tab();
+    await userEvent.tab();
+
+    await expect
+      .element(screen.getByRole("button", { name: "Continue to payment" }))
+      .toHaveFocus();
+  },
+);
 
 function travelTimeOf(container: Element) {
   const travel = container
@@ -466,24 +475,28 @@ test("a stepper that can return makes each done stop a button named first with w
     .toBeInTheDocument();
 });
 
-test("a done stop goes back to its step when pressed with Enter or Space", async () => {
-  const chosen: number[] = [];
+test(
+  "a done stop goes back to its step when pressed with Enter or Space",
+  { meta: { criteria: ["2.1.1"] } },
+  async () => {
+    const chosen: number[] = [];
 
-  await render(
-    <Stepper
-      steps={checkout}
-      current={2}
-      onReturn={(index) => chosen.push(index)}
-    />,
-  );
+    await render(
+      <Stepper
+        steps={checkout}
+        current={2}
+        onReturn={(index) => chosen.push(index)}
+      />,
+    );
 
-  await userEvent.tab();
-  await userEvent.keyboard("{Enter}");
-  await userEvent.tab();
-  await userEvent.keyboard(" ");
+    await userEvent.tab();
+    await userEvent.keyboard("{Enter}");
+    await userEvent.tab();
+    await userEvent.keyboard(" ");
 
-  expect(chosen).toEqual([0, 1]);
-});
+    expect(chosen).toEqual([0, 1]);
+  },
+);
 
 function GoingBackCheckout() {
   const [current, setCurrent] = useState(2);
@@ -491,21 +504,25 @@ function GoingBackCheckout() {
   return <Stepper steps={checkout} current={current} onReturn={setCurrent} />;
 }
 
-test("going back keeps keyboard focus on the stepper instead of dropping it", async () => {
-  const screen = await render(<GoingBackCheckout />);
+test(
+  "going back keeps keyboard focus on the stepper instead of dropping it",
+  { meta: { criteria: ["2.4.3"] } },
+  async () => {
+    const screen = await render(<GoingBackCheckout />);
 
-  await userEvent.tab();
-  await userEvent.keyboard("{Enter}");
+    await userEvent.tab();
+    await userEvent.keyboard("{Enter}");
 
-  await expect
-    .poll(() =>
-      screen
-        .getByRole("list", { name: "Progress" })
-        .element()
-        .contains(document.activeElement),
-    )
-    .toBe(true);
-});
+    await expect
+      .poll(() =>
+        screen
+          .getByRole("list", { name: "Progress" })
+          .element()
+          .contains(document.activeElement),
+      )
+      .toBe(true);
+  },
+);
 
 test("a completed stepper offers no way back", async () => {
   const screen = await render(

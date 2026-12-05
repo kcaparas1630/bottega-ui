@@ -1,0 +1,7 @@
+{
+  "keyboardCriteria": {
+    "2.4.3": [
+      "Tab moves focus into a textarea and Shift+Tab moves it back out"
+    ]
+  }
+}

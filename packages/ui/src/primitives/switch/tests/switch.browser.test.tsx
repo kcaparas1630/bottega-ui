@@ -3,30 +3,35 @@ import { afterEach, expect, test, vi } from "vitest";
 import { commands, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import "../../../tokens/tests/test-host.css";
+import { scanRecord } from "../../../tokens/tests/wcag-criteria";
 import { Switch } from "../index";
 
 afterEach(async () => {
   await commands.emulateMotionPreference("no-preference");
 });
 
-test("a switch is named by its label, and Space or Enter switches it at once", async () => {
-  const change = vi.fn();
-  const screen = await render(
-    <Switch label="Delivery updates by text" onCheckedChange={change} />,
-  );
-  const control = screen.getByRole("switch", {
-    name: "Delivery updates by text",
-  });
+test(
+  "a switch is named by its label, and Space or Enter switches it at once",
+  { meta: { criteria: ["2.1.1"] } },
+  async () => {
+    const change = vi.fn();
+    const screen = await render(
+      <Switch label="Delivery updates by text" onCheckedChange={change} />,
+    );
+    const control = screen.getByRole("switch", {
+      name: "Delivery updates by text",
+    });
 
-  await userEvent.tab();
-  await expect.element(control).toHaveFocus();
-  await userEvent.keyboard(" ");
-  await expect.element(control).toBeChecked();
-  await userEvent.keyboard("{Enter}");
-  await expect.element(control).not.toBeChecked();
+    await userEvent.tab();
+    await expect.element(control).toHaveFocus();
+    await userEvent.keyboard(" ");
+    await expect.element(control).toBeChecked();
+    await userEvent.keyboard("{Enter}");
+    await expect.element(control).not.toBeChecked();
 
-  expect(change.mock.calls).toEqual([[true], [false]]);
-});
+    expect(change.mock.calls).toEqual([[true], [false]]);
+  },
+);
 
 test("pressing a switch's label switches it, and its help describes it", async () => {
   const screen = await render(
@@ -198,4 +203,8 @@ test("every state of the switch passes an accessibility scan", async () => {
   const results = await axe.run(screen.container);
 
   expect(results.violations).toEqual([]);
+
+  await expect(scanRecord(results)).toMatchFileSnapshot(
+    "../../../../accessibility/switch.json",
+  );
 });

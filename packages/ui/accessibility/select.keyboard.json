@@ -1,0 +1,12 @@
+{
+  "keyboardCriteria": {
+    "2.1.1": [
+      "the keyboard opens a select, reaches a disabled option without choosing it, chooses with Enter and returns focus to the trigger",
+      "Escape closes a select without choosing",
+      "typing a city's first letters in an open select moves to it"
+    ],
+    "2.4.3": [
+      "the keyboard opens a select, reaches a disabled option without choosing it, chooses with Enter and returns focus to the trigger"
+    ]
+  }
+}

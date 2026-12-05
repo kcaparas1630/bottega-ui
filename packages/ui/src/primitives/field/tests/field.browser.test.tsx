@@ -3,6 +3,7 @@ import { afterEach, expect, test } from "vitest";
 import { commands, page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import "../../../tokens/tests/test-host.css";
+import { scanRecord } from "../../../tokens/tests/wcag-criteria";
 import { Button } from "../../button";
 import { Field, TextInput } from "../index";
 
@@ -168,6 +169,10 @@ test("every state of the field passes an accessibility scan", async () => {
   const results = await axe.run(screen.container);
 
   expect(results.violations).toEqual([]);
+
+  await expect(scanRecord(results)).toMatchFileSnapshot(
+    "../../../../accessibility/field.json",
+  );
 });
 
 test("a submit that finds the value fixed clears the error without shaking the input", async () => {
