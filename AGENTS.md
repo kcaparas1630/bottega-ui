@@ -9,7 +9,6 @@ Read these before writing code. They are the only prose in this repo; everything
 - [docs/principles/](docs/principles/): rules a reviewer checks. Read the file for the area you are touching:
   - [package.md](docs/principles/package.md): anything under `packages/ui`.
   - [components.md](docs/principles/components.md): drawing, animating or giving states to a styled component.
-  - [catalogue-site.md](docs/principles/catalogue-site.md): anything under `apps/catalogue-site`.
   - [domain-language.md](docs/principles/domain-language.md): naming anything.
   - [testing.md](docs/principles/testing.md): writing a test or changing a component's behaviour.
 
