@@ -1,0 +1,11 @@
+{
+  "keyboardCriteria": {
+    "2.1.1": [
+      "a done stop goes back to its step when pressed with Enter or Space"
+    ],
+    "2.4.3": [
+      "a stepper adds no stops to the Tab order",
+      "going back keeps keyboard focus on the stepper instead of dropping it"
+    ]
+  }
+}

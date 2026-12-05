@@ -10,19 +10,23 @@ afterEach(async () => {
   await commands.emulateMotionPreference("no-preference");
 });
 
-test("a checkbox is named by its label and checked and unchecked with Space", async () => {
-  const screen = await render(<Checkbox label="Leave with a neighbour" />);
-  const checkbox = screen.getByRole("checkbox", {
-    name: "Leave with a neighbour",
-  });
+test(
+  "a checkbox is named by its label and checked and unchecked with Space",
+  { meta: { criteria: ["2.1.1"] } },
+  async () => {
+    const screen = await render(<Checkbox label="Leave with a neighbour" />);
+    const checkbox = screen.getByRole("checkbox", {
+      name: "Leave with a neighbour",
+    });
 
-  await userEvent.tab();
-  await expect.element(checkbox).toHaveFocus();
-  await userEvent.keyboard(" ");
-  await expect.element(checkbox).toBeChecked();
-  await userEvent.keyboard(" ");
-  await expect.element(checkbox).not.toBeChecked();
-});
+    await userEvent.tab();
+    await expect.element(checkbox).toHaveFocus();
+    await userEvent.keyboard(" ");
+    await expect.element(checkbox).toBeChecked();
+    await userEvent.keyboard(" ");
+    await expect.element(checkbox).not.toBeChecked();
+  },
+);
 
 test("pressing a checkbox's label checks it", async () => {
   const screen = await render(<Checkbox label="Leave with a neighbour" />);
@@ -176,23 +180,27 @@ test("a checkbox group is named by its legend and described by its help", async 
     .toHaveAccessibleDescription("We deliver between 9 and 6");
 });
 
-test("checking checkboxes in a group reports the chosen values, and Tab moves through each checkbox", async () => {
-  const chosen: string[][] = [];
-  const screen = await render(
-    <DeliveryDays onChoose={(days) => chosen.push(days)} />,
-  );
+test(
+  "checking checkboxes in a group reports the chosen values, and Tab moves through each checkbox",
+  { meta: { criteria: ["2.1.1", "2.4.3"] } },
+  async () => {
+    const chosen: string[][] = [];
+    const screen = await render(
+      <DeliveryDays onChoose={(days) => chosen.push(days)} />,
+    );
 
-  await userEvent.tab();
-  await userEvent.tab();
-  await expect
-    .element(screen.getByRole("checkbox", { name: "Monday" }))
-    .toHaveFocus();
-  await userEvent.keyboard(" ");
-  await userEvent.tab();
-  await userEvent.keyboard(" ");
+    await userEvent.tab();
+    await userEvent.tab();
+    await expect
+      .element(screen.getByRole("checkbox", { name: "Monday" }))
+      .toHaveFocus();
+    await userEvent.keyboard(" ");
+    await userEvent.tab();
+    await userEvent.keyboard(" ");
 
-  expect(chosen.at(-1)).toEqual(["monday", "tuesday"]);
-});
+    expect(chosen.at(-1)).toEqual(["monday", "tuesday"]);
+  },
+);
 
 test("the checkbox that selects all is mixed when some are checked, checked when all are, and checks or unchecks every option", async () => {
   const screen = await render(<DeliveryDays />);
@@ -312,16 +320,22 @@ function ControlledDeliveryDays() {
   );
 }
 
-test("a group whose host holds the chosen values follows them, and Space on the checkbox that selects all checks every option", async () => {
-  const screen = await render(<ControlledDeliveryDays />);
-  const everyWeekday = screen.getByRole("checkbox", { name: "Every weekday" });
+test(
+  "a group whose host holds the chosen values follows them, and Space on the checkbox that selects all checks every option",
+  { meta: { criteria: ["2.1.1"] } },
+  async () => {
+    const screen = await render(<ControlledDeliveryDays />);
+    const everyWeekday = screen.getByRole("checkbox", {
+      name: "Every weekday",
+    });
 
-  await expect.element(everyWeekday).toHaveAttribute("aria-checked", "mixed");
-  await userEvent.tab();
-  await userEvent.keyboard(" ");
+    await expect.element(everyWeekday).toHaveAttribute("aria-checked", "mixed");
+    await userEvent.tab();
+    await userEvent.keyboard(" ");
 
-  await expect
-    .element(screen.getByRole("status"))
-    .toHaveTextContent("monday, tuesday, wednesday");
-  await expect.element(everyWeekday).toBeChecked();
-});
+    await expect
+      .element(screen.getByRole("status"))
+      .toHaveTextContent("monday, tuesday, wednesday");
+    await expect.element(everyWeekday).toBeChecked();
+  },
+);

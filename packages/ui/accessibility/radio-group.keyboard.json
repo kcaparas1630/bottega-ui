@@ -1,0 +1,16 @@
+{
+  "keyboardCriteria": {
+    "2.1.1": [
+      "Tab enters a radio group once, arrow keys move and choose, skipping a disabled option, and Tab leaves it",
+      "arrow keys wrap round a radio group in both directions, left and right as well as up and down",
+      "a radio group whose host holds the choice starts on it, and Tab lands on the chosen option"
+    ],
+    "2.1.2": [
+      "Tab enters a radio group once, arrow keys move and choose, skipping a disabled option, and Tab leaves it"
+    ],
+    "2.4.3": [
+      "Tab enters a radio group once, arrow keys move and choose, skipping a disabled option, and Tab leaves it",
+      "a radio group whose host holds the choice starts on it, and Tab lands on the chosen option"
+    ]
+  }
+}

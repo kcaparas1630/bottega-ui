@@ -70,16 +70,20 @@ test("a carousel stops at its first and last slides instead of looping", async (
   await expect.element(next).toBeDisabled();
 });
 
-test("Tab reaches a link on a slide that is out of view, brings that slide into view and updates the position", async () => {
-  const screen = await render(<Photos />);
+test(
+  "Tab reaches a link on a slide that is out of view, brings that slide into view and updates the position",
+  { meta: { criteria: ["2.1.1", "2.4.3"] } },
+  async () => {
+    const screen = await render(<Photos />);
 
-  await userEvent.tab();
-  await userEvent.tab();
-  await expect
-    .element(screen.getByRole("link", { name: "Read about the pocket" }))
-    .toHaveFocus();
-  await expect.poll(() => positionOf(screen)).toBe("Slide 2 of 3");
-});
+    await userEvent.tab();
+    await userEvent.tab();
+    await expect
+      .element(screen.getByRole("link", { name: "Read about the pocket" }))
+      .toHaveFocus();
+    await expect.poll(() => positionOf(screen)).toBe("Slide 2 of 3");
+  },
+);
 
 test("a carousel never moves on its own", async () => {
   const screen = await render(<Photos />);

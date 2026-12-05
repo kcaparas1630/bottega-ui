@@ -49,31 +49,35 @@ test("a radio group is named by its legend and described by its help, and each o
     .toHaveAccessibleDescription("Next working day");
 });
 
-test("Tab enters a radio group once, arrow keys move and choose, skipping a disabled option, and Tab leaves it", async () => {
-  const chosen: string[] = [];
-  const screen = await render(
-    <DeliverySpeed onChoose={(speed) => chosen.push(speed)} />,
-  );
+test(
+  "Tab enters a radio group once, arrow keys move and choose, skipping a disabled option, and Tab leaves it",
+  { meta: { criteria: ["2.1.1", "2.1.2", "2.4.3"] } },
+  async () => {
+    const chosen: string[] = [];
+    const screen = await render(
+      <DeliverySpeed onChoose={(speed) => chosen.push(speed)} />,
+    );
 
-  await userEvent.tab();
-  await expect
-    .element(screen.getByRole("radio", { name: "Standard" }))
-    .toHaveFocus();
-  await userEvent.keyboard("{ArrowDown}");
-  await expect
-    .element(screen.getByRole("radio", { name: "Express" }))
-    .toBeChecked();
-  await userEvent.keyboard("{ArrowDown}");
-  await expect
-    .element(screen.getByRole("radio", { name: "Standard" }))
-    .toHaveFocus();
-  await userEvent.tab();
-  await expect
-    .element(screen.getByRole("button", { name: "Continue" }))
-    .toHaveFocus();
+    await userEvent.tab();
+    await expect
+      .element(screen.getByRole("radio", { name: "Standard" }))
+      .toHaveFocus();
+    await userEvent.keyboard("{ArrowDown}");
+    await expect
+      .element(screen.getByRole("radio", { name: "Express" }))
+      .toBeChecked();
+    await userEvent.keyboard("{ArrowDown}");
+    await expect
+      .element(screen.getByRole("radio", { name: "Standard" }))
+      .toHaveFocus();
+    await userEvent.tab();
+    await expect
+      .element(screen.getByRole("button", { name: "Continue" }))
+      .toHaveFocus();
 
-  expect(chosen).toEqual(["express", "standard"]);
-});
+    expect(chosen).toEqual(["express", "standard"]);
+  },
+);
 
 test("pressing an option's label chooses it, and the chosen value is sent with the form", async () => {
   const screen = await render(<DeliverySpeed />);
@@ -114,23 +118,27 @@ test("a required radio group tells assistive technology a choice is needed", asy
     .toHaveAttribute("aria-required", "true");
 });
 
-test("arrow keys wrap round a radio group in both directions, left and right as well as up and down", async () => {
-  const screen = await render(<DeliverySpeed />);
+test(
+  "arrow keys wrap round a radio group in both directions, left and right as well as up and down",
+  { meta: { criteria: ["2.1.1"] } },
+  async () => {
+    const screen = await render(<DeliverySpeed />);
 
-  await userEvent.tab();
-  await userEvent.keyboard("{ArrowUp}");
-  await expect
-    .element(screen.getByRole("radio", { name: "Express" }))
-    .toBeChecked();
-  await userEvent.keyboard("{ArrowRight}");
-  await expect
-    .element(screen.getByRole("radio", { name: "Standard" }))
-    .toBeChecked();
-  await userEvent.keyboard("{ArrowLeft}");
-  await expect
-    .element(screen.getByRole("radio", { name: "Express" }))
-    .toBeChecked();
-});
+    await userEvent.tab();
+    await userEvent.keyboard("{ArrowUp}");
+    await expect
+      .element(screen.getByRole("radio", { name: "Express" }))
+      .toBeChecked();
+    await userEvent.keyboard("{ArrowRight}");
+    await expect
+      .element(screen.getByRole("radio", { name: "Standard" }))
+      .toBeChecked();
+    await userEvent.keyboard("{ArrowLeft}");
+    await expect
+      .element(screen.getByRole("radio", { name: "Express" }))
+      .toBeChecked();
+  },
+);
 
 test("a disabled radio group cannot be reached with Tab or chosen", async () => {
   const screen = await render(<DeliverySpeed disabled />);
@@ -163,18 +171,22 @@ function ChosenSpeed() {
   );
 }
 
-test("a radio group whose host holds the choice starts on it, and Tab lands on the chosen option", async () => {
-  const screen = await render(<ChosenSpeed />);
+test(
+  "a radio group whose host holds the choice starts on it, and Tab lands on the chosen option",
+  { meta: { criteria: ["2.1.1", "2.4.3"] } },
+  async () => {
+    const screen = await render(<ChosenSpeed />);
 
-  await userEvent.tab();
-  await expect
-    .element(screen.getByRole("radio", { name: "Express" }))
-    .toHaveFocus();
-  await userEvent.keyboard("{ArrowUp}");
-  await expect
-    .element(screen.getByRole("status"))
-    .toHaveTextContent("standard");
-});
+    await userEvent.tab();
+    await expect
+      .element(screen.getByRole("radio", { name: "Express" }))
+      .toHaveFocus();
+    await userEvent.keyboard("{ArrowUp}");
+    await expect
+      .element(screen.getByRole("status"))
+      .toHaveTextContent("standard");
+  },
+);
 
 function nextFrame() {
   return new Promise((resolve) => requestAnimationFrame(resolve));

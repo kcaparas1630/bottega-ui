@@ -76,6 +76,10 @@ _Avoid_: Quality bar, checklist, review
 The WCAG 2.2 level A and AA criteria one accessibility scan covers, written by the scan's test from the rules axe reports as passed, leaving out any criterion one of its rules could not decide. It is named after the scan's test file, such as `select.json`, and shipped in the package under `dist/accessibility/`. It records what was checked automatically, never what was checked by hand.
 _Avoid_: Audit, compliance report, accessibility certificate
 
+**Keyboard record**:
+The WCAG 2.2 level A and AA criteria the keyboard tests in one browser test file check, each listed with the tests that declare it in their `meta`, counting only tests that ran and passed. The browser run writes it beside that file's scan record as `<name>.keyboard.json`, named after the test file, and it ships under `dist/accessibility/` too.
+_Avoid_: Keyboard audit, keyboard compliance
+
 **Composition**:
 A hand-built example screen on the catalogue site that places several components together, such as a checkout stepper, to judge whether they belong together.
 _Avoid_: Demo, example page, canvas

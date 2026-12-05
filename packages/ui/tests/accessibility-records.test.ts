@@ -45,3 +45,27 @@ test.each(families.flatMap((family) => scanTestsOf(family)))(
     expect(Array.isArray(criteria) && criteria.length > 0).toBe(true);
   },
 );
+
+test.each(families.flatMap((family) => scanTestsOf(family)))(
+  "%s has a keyboard record beside its scan record",
+  (name) => {
+    expect(existsSync(path.join(recordsFolder, `${name}.keyboard.json`))).toBe(
+      true,
+    );
+  },
+);
+
+test("every record belongs to a browser test that still writes it", () => {
+  const scanTests = new Set(families.flatMap((family) => scanTestsOf(family)));
+  const orphans = readdirSync(recordsFolder)
+    .filter((file) => file.endsWith(".json"))
+    .filter((file) => {
+      const name = file.endsWith(".keyboard.json")
+        ? file.slice(0, -".keyboard.json".length)
+        : file.slice(0, -".json".length);
+
+      return !scanTests.has(name);
+    });
+
+  expect(orphans).toEqual([]);
+});

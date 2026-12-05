@@ -67,6 +67,7 @@ export default defineConfig({
     ],
   },
   test: {
+    reporters: ["default", "./keyboard-record-reporter.ts"],
     projects: [
       {
         extends: true,
