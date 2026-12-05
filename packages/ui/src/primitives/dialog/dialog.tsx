@@ -16,7 +16,7 @@ export type DialogProperties = Omit<
 
 const header = "flex items-start justify-between gap-4";
 
-const title = `${look.title} pt-2`;
+const title = mergeClasses(look.title, "pt-2");
 
 const close =
   "grid size-11 shrink-0 cursor-pointer place-items-center rounded-control border-2 border-sign-ink bg-panel-white text-sign-ink transition-[background-color,translate] duration-(--motion-quick) ease-(--ease-settle) hover:bg-stone-ground focus-visible:focus-ring active:translate-y-px motion-reduce:transition-none";

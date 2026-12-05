@@ -86,6 +86,7 @@ test(
     await expect
       .element(screen.getByRole("alertdialog"))
       .not.toBeInTheDocument();
+    await expect.element(trigger).toHaveFocus();
     expect(confirmed).not.toHaveBeenCalled();
   },
 );
@@ -116,6 +117,22 @@ test(
     }
   },
 );
+
+test("with reduced motion a confirm and the dim behind it appear without moving", async () => {
+  await commands.emulateMotionPreference("reduce");
+
+  const screen = await render(<DeleteAddress />);
+
+  await screen.getByRole("button", { name: "Delete" }).click();
+
+  const dim = document.querySelector("[data-dialog-dim]");
+
+  expect(
+    getComputedStyle(screen.getByRole("alertdialog").element())
+      .transitionProperty,
+  ).toBe("none");
+  expect(dim && getComputedStyle(dim).transitionProperty).toBe("none");
+});
 
 test("an open confirm passes an accessibility scan", async () => {
   const { default: axe } = await import("axe-core");
