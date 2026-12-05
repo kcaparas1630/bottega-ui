@@ -135,6 +135,9 @@ for (const state of states) {
     }
 
     if (state.then === "press close") {
+      await expect
+        .element(screen.getByRole("textbox", { name: "Name" }))
+        .toHaveFocus();
       await userEvent.tab({ shift: true });
       await userEvent.keyboard("[Space>]");
     }
