@@ -11,7 +11,7 @@ Read these before writing code. They are the only prose in this repo; everything
   - [components.md](docs/principles/components.md): drawing, animating or giving states to a styled component.
   - [domain-language.md](docs/principles/domain-language.md): naming anything.
   - [testing.md](docs/principles/testing.md): writing a test or changing a component's behaviour.
-  - [documents.md](docs/principles/documents.md): changing PRODUCT.md or DESIGN.md.
+  - [product-and-design.md](docs/principles/product-and-design.md): changing PRODUCT.md or DESIGN.md.
 
 ## Commands
 
