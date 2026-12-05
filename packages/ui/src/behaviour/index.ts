@@ -50,3 +50,9 @@ export {
   type SwitchBehaviourProperties,
   type SwitchClassNames,
 } from "./switch";
+export {
+  SheetBehaviour,
+  type SheetBehaviourProperties,
+  type SheetClassNames,
+  type SheetSide,
+} from "./sheet";
