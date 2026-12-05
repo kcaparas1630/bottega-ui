@@ -7,17 +7,17 @@ const primitivesFolder = path.join(packageFolder, "src", "primitives");
 const recordsFolder = path.join(packageFolder, "accessibility");
 const browserTestEnding = ".browser.test.tsx";
 
-function familiesWithBrowserTests() {
-  return readdirSync(primitivesFolder).flatMap((family) => {
-    const testsFolder = path.join(primitivesFolder, family, "tests");
+function scanTestsOf(family: string) {
+  const testsFolder = path.join(primitivesFolder, family, "tests");
 
-    if (!existsSync(testsFolder)) return [];
+  if (!existsSync(testsFolder)) return [];
 
-    return readdirSync(testsFolder)
-      .filter((file) => file.endsWith(browserTestEnding))
-      .map((file) => file.slice(0, -browserTestEnding.length));
-  });
+  return readdirSync(testsFolder)
+    .filter((file) => file.endsWith(browserTestEnding))
+    .map((file) => file.slice(0, -browserTestEnding.length));
 }
+
+const families = readdirSync(primitivesFolder);
 
 function scannedCriteriaOf(name: string): unknown {
   const record = path.join(recordsFolder, `${name}.json`);
@@ -33,7 +33,11 @@ function scannedCriteriaOf(name: string): unknown {
     : [];
 }
 
-test.each(familiesWithBrowserTests())(
+test.each(families)("the %s family has a browser test to scan", (family) => {
+  expect(scanTestsOf(family).length).toBeGreaterThan(0);
+});
+
+test.each(families.flatMap((family) => scanTestsOf(family)))(
   "%s records the WCAG criteria its accessibility scan covers",
   (name) => {
     const criteria = scannedCriteriaOf(name);

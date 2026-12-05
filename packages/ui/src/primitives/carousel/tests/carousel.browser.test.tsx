@@ -144,6 +144,7 @@ test("every position of the carousel passes an accessibility scan", async () => 
   }
 
   expect(scans.flatMap((scan) => scan.violations)).toEqual([]);
+
   await expect(scanRecord(...scans)).toMatchFileSnapshot(
     "../../../../accessibility/carousel.json",
   );

@@ -169,6 +169,7 @@ test("every state of the select passes an accessibility scan, open and closed", 
   const open = await axe.run(screen.getByRole("listbox").element());
 
   expect([...closed.violations, ...open.violations]).toEqual([]);
+
   await expect(scanRecord(closed, open)).toMatchFileSnapshot(
     "../../../../accessibility/select.json",
   );

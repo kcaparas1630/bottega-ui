@@ -101,6 +101,7 @@ test("every state of the list passes an accessibility scan", async () => {
   const results = await axe.run(screen.container);
 
   expect(results.violations).toEqual([]);
+
   await expect(scanRecord(results)).toMatchFileSnapshot(
     "../../../../accessibility/list.json",
   );

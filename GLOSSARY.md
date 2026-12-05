@@ -73,7 +73,7 @@ The five checks every component must pass before release: no reflex look, every 
 _Avoid_: Quality bar, checklist, review
 
 **Scan record**:
-The WCAG 2.2 A and AA criteria a family's accessibility scan covers, written by that scan's test from the rules axe reports as passed, and shipped in the package as `dist/accessibility/<family>.json`. It records what was checked automatically, never what was checked by hand.
+The WCAG 2.2 level A and AA criteria one accessibility scan covers, written by the scan's test from the rules axe reports as passed, leaving out any criterion one of its rules could not decide. It is named after the scan's test file, such as `select.json`, and shipped in the package under `dist/accessibility/`. It records what was checked automatically, never what was checked by hand.
 _Avoid_: Audit, compliance report, accessibility certificate
 
 **Composition**:
