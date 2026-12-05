@@ -9,16 +9,17 @@ export type SheetProperties = Omit<
   SheetBehaviourProperties,
   "classNames" | "closeMark"
 > & {
+  className?: string | undefined;
   classNames?: SheetClassNames | undefined;
 };
 
 const backdrop =
-  "fixed inset-0 bg-sign-ink/55 transition-opacity duration-(--motion-travel) ease-(--ease-settle) data-starting-style:opacity-0 data-ending-style:opacity-0 data-ending-style:duration-(--motion-return) data-swiping:duration-0 motion-reduce:transition-none";
+  "fixed inset-0 bg-sign-ink/55 opacity-[calc(1-var(--sheet-swipe-progress))] transition-opacity duration-(--motion-travel) ease-(--ease-travel) data-starting-style:opacity-0 data-ending-style:opacity-0 data-ending-style:duration-(--motion-return) data-ending-style:ease-(--ease-settle) data-swiping:duration-0 motion-reduce:transition-none";
 
 const viewport = "fixed inset-0 flex items-end sm:items-stretch";
 
 const popup =
-  "relative flex max-h-[85dvh] w-full flex-col overflow-y-auto rounded-t-panel border-t-2 border-sign-ink bg-panel-white px-6 pt-2.5 pb-7 font-house text-sign-ink outline-none translate-y-(--drawer-swipe-movement-y) transition-[translate] duration-(--motion-travel) ease-(--ease-settle) data-starting-style:translate-y-full data-ending-style:translate-y-full data-ending-style:duration-(--motion-return) data-swiping:duration-0 motion-reduce:transition-none sm:max-h-none sm:w-96 sm:rounded-none sm:border-t-0 sm:border-r-2 sm:p-6 sm:translate-y-0 sm:translate-x-(--drawer-swipe-movement-x) sm:data-starting-style:translate-y-0 sm:data-starting-style:-translate-x-full sm:data-ending-style:translate-y-0 sm:data-ending-style:-translate-x-full sm:data-[side=end]:ml-auto sm:data-[side=end]:border-r-0 sm:data-[side=end]:border-l-2 sm:data-[side=end]:data-starting-style:translate-x-full sm:data-[side=end]:data-ending-style:translate-x-full";
+  "relative flex max-h-[85dvh] w-full flex-col overflow-y-auto rounded-t-panel border-t-2 border-sign-ink bg-panel-white px-6 pt-2.5 pb-7 font-house text-sign-ink outline-none translate-y-(--sheet-swipe-y) transition-[translate] duration-(--motion-travel) ease-(--ease-travel) data-starting-style:translate-y-full data-ending-style:translate-y-full data-ending-style:duration-(--motion-return) data-ending-style:ease-(--ease-settle) data-swiping:duration-0 motion-reduce:transition-none sm:max-h-none sm:w-96 sm:rounded-none sm:border-t-0 sm:border-e-2 sm:p-6 sm:translate-y-0 sm:translate-x-(--sheet-swipe-x) sm:data-starting-style:translate-y-0 sm:data-starting-style:-translate-x-full sm:data-ending-style:translate-y-0 sm:data-ending-style:-translate-x-full sm:rtl:data-starting-style:translate-x-full sm:rtl:data-ending-style:translate-x-full sm:data-[side=end]:ms-auto sm:data-[side=end]:border-e-0 sm:data-[side=end]:border-s-2 sm:data-[side=end]:data-starting-style:translate-x-full sm:data-[side=end]:data-ending-style:translate-x-full sm:rtl:data-[side=end]:data-starting-style:-translate-x-full sm:rtl:data-[side=end]:data-ending-style:-translate-x-full";
 
 const grip = "mx-auto mb-3.5 block h-1 w-11 rounded-full bg-sign-ink sm:hidden";
 
@@ -49,7 +50,11 @@ function CloseMark() {
   );
 }
 
-export function Sheet({ classNames = {}, ...properties }: SheetProperties) {
+export function Sheet({
+  className,
+  classNames = {},
+  ...properties
+}: SheetProperties) {
   return (
     <SheetBehaviour
       {...properties}
@@ -57,7 +62,7 @@ export function Sheet({ classNames = {}, ...properties }: SheetProperties) {
       classNames={{
         backdrop: mergeClasses(backdrop, classNames.backdrop),
         viewport: mergeClasses(viewport, classNames.viewport),
-        popup: mergeClasses(popup, classNames.popup),
+        popup: mergeClasses(popup, className, classNames.popup),
         grip: mergeClasses(grip, classNames.grip),
         header: mergeClasses(header, classNames.header),
         title: mergeClasses(title, classNames.title),

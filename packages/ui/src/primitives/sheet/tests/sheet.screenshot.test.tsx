@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import "../../../tokens/tests/test-host.css";
 import { Button } from "../../button";
@@ -34,6 +34,13 @@ const states = [
     side: "end",
     title: "Filters",
   },
+  {
+    name: "its close button hovered on a wide screen",
+    width: 900,
+    height: 560,
+    side: "start",
+    title: "Menu",
+  },
 ] as const;
 
 for (const state of states) {
@@ -67,6 +74,10 @@ for (const state of states) {
     await expect
       .element(screen.getByRole("dialog"))
       .not.toHaveAttribute("data-starting-style");
+
+    if (state.name.includes("hovered")) {
+      await userEvent.hover(screen.getByRole("button", { name: "Close" }));
+    }
 
     await expect(page.elementLocator(document.body)).toMatchScreenshot(
       `sheet-${state.name.replaceAll(" ", "-")}`,
