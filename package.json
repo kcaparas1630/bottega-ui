@@ -7,8 +7,7 @@
     "node": "22.x"
   },
   "workspaces": [
-    "packages/*",
-    "apps/*"
+    "packages/*"
   ],
   "scripts": {
     "build": "bun run --filter \"*\" build",
@@ -30,7 +29,6 @@
   "devDependencies": {
     "@changesets/cli": "3.1.0",
     "@kcaparas1630/eslint-config-bottega": "workspace:*",
-    "@next/eslint-plugin-next": "16.4.6",
     "@swc/core": "1.16.22",
     "@swc/jest": "0.2.39",
     "@tailwindcss/node": "4.3.5",
