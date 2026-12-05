@@ -23,6 +23,15 @@ test("the published package carries its licence", () => {
   );
 });
 
+test("the published package carries each family's accessibility scan record", () => {
+  expect(readPackReport()).toHaveProperty(
+    [0, "files"],
+    expect.arrayContaining([
+      expect.objectContaining({ path: "dist/accessibility/switch.json" }),
+    ]),
+  );
+});
+
 test("the package's licence is the repository's licence", () => {
   const readLicence = (folder: string) =>
     readFileSync(path.join(folder, "LICENSE"), "utf8");

@@ -3,6 +3,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import { commands, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import "../../../tokens/tests/test-host.css";
+import { scanRecord } from "../../../tokens/tests/wcag-criteria";
 import { Switch } from "../index";
 
 afterEach(async () => {
@@ -198,4 +199,8 @@ test("every state of the switch passes an accessibility scan", async () => {
   const results = await axe.run(screen.container);
 
   expect(results.violations).toEqual([]);
+
+  await expect(scanRecord(results)).toMatchFileSnapshot(
+    "../../../../accessibility/switch.json",
+  );
 });

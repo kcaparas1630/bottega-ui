@@ -8,5 +8,6 @@ export default defineConfig({
   copy: [
     { from: "src/tokens/styles.css", to: "dist" },
     { from: "src/tokens/fonts", to: "dist" },
+    { from: "accessibility", to: "dist" },
   ],
 });

@@ -3,6 +3,7 @@ import { afterEach, expect, test } from "vitest";
 import { commands, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import "../../../tokens/tests/test-host.css";
+import { scanRecord } from "../../../tokens/tests/wcag-criteria";
 import { Stepper } from "../index";
 
 const checkout = ["Cart", "Delivery", "Payment", "Review"];
@@ -171,6 +172,10 @@ test("every state of the stepper passes an accessibility scan", async () => {
   const results = await axe.run(screen.container);
 
   expect(results.violations).toEqual([]);
+
+  await expect(scanRecord(results)).toMatchFileSnapshot(
+    "../../../../accessibility/stepper.json",
+  );
 });
 
 test("a stepper adds no stops to the Tab order", async () => {

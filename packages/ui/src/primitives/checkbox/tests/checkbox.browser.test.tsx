@@ -3,6 +3,7 @@ import { afterEach, expect, test } from "vitest";
 import { commands, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import "../../../tokens/tests/test-host.css";
+import { scanRecord } from "../../../tokens/tests/wcag-criteria";
 import { Checkbox, CheckboxGroup } from "../index";
 
 afterEach(async () => {
@@ -251,6 +252,10 @@ test("every state of the checkbox and its group passes an accessibility scan", a
   const results = await axe.run(screen.container);
 
   expect(results.violations).toEqual([]);
+
+  await expect(scanRecord(results)).toMatchFileSnapshot(
+    "../../../../accessibility/checkbox.json",
+  );
 });
 
 test("a disabled checkbox group disables every checkbox in it and draws their labels as disabled", async () => {

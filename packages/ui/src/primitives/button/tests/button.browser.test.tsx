@@ -3,6 +3,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import { commands, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import "../../../tokens/tests/test-host.css";
+import { scanRecord } from "../../../tokens/tests/wcag-criteria";
 import { Button, buttonVariants } from "../index";
 
 test("a button is reached with Tab and pressed with Enter or Space", async () => {
@@ -96,6 +97,10 @@ test("every variant and state of the button passes an accessibility scan", async
   const results = await axe.run(screen.container);
 
   expect(results.violations).toEqual([]);
+
+  await expect(scanRecord(results)).toMatchFileSnapshot(
+    "../../../../accessibility/button.json",
+  );
 });
 
 function luminanceOf(colour: string) {

@@ -2,6 +2,7 @@ import { afterEach, expect, test } from "vitest";
 import { commands, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import "../../../tokens/tests/test-host.css";
+import { scanRecord } from "../../../tokens/tests/wcag-criteria";
 import { Carousel, CarouselSlide } from "../index";
 
 afterEach(async () => {
@@ -134,12 +135,19 @@ test("every position of the carousel passes an accessibility scan", async () => 
     </main>,
   );
 
-  expect((await axe.run(screen.container)).violations).toEqual([]);
+  const scans = [await axe.run(screen.container)];
+
   for (const place of ["Slide 2 of 3", "Slide 3 of 3"]) {
     await screen.getByRole("button", { name: "Next slide" }).click();
     await expect.poll(() => positionOf(screen)).toBe(place);
-    expect((await axe.run(screen.container)).violations).toEqual([]);
+    scans.push(await axe.run(screen.container));
   }
+
+  expect(scans.flatMap((scan) => scan.violations)).toEqual([]);
+
+  await expect(scanRecord(...scans)).toMatchFileSnapshot(
+    "../../../../accessibility/carousel.json",
+  );
 });
 
 test("a carousel with one slide shows no controls, and one with none shows nothing", async () => {

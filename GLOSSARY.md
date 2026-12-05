@@ -72,6 +72,10 @@ _Avoid_: Generic, templated, boring
 The five checks every component must pass before release: no reflex look, every state designed, motion has a reason, passes the tools, holds up next to its neighbours.
 _Avoid_: Quality bar, checklist, review
 
+**Scan record**:
+The WCAG 2.2 level A and AA criteria one accessibility scan covers, written by the scan's test from the rules axe reports as passed, leaving out any criterion one of its rules could not decide. It is named after the scan's test file, such as `select.json`, and shipped in the package under `dist/accessibility/`. It records what was checked automatically, never what was checked by hand.
+_Avoid_: Audit, compliance report, accessibility certificate
+
 **Composition**:
 A hand-built example screen on the catalogue site that places several components together, such as a checkout stepper, to judge whether they belong together.
 _Avoid_: Demo, example page, canvas
