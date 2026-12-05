@@ -86,7 +86,9 @@ test("an open select's list looks as designed, with one option highlighted and t
   await userEvent.tab();
   await userEvent.keyboard("{ArrowDown}");
   await userEvent.keyboard("{ArrowDown}");
+
   const list = screen.getByRole("listbox");
+
   await expect.element(list).toBeVisible();
   await expect.poll(() => list.element().getAnimations().length).toBe(0);
 

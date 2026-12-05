@@ -160,6 +160,7 @@ test("switching on sends the thumb travelling to the other stop", async () => {
 
 test("a switch that starts on, or switches with reduced motion, moves its thumb without motion", async () => {
   await commands.emulateMotionPreference("reduce");
+
   const screen = await render(
     <div className="pointer-events-none">
       <Switch label="Delivery updates by text" />

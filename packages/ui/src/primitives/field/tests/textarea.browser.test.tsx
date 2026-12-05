@@ -105,12 +105,15 @@ test("a textarea grows with its text up to its most rows, then scrolls, and shri
 
   await userEvent.click(textarea);
   await userEvent.keyboard(linesOf(5));
+
   const withFiveLines = heightOf(element);
 
   await userEvent.keyboard(`{Enter}${linesOf(5)}`);
+
   const withTenLines = heightOf(element);
 
   await userEvent.clear(textarea);
+
   const cleared = heightOf(element);
 
   expect(withFiveLines).toBeGreaterThan(atRest);
@@ -137,6 +140,7 @@ test("a textarea at its most rows lets the rest of the text scroll", async () =>
 
 test("a host can still reach the textarea through its ref", async () => {
   const reference = createRef<HTMLTextAreaElement>();
+
   await render(
     <Field label="Delivery note">
       <Textarea ref={reference} />

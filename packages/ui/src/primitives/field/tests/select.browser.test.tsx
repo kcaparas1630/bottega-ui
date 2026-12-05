@@ -115,6 +115,7 @@ test("the chosen option is marked selected and carries the done mark, and its va
   await screen.getByRole("combobox", { name: "City" }).click();
   await screen.getByRole("option", { name: "Sevilla" }).click();
   await screen.getByRole("combobox", { name: "City" }).click();
+
   const sevilla = screen.getByRole("option", { name: "Sevilla" });
   const form = screen.getByTestId("form").element();
 
