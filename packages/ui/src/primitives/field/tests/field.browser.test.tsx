@@ -37,30 +37,26 @@ test("a field with an error marks its input invalid and describes it by the erro
   );
 });
 
-test(
-  "a disabled field cannot be reached with Tab or typed into",
-  { meta: { criteria: ["2.4.3"] } },
-  async () => {
-    const screen = await render(
-      <>
-        <Field label="Country" help="Delivery is within Spain only" disabled>
-          <TextInput defaultValue="Spain" />
-        </Field>
-        <Field label="Postcode">
-          <TextInput defaultValue="28004" />
-        </Field>
-      </>,
-    );
-    const country = screen.getByRole("textbox", { name: "Country" });
+test("a disabled field cannot be reached with Tab or typed into", async () => {
+  const screen = await render(
+    <>
+      <Field label="Country" help="Delivery is within Spain only" disabled>
+        <TextInput defaultValue="Spain" />
+      </Field>
+      <Field label="Postcode">
+        <TextInput defaultValue="28004" />
+      </Field>
+    </>,
+  );
+  const country = screen.getByRole("textbox", { name: "Country" });
 
-    await userEvent.tab();
-    await expect
-      .element(screen.getByRole("textbox", { name: "Postcode" }))
-      .toHaveFocus();
-    await expect.element(country).toBeDisabled();
-    await expect.element(country).toHaveValue("Spain");
-  },
-);
+  await userEvent.tab();
+  await expect
+    .element(screen.getByRole("textbox", { name: "Postcode" }))
+    .toHaveFocus();
+  await expect.element(country).toBeDisabled();
+  await expect.element(country).toHaveValue("Spain");
+});
 
 function DeliveryForm({
   initialEmail = "maria@okafor",
@@ -214,23 +210,19 @@ test("an error that appears without a submit does not shake the input", async ()
   expect(isShaking(input.element())).toBe(false);
 });
 
-test(
-  "a failed submit moves focus to the invalid input, with or without reduced motion",
-  { meta: { criteria: ["2.4.3"] } },
-  async () => {
-    await commands.emulateMotionPreference("reduce");
+test("a failed submit moves focus to the invalid input, with or without reduced motion", async () => {
+  await commands.emulateMotionPreference("reduce");
 
-    const screen = await render(<DeliveryForm />);
-    const input = screen.getByRole("textbox", { name: "Email" });
-    const submit = screen.getByRole("button", { name: "Continue to payment" });
+  const screen = await render(<DeliveryForm />);
+  const input = screen.getByRole("textbox", { name: "Email" });
+  const submit = screen.getByRole("button", { name: "Continue to payment" });
 
-    await submit.click();
-    await expect.element(input).toHaveFocus();
+  await submit.click();
+  await expect.element(input).toHaveFocus();
 
-    await submit.click();
-    await expect.element(input).toHaveFocus();
-  },
-);
+  await submit.click();
+  await expect.element(input).toHaveFocus();
+});
 
 const pinnedActionsHeight = 120;
 

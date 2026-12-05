@@ -57,13 +57,15 @@ test.each(families.flatMap((family) => scanTestsOf(family)))(
 
 test("every record belongs to a browser test that still writes it", () => {
   const scanTests = new Set(families.flatMap((family) => scanTestsOf(family)));
-  const orphans = readdirSync(recordsFolder).filter((file) => {
-    const name = file.endsWith(".keyboard.json")
-      ? file.slice(0, -".keyboard.json".length)
-      : file.slice(0, -".json".length);
+  const orphans = readdirSync(recordsFolder)
+    .filter((file) => file.endsWith(".json"))
+    .filter((file) => {
+      const name = file.endsWith(".keyboard.json")
+        ? file.slice(0, -".keyboard.json".length)
+        : file.slice(0, -".json".length);
 
-    return !scanTests.has(name);
-  });
+      return !scanTests.has(name);
+    });
 
   expect(orphans).toEqual([]);
 });

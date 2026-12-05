@@ -6,7 +6,6 @@
       "a group whose host holds the chosen values follows them, and Space on the checkbox that selects all checks every option"
     ],
     "2.4.3": [
-      "a disabled checkbox is skipped by Tab and cannot be checked",
       "checking checkboxes in a group reports the chosen values, and Tab moves through each checkbox"
     ]
   }

@@ -140,22 +140,18 @@ test(
   },
 );
 
-test(
-  "a disabled radio group cannot be reached with Tab or chosen",
-  { meta: { criteria: ["2.4.3"] } },
-  async () => {
-    const screen = await render(<DeliverySpeed disabled />);
+test("a disabled radio group cannot be reached with Tab or chosen", async () => {
+  const screen = await render(<DeliverySpeed disabled />);
 
-    await userEvent.tab();
-    await expect
-      .element(screen.getByRole("button", { name: "Continue" }))
-      .toHaveFocus();
-    await screen.getByText("Express").click({ force: true });
-    await expect
-      .element(screen.getByRole("radio", { name: "Express" }))
-      .not.toBeChecked();
-  },
-);
+  await userEvent.tab();
+  await expect
+    .element(screen.getByRole("button", { name: "Continue" }))
+    .toHaveFocus();
+  await screen.getByText("Express").click({ force: true });
+  await expect
+    .element(screen.getByRole("radio", { name: "Express" }))
+    .not.toBeChecked();
+});
 
 function ChosenSpeed() {
   const [speed, setSpeed] = useState("express");

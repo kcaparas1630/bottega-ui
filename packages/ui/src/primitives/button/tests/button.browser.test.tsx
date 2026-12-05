@@ -26,31 +26,27 @@ test(
   },
 );
 
-test(
-  "a disabled button is skipped by Tab and cannot be pressed",
-  { meta: { criteria: ["2.4.3"] } },
-  async () => {
-    const press = vi.fn();
-    const screen = await render(
-      <>
-        <Button disabled onClick={press}>
-          Place order
-        </Button>
-        <Button>Back to cart</Button>
-      </>,
-    );
+test("a disabled button is skipped by Tab and cannot be pressed", async () => {
+  const press = vi.fn();
+  const screen = await render(
+    <>
+      <Button disabled onClick={press}>
+        Place order
+      </Button>
+      <Button>Back to cart</Button>
+    </>,
+  );
 
-    await userEvent.tab();
-    await expect
-      .element(screen.getByRole("button", { name: "Back to cart" }))
-      .toHaveFocus();
-    await screen
-      .getByRole("button", { name: "Place order" })
-      .click({ force: true });
+  await userEvent.tab();
+  await expect
+    .element(screen.getByRole("button", { name: "Back to cart" }))
+    .toHaveFocus();
+  await screen
+    .getByRole("button", { name: "Place order" })
+    .click({ force: true });
 
-    expect(press).not.toHaveBeenCalled();
-  },
-);
+  expect(press).not.toHaveBeenCalled();
+});
 
 function OrderButton({ onPlace }: { onPlace: () => void }) {
   const [placing, setPlacing] = useState(false);

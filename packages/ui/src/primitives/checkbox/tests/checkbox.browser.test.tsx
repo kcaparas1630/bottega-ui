@@ -58,27 +58,23 @@ test("a checkbox is described by its help and, when it has an error, is invalid 
     );
 });
 
-test(
-  "a disabled checkbox is skipped by Tab and cannot be checked",
-  { meta: { criteria: ["2.4.3"] } },
-  async () => {
-    const screen = await render(
-      <>
-        <Checkbox label="Gift wrap" disabled />
-        <button type="button">Continue</button>
-      </>,
-    );
+test("a disabled checkbox is skipped by Tab and cannot be checked", async () => {
+  const screen = await render(
+    <>
+      <Checkbox label="Gift wrap" disabled />
+      <button type="button">Continue</button>
+    </>,
+  );
 
-    await userEvent.tab();
-    await expect
-      .element(screen.getByRole("button", { name: "Continue" }))
-      .toHaveFocus();
-    await screen.getByText("Gift wrap").click({ force: true });
-    await expect
-      .element(screen.getByRole("checkbox", { name: "Gift wrap" }))
-      .not.toBeChecked();
-  },
-);
+  await userEvent.tab();
+  await expect
+    .element(screen.getByRole("button", { name: "Continue" }))
+    .toHaveFocus();
+  await screen.getByText("Gift wrap").click({ force: true });
+  await expect
+    .element(screen.getByRole("checkbox", { name: "Gift wrap" }))
+    .not.toBeChecked();
+});
 
 test("a mixed checkbox tells assistive technology it is partly chosen", async () => {
   const screen = await render(<Checkbox label="Every weekday" mixed />);

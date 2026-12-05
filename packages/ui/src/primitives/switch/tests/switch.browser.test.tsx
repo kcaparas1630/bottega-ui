@@ -49,25 +49,21 @@ test("pressing a switch's label switches it, and its help describes it", async (
     .toHaveAccessibleDescription("We send one text a day");
 });
 
-test(
-  "a disabled switch is skipped by Tab and cannot be switched",
-  { meta: { criteria: ["2.4.3"] } },
-  async () => {
-    const screen = await render(
-      <>
-        <Switch label="Delivery updates by text" disabled />
-        <button type="button">Save</button>
-      </>,
-    );
+test("a disabled switch is skipped by Tab and cannot be switched", async () => {
+  const screen = await render(
+    <>
+      <Switch label="Delivery updates by text" disabled />
+      <button type="button">Save</button>
+    </>,
+  );
 
-    await userEvent.tab();
-    await expect
-      .element(screen.getByRole("button", { name: "Save" }))
-      .toHaveFocus();
-    await screen.getByText("Delivery updates by text").click({ force: true });
-    await expect.element(screen.getByRole("switch")).not.toBeChecked();
-  },
-);
+  await userEvent.tab();
+  await expect
+    .element(screen.getByRole("button", { name: "Save" }))
+    .toHaveFocus();
+  await screen.getByText("Delivery updates by text").click({ force: true });
+  await expect.element(screen.getByRole("switch")).not.toBeChecked();
+});
 
 test("a switch that is off sends nothing with its form", async () => {
   const screen = await render(

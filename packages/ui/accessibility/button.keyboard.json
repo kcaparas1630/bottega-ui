@@ -2,9 +2,6 @@
   "keyboardCriteria": {
     "2.1.1": [
       "a button is reached with Tab and pressed with Enter or Space"
-    ],
-    "2.4.3": [
-      "a disabled button is skipped by Tab and cannot be pressed"
     ]
   }
 }

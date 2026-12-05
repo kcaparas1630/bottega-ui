@@ -6,8 +6,7 @@
       "typing a city's first letters in an open select moves to it"
     ],
     "2.4.3": [
-      "the keyboard opens a select, reaches a disabled option without choosing it, chooses with Enter and returns focus to the trigger",
-      "a select in a disabled field is skipped by Tab and does not open"
+      "the keyboard opens a select, reaches a disabled option without choosing it, chooses with Enter and returns focus to the trigger"
     ]
   }
 }

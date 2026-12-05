@@ -17,18 +17,21 @@ function recordNameOf(testModule: TestModule) {
     : undefined;
 }
 
-function everyTestRan(testModule: TestModule) {
-  return [...testModule.children.allTests()].every(
-    (test) => test.result().state !== "skipped",
+function someTestSkipped(testModule: TestModule) {
+  return [...testModule.children.allTests()].some(
+    (test) => test.result().state === "skipped",
   );
 }
 
 export default class KeyboardRecordReporter implements Reporter {
-  private updating = false;
+  private rewritesRecords = false;
+  private filteredByName = false;
   private recordsFolder = "";
 
   onInit(vitest: Vitest) {
-    this.updating = vitest.config.update !== false;
+    this.rewritesRecords =
+      vitest.config.snapshotOptions.updateSnapshot === "all";
+    this.filteredByName = Boolean(vitest.config.testNamePattern);
     this.recordsFolder = path.join(vitest.config.root, "accessibility");
   }
 
@@ -38,7 +41,9 @@ export default class KeyboardRecordReporter implements Reporter {
     for (const testModule of testModules) {
       const name = recordNameOf(testModule);
 
-      if (!name || !everyTestRan(testModule)) continue;
+      if (!name) continue;
+
+      if (this.filteredByName && someTestSkipped(testModule)) continue;
 
       const record = keyboardRecord(
         [...testModule.children.allTests()].map((test) => ({
@@ -52,7 +57,7 @@ export default class KeyboardRecordReporter implements Reporter {
 
       if (committed === record) continue;
 
-      if (this.updating) writeFileSync(file, record);
+      if (this.rewritesRecords) writeFileSync(file, record);
       else stale.push(name);
     }
 

@@ -10,7 +10,6 @@
     ],
     "2.4.3": [
       "Tab enters a radio group once, arrow keys move and choose, skipping a disabled option, and Tab leaves it",
-      "a disabled radio group cannot be reached with Tab or chosen",
       "a radio group whose host holds the choice starts on it, and Tab lands on the chosen option"
     ]
   }

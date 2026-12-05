@@ -59,29 +59,25 @@ test("a textarea in a field with an error is invalid and described by the error"
     .toHaveAccessibleDescription(/Keep it under 500 characters/);
 });
 
-test(
-  "a textarea in a disabled field is skipped by Tab and cannot be typed into",
-  { meta: { criteria: ["2.4.3"] } },
-  async () => {
-    const screen = await render(
-      <>
-        <Field label="Delivery note" disabled>
-          <Textarea />
-        </Field>
-        <button type="button">Continue</button>
-      </>,
-    );
+test("a textarea in a disabled field is skipped by Tab and cannot be typed into", async () => {
+  const screen = await render(
+    <>
+      <Field label="Delivery note" disabled>
+        <Textarea />
+      </Field>
+      <button type="button">Continue</button>
+    </>,
+  );
 
-    await userEvent.tab();
+  await userEvent.tab();
 
-    await expect
-      .element(screen.getByRole("button", { name: "Continue" }))
-      .toHaveFocus();
-    await expect
-      .element(screen.getByRole("textbox", { name: "Delivery note" }))
-      .toBeDisabled();
-  },
-);
+  await expect
+    .element(screen.getByRole("button", { name: "Continue" }))
+    .toHaveFocus();
+  await expect
+    .element(screen.getByRole("textbox", { name: "Delivery note" }))
+    .toBeDisabled();
+});
 
 function linesOf(count: number) {
   return Array.from(
@@ -370,7 +366,7 @@ test("a textarea starts at three lines and grows to at most eight unless told ot
 
 test(
   "Tab moves focus into a textarea and Shift+Tab moves it back out",
-  { meta: { criteria: ["2.1.2", "2.4.3"] } },
+  { meta: { criteria: ["2.4.3"] } },
   async () => {
     const screen = await render(
       <>

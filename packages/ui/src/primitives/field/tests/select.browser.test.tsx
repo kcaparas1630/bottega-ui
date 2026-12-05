@@ -151,20 +151,16 @@ test("a select in a field with an error is invalid and described by the error", 
     .toHaveAccessibleDescription(/Choose the city to deliver to/);
 });
 
-test(
-  "a select in a disabled field is skipped by Tab and does not open",
-  { meta: { criteria: ["2.4.3"] } },
-  async () => {
-    const screen = await render(<CityField disabled />);
+test("a select in a disabled field is skipped by Tab and does not open", async () => {
+  const screen = await render(<CityField disabled />);
 
-    await userEvent.tab();
-    await expect
-      .element(screen.getByRole("button", { name: "Continue" }))
-      .toHaveFocus();
-    await screen.getByRole("combobox", { name: "City" }).click({ force: true });
-    await expect.element(screen.getByRole("listbox")).not.toBeInTheDocument();
-  },
-);
+  await userEvent.tab();
+  await expect
+    .element(screen.getByRole("button", { name: "Continue" }))
+    .toHaveFocus();
+  await screen.getByRole("combobox", { name: "City" }).click({ force: true });
+  await expect.element(screen.getByRole("listbox")).not.toBeInTheDocument();
+});
 
 test("every state of the select passes an accessibility scan, open and closed", async () => {
   const { default: axe } = await import("axe-core");
