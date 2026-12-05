@@ -83,7 +83,7 @@ const linkStates = states.filter((state) =>
 
 for (const variant of ["primary", "quiet"] as const) {
   for (const state of linkStates) {
-    test(`a ${variant} link button looks as designed when ${state.name}`, async () => {
+    test(`a ${variant} button rendered as a link looks as designed when ${state.name}`, async () => {
       const screen = await render(
         <div
           className={`w-72 bg-stone-ground p-4 ${state.name === "hovered" ? "" : "pointer-events-none"}`}
@@ -100,8 +100,41 @@ for (const variant of ["primary", "quiet"] as const) {
       await expect
         .element(screen.getByTestId("stage"))
         .toMatchScreenshot(
-          `${variant}-link-${state.name.replaceAll(" ", "-")}`,
+          `${variant}-as-link-${state.name.replaceAll(" ", "-")}`,
         );
     });
   }
+}
+
+for (const [name, layout] of [
+  [
+    "inside a sentence",
+    <p key="sentence" className="max-w-[46ch] text-base text-timetable-grey">
+      We sent a code to maria@example.com. Didn&apos;t get it?{" "}
+      <Button variant="link">Resend code</Button> or{" "}
+      <Button variant="link">change the email</Button>.
+    </p>,
+  ],
+  [
+    "beside a primary button",
+    <div key="beside" className="flex items-center gap-5">
+      <Button variant="primary">Continue to payment</Button>
+      <Button variant="link">Back to cart</Button>
+    </div>,
+  ],
+] as const) {
+  test(`a link button looks as designed ${name}`, async () => {
+    const screen = await render(
+      <div
+        className="pointer-events-none w-[28rem] bg-stone-ground p-4"
+        data-testid="stage"
+      >
+        {layout}
+      </div>,
+    );
+
+    await expect
+      .element(screen.getByTestId("stage"))
+      .toMatchScreenshot(`link-${name.replaceAll(" ", "-")}`);
+  });
 }

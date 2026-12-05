@@ -53,7 +53,7 @@ A group of related components that share a purpose, such as the button family.
 _Avoid_: Category, group, set
 
 **Variant**:
-A member of a family that differs in role or emphasis, such as primary, quiet or destructive.
+A member of a family that differs in role or emphasis, such as primary, quiet, destructive or link. A link-variant button is still a button; a button given `render` with a link is a button rendered as a link.
 _Avoid_: Style, type, flavour
 
 **Treatment**:
