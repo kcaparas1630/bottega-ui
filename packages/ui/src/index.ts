@@ -52,3 +52,4 @@ export {
 } from "./primitives/sheet";
 export { Stepper, type StepperProperties } from "./primitives/stepper";
 export { Switch, type SwitchProperties } from "./primitives/switch";
+export { Tabs, type TabsProperties, type TabsTab } from "./primitives/tabs";
