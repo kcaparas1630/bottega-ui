@@ -3,6 +3,7 @@ import { expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import "../../../tokens/tests/test-host.css";
+import { scanRecord } from "../../../tokens/tests/wcag-criteria";
 import { Field, Select } from "../index";
 
 const cities = [
@@ -160,12 +161,17 @@ test("every state of the select passes an accessibility scan, open and closed", 
     </div>,
   );
 
-  expect((await axe.run(screen.container)).violations).toEqual([]);
+  const closed = await axe.run(screen.container);
+
   await screen.getByRole("combobox", { name: "City" }).click();
   await expect.element(screen.getByRole("listbox")).toBeVisible();
-  expect(
-    (await axe.run(screen.getByRole("listbox").element())).violations,
-  ).toEqual([]);
+
+  const open = await axe.run(screen.getByRole("listbox").element());
+
+  expect([...closed.violations, ...open.violations]).toEqual([]);
+  await expect(scanRecord(closed, open)).toMatchFileSnapshot(
+    "../../../../accessibility/select.json",
+  );
 });
 
 test("a disabled select greys its arrow along with its text", async () => {
