@@ -75,7 +75,7 @@ export function Button({
       loading={loading}
       className={mergeClasses(shape, variantClasses[variant], className)}
     >
-      {loading && <LoadingMark />}
+      {loading && properties.render === undefined && <LoadingMark />}
       {children}
       {forward && <ForwardArrow />}
     </ButtonBehaviour>
