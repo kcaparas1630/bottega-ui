@@ -37,6 +37,12 @@ export {
   type RadioGroupClassNames,
 } from "./radio-group";
 export {
+  SheetBehaviour,
+  type SheetBehaviourProperties,
+  type SheetClassNames,
+  type SheetSide,
+} from "./sheet";
+export {
   StepperBehaviour,
   type StatusNames,
   type StepperBehaviourProperties,
