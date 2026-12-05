@@ -18,12 +18,13 @@
     "typecheck": "tsc --noEmit",
     "boundaries": "depcruise --config dependency-cruiser.config.mjs .",
     "prose": "bun scripts/check-prose.ts",
+    "folder-names": "bun scripts/check-folder-names.ts",
     "test": "bun run test:tooling && bun run test:package",
     "test:tooling": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
     "test:package": "bun run --cwd packages/ui test",
     "test:screenshots": "bun scripts/run-screenshots.ts",
     "changeset": "changeset",
-    "check": "bun run format:check && bun run build && bun run lint && bun run typecheck && bun run boundaries && bun run prose && bun run test",
+    "check": "bun run format:check && bun run build && bun run lint && bun run typecheck && bun run boundaries && bun run prose && bun run folder-names && bun run test",
     "prepare": "husky && bun run --cwd packages/eslint-config build"
   },
   "devDependencies": {
