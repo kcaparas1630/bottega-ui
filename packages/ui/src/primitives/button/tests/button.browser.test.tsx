@@ -374,3 +374,49 @@ test("a link button carries the forward arrow, which assistive technology does n
       ?.getAttribute("aria-hidden"),
   ).toBe("true");
 });
+
+test("a link-style button sits at the height of its text, so it reads inside a sentence", async () => {
+  const screen = await render(
+    <p>
+      Didn&apos;t get it? <Button variant="link">Resend code</Button>
+    </p>,
+  );
+
+  const height = screen
+    .getByRole("button", { name: "Resend code" })
+    .element()
+    .getBoundingClientRect().height;
+
+  expect(height).toBeGreaterThanOrEqual(24);
+  expect(height).toBeLessThan(32);
+});
+
+test("a loading link-style button draws its loading mark in place of its underline", async () => {
+  const screen = await render(
+    <Button variant="link" loading>
+      Sending code
+    </Button>,
+  );
+
+  const button = screen.getByRole("button", { name: "Sending code" }).element();
+  const mark = button.querySelector("[data-loading-mark]");
+
+  expect(getComputedStyle(button).textDecorationLine).toBe("none");
+  expect(mark?.getBoundingClientRect().width).toBe(
+    button.getBoundingClientRect().width,
+  );
+});
+
+test("a disabled link-style button loses its underline", async () => {
+  const screen = await render(
+    <Button variant="link" disabled>
+      Show more
+    </Button>,
+  );
+
+  expect(
+    getComputedStyle(
+      screen.getByRole("button", { name: "Show more" }).element(),
+    ).textDecorationLine,
+  ).toBe("none");
+});
