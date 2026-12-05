@@ -1,6 +1,7 @@
 {
   "name": "@kcaparas1630/eslint-config-bottega",
   "version": "0.0.0",
+  "private": true,
   "description": "The lint rules shared by bottega-ui and the repos built with it: no comments, glossary words, strict type-checked TypeScript.",
   "keywords": [
     "eslint",

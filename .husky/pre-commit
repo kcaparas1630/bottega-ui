@@ -1,2 +1,2 @@
-bunx lint-staged --concurrent false
+bun run --cwd packages/eslint-config build >/dev/null && bunx lint-staged --concurrent false
 bun run typecheck

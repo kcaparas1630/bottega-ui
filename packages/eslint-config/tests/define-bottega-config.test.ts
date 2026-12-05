@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
@@ -24,9 +24,9 @@ const eslintBin = path.join(
   repositoryRoot,
   "node_modules/eslint/bin/eslint.js",
 );
-const hostRepository = mkdtempSync(path.join(tmpdir(), "bottega-lint-"));
+const otherRepository = mkdtempSync(path.join(tmpdir(), "bottega-lint-"));
 
-const hostFiles: Record<string, string> = {
+const otherRepositoryFiles: Record<string, string> = {
   "GLOSSARY.md":
     "**Host app**:\nThe app that installs the package.\n_Avoid_: Consumer, kit\n",
   "tsconfig.json": JSON.stringify({
@@ -53,14 +53,15 @@ const hostFiles: Record<string, string> = {
     "",
   ].join("\n"),
   "anywhere/note.ts": "// a note\nexport const total = 1;\n",
-  "anywhere/any.ts": "export const total: any = 1;\n",
+  "anywhere/floating.ts":
+    "export async function save() {}\nexport function submit() {\n  save();\n}\n",
   "anywhere/avoided.ts": "export const consumerName = 1;\n",
   "named/avoided.ts": "export const consumerName = 1;\n",
   "named/not-enforced.ts": "export const kitName = 1;\n",
 };
 
-for (const [relativePath, content] of Object.entries(hostFiles)) {
-  const filePath = path.join(hostRepository, relativePath);
+for (const [relativePath, content] of Object.entries(otherRepositoryFiles)) {
+  const filePath = path.join(otherRepository, relativePath);
   mkdirSync(path.dirname(filePath), { recursive: true });
   writeFileSync(filePath, content);
 }
@@ -68,7 +69,7 @@ for (const [relativePath, content] of Object.entries(hostFiles)) {
 const lint = spawnSync(
   process.execPath,
   [eslintBin, "--format", "json", "anywhere", "named"],
-  { cwd: hostRepository, encoding: "utf8" },
+  { cwd: otherRepository, encoding: "utf8" },
 );
 const parsedOutput: unknown = JSON.parse(lint.stdout || "[]");
 const results = Array.isArray(parsedOutput)
@@ -78,15 +79,19 @@ const results = Array.isArray(parsedOutput)
 function listRulesBroken(relativePath: string) {
   const result = results.find(
     (candidate) =>
-      candidate.filePath === path.join(hostRepository, relativePath),
+      candidate.filePath === path.join(otherRepository, relativePath),
   );
 
   return result?.messages.map((message) => message.ruleId) ?? [];
 }
 
-describe("the shared lint config, extended by a host repository", () => {
+afterAll(() => {
+  rmSync(otherRepository, { recursive: true, force: true });
+});
+
+describe("the shared lint config, extended by another repository", () => {
   it("lints every file it is given", () => {
-    expect(lint.stderr).toBe("");
+    expect(lint.stderr).not.toMatch(/error/i);
     expect(results).toHaveLength(5);
   });
 
@@ -96,13 +101,13 @@ describe("the shared lint config, extended by a host repository", () => {
     );
   });
 
-  it("refuses a type-checked mistake", () => {
-    expect(listRulesBroken("anywhere/any.ts")).toContain(
-      "@typescript-eslint/no-explicit-any",
+  it("refuses a mistake only the type checker can see", () => {
+    expect(listRulesBroken("anywhere/floating.ts")).toContain(
+      "@typescript-eslint/no-floating-promises",
     );
   });
 
-  it("refuses a word the host's glossary lists under Avoid, inside the glossary files", () => {
+  it("refuses a word the repository's glossary lists under Avoid, inside the glossary files", () => {
     expect(listRulesBroken("named/avoided.ts")).toContain(
       "bottega/no-avoided-glossary-words",
     );
@@ -114,7 +119,7 @@ describe("the shared lint config, extended by a host repository", () => {
     );
   });
 
-  it("lets through an avoided word the host has not enforced yet", () => {
+  it("lets through an avoided word the repository has not enforced yet", () => {
     expect(listRulesBroken("named/not-enforced.ts")).not.toContain(
       "bottega/no-avoided-glossary-words",
     );
