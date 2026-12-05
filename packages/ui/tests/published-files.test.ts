@@ -1,35 +1,31 @@
-import { execFileSync } from "node:child_process";
-import path from "node:path";
 import { expect, test } from "vitest";
+import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import path from "node:path";
 
 const packageFolder = path.resolve(import.meta.dirname, "..");
+const repositoryRoot = path.resolve(packageFolder, "../..");
 
-function pathOf(file: unknown) {
-  if (typeof file !== "object" || file === null || !("path" in file)) return [];
-
-  return typeof file.path === "string" ? [file.path] : [];
-}
-
-function listPublishedFiles() {
-  const report: unknown = JSON.parse(
+function readPackReport(): unknown {
+  return JSON.parse(
     execFileSync("npm", ["pack", "--dry-run", "--json"], {
       cwd: packageFolder,
       encoding: "utf8",
       shell: true,
     }),
   );
-
-  if (!Array.isArray(report)) return [];
-
-  const packed: unknown = report[0];
-
-  if (typeof packed !== "object" || packed === null || !("files" in packed)) {
-    return [];
-  }
-
-  return Array.isArray(packed.files) ? packed.files.flatMap(pathOf) : [];
 }
 
 test("the published package carries its licence", () => {
-  expect(listPublishedFiles()).toContain("LICENSE");
+  expect(readPackReport()).toHaveProperty(
+    [0, "files"],
+    expect.arrayContaining([expect.objectContaining({ path: "LICENSE" })]),
+  );
+});
+
+test("the package's licence is the repository's licence", () => {
+  const readLicence = (folder: string) =>
+    readFileSync(path.join(folder, "LICENSE"), "utf8");
+
+  expect(readLicence(packageFolder)).toBe(readLicence(repositoryRoot));
 });
