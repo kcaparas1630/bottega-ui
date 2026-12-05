@@ -200,6 +200,8 @@ test("a dialog speaks the language it is given", async () => {
 });
 
 test("an open dialog passes an accessibility scan", async () => {
+  await commands.emulateMotionPreference("reduce");
+
   const { default: axe } = await import("axe-core");
   const screen = await render(<RenameAddress />);
 
