@@ -85,9 +85,7 @@ export function SheetBehaviour({
     <Drawer.Root
       open={open}
       defaultOpen={defaultOpen}
-      onOpenChange={(isOpen) => {
-        onOpenChange?.(isOpen);
-      }}
+      onOpenChange={onOpenChange}
       swipeDirection={wide ? swipeAway : "down"}
     >
       <Drawer.Trigger render={trigger} />
