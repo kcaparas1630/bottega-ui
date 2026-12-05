@@ -11,15 +11,17 @@ const apron = (
   </div>
 );
 
+const details: TabsTab = { value: "details", label: "Details", panel: apron };
+
 const apronTabs: TabsTab[] = [
-  { value: "details", label: "Details", panel: apron },
+  details,
   { value: "sizing", label: "Sizing", panel: <p>One size, adjustable.</p> },
   { value: "delivery", label: "Delivery", panel: <p>Leaves the same day.</p> },
   { value: "reviews", label: "Reviews (12)", panel: <p>Twelve reviews.</p> },
 ];
 
 const phoneTabs: TabsTab[] = [
-  apronTabs[0] ?? { value: "", label: "", panel: null },
+  details,
   { value: "sizing", label: "Sizing", panel: null },
   { value: "gift-wrap", label: "Gift wrap", panel: null, disabled: true },
   { value: "delivery", label: "Delivery", panel: null },

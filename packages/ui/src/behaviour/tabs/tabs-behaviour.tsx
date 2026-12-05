@@ -28,41 +28,41 @@ export type TabsBehaviourProperties = {
   classNames?: TabsClassNames | undefined;
 };
 
-type Continues = { start: boolean; end: boolean };
+type OverflowEdges = { start: boolean; end: boolean };
 
-function useContinues(list: React.RefObject<HTMLDivElement | null>) {
-  const [continues, setContinues] = useState<Continues>({
+function useOverflowEdges(list: React.RefObject<HTMLDivElement | null>) {
+  const [edges, setEdges] = useState<OverflowEdges>({
     start: false,
     end: false,
   });
 
   useEffect(() => {
-    const row = list.current;
+    const tabList = list.current;
 
-    if (row === null) {
+    if (tabList === null) {
       return;
     }
 
     const measure = () => {
-      const scrolled = Math.abs(row.scrollLeft);
-      const room = row.scrollWidth - row.clientWidth;
+      const scrolled = Math.abs(tabList.scrollLeft);
+      const room = tabList.scrollWidth - tabList.clientWidth;
 
-      setContinues({ start: scrolled > 1, end: room - scrolled > 1 });
+      setEdges({ start: scrolled > 1, end: room - scrolled > 1 });
     };
 
     const resizes = new ResizeObserver(measure);
 
     measure();
-    row.addEventListener("scroll", measure, { passive: true });
-    resizes.observe(row);
+    tabList.addEventListener("scroll", measure, { passive: true });
+    resizes.observe(tabList);
 
     return () => {
-      row.removeEventListener("scroll", measure);
+      tabList.removeEventListener("scroll", measure);
       resizes.disconnect();
     };
   }, [list]);
 
-  return continues;
+  return edges;
 }
 
 export function TabsBehaviour({
@@ -74,7 +74,7 @@ export function TabsBehaviour({
   classNames = {},
 }: TabsBehaviourProperties) {
   const list = useRef<HTMLDivElement>(null);
-  const continues = useContinues(list);
+  const overflow = useOverflowEdges(list);
   const firstEnabled = tabs.find((tab) => tab.disabled !== true)?.value;
 
   return (
@@ -82,9 +82,7 @@ export function TabsBehaviour({
       className={classNames.root}
       value={value}
       defaultValue={defaultValue ?? firstEnabled}
-      onValueChange={(chosen: string) => {
-        onValueChange?.(chosen);
-      }}
+      onValueChange={onValueChange}
     >
       <div className={classNames.row}>
         <Tabs.List
@@ -92,8 +90,8 @@ export function TabsBehaviour({
           activateOnFocus
           aria-label={label}
           className={classNames.list}
-          data-continues-start={continues.start ? "" : undefined}
-          data-continues-end={continues.end ? "" : undefined}
+          data-continues-start={overflow.start ? "" : undefined}
+          data-continues-end={overflow.end ? "" : undefined}
         >
           {tabs.map((tab) => (
             <Tabs.Tab
@@ -105,7 +103,10 @@ export function TabsBehaviour({
               {tab.label}
             </Tabs.Tab>
           ))}
-          <Tabs.Indicator data-tabs-rule="" className={classNames.rule} />
+          <Tabs.Indicator
+            data-tabs-rule=""
+            className={`[--tabs-rule-left:var(--active-tab-left)] [--tabs-rule-width:var(--active-tab-width)] ${classNames.rule ?? ""}`}
+          />
         </Tabs.List>
       </div>
       {tabs.map((tab) => (
