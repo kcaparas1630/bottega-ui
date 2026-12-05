@@ -1,15 +1,35 @@
 import { Button as BaseButton } from "@base-ui/react/button";
-import type { ComponentProps } from "react";
+import { useRender } from "@base-ui/react/use-render";
+import type { ComponentProps, ReactElement } from "react";
 
-export type ButtonBehaviourProperties = ComponentProps<"button"> & {
+type NativeButtonProperties = ComponentProps<"button"> & {
   loading?: boolean | undefined;
 };
 
-export function ButtonBehaviour({
+type LinkButtonProperties = Omit<ComponentProps<"a">, "type"> & {
+  render: ReactElement;
+  loading?: undefined;
+  disabled?: undefined;
+};
+
+export type ButtonBehaviourProperties =
+  NativeButtonProperties | LinkButtonProperties;
+
+export function isLinkButton(
+  properties: ButtonBehaviourProperties,
+): properties is LinkButtonProperties {
+  return "render" in properties;
+}
+
+function LinkBehaviour({ render, ...properties }: LinkButtonProperties) {
+  return useRender({ render, props: properties });
+}
+
+function NativeButtonBehaviour({
   loading = false,
   disabled = false,
   ...properties
-}: ButtonBehaviourProperties) {
+}: NativeButtonProperties) {
   const ignoresPresses = disabled || loading;
 
   return (
@@ -22,4 +42,10 @@ export function ButtonBehaviour({
       data-loading={loading ? "" : undefined}
     />
   );
+}
+
+export function ButtonBehaviour(properties: ButtonBehaviourProperties) {
+  if (isLinkButton(properties)) return <LinkBehaviour {...properties} />;
+
+  return <NativeButtonBehaviour {...properties} />;
 }

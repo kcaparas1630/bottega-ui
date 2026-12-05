@@ -1,21 +1,45 @@
 import {
   ButtonBehaviour,
   type ButtonBehaviourProperties,
+  isLinkButton,
 } from "bottega-ui/behaviour";
 import { mergeClasses } from "bottega-ui/tokens";
+import type { ReactElement } from "react";
 
 export const buttonVariants = ["quiet", "primary", "destructive"] as const;
 
 export type ButtonVariant = (typeof buttonVariants)[number];
 
-export type ButtonProperties = ButtonBehaviourProperties &
-  (
-    | {
-        variant?: "primary" | "quiet" | undefined;
-        forward?: boolean | undefined;
-      }
-    | { variant: "destructive"; forward?: false | undefined }
-  );
+type ButtonStyle<Variant extends ButtonVariant> = [Variant] extends [
+  "destructive",
+]
+  ? { variant: "destructive"; forward?: false | undefined }
+  : { variant?: Variant | undefined; forward?: boolean | undefined };
+
+type LinkBehaviour = Extract<
+  ButtonBehaviourProperties,
+  { render: ReactElement }
+>;
+
+type NativeBehaviour = Exclude<
+  ButtonBehaviourProperties,
+  { render: ReactElement }
+>;
+
+type LinkProperties = LinkBehaviour & {
+  variant?: ButtonVariant | undefined;
+  forward?: boolean | undefined;
+};
+
+type NativeProperties = NativeBehaviour & {
+  variant?: ButtonVariant | undefined;
+  forward?: boolean | undefined;
+};
+
+export type ButtonProperties<Variant extends ButtonVariant = ButtonVariant> = (
+  NativeBehaviour | LinkBehaviour
+) &
+  ButtonStyle<Variant>;
 
 const shape =
   "group/button relative inline-flex min-h-12 overflow-hidden cursor-pointer items-center justify-center gap-2.5 rounded-control border-2 border-sign-ink px-[22px] py-2.5 text-center font-house text-base leading-tight font-bold transition-[background-color,color,translate] duration-(--motion-quick) ease-(--ease-settle) focus-visible:focus-ring not-data-disabled:active:translate-y-px not-data-disabled:active:duration-(--motion-depart) motion-reduce:transition-none data-loading:cursor-progress data-disabled:not-data-loading:cursor-not-allowed data-disabled:not-data-loading:border-disabled-border data-disabled:not-data-loading:bg-disabled-fill data-disabled:not-data-loading:text-timetable-grey";
@@ -60,24 +84,52 @@ function ForwardArrow() {
   );
 }
 
-export function Button({
+function LinkButton({
+  variant = "quiet",
+  forward = false,
+  className,
+  children,
+  ...link
+}: LinkProperties) {
+  return (
+    <ButtonBehaviour
+      {...link}
+      className={mergeClasses(shape, variantClasses[variant], className)}
+    >
+      {children}
+      {forward && variant !== "destructive" && <ForwardArrow />}
+    </ButtonBehaviour>
+  );
+}
+
+function NativeButton({
   variant = "quiet",
   loading = false,
   forward = false,
   className,
   children,
-  ...properties
-}: ButtonProperties) {
+  ...button
+}: NativeProperties) {
   return (
     <ButtonBehaviour
       type="button"
-      {...properties}
+      {...button}
       loading={loading}
       className={mergeClasses(shape, variantClasses[variant], className)}
     >
       {loading && <LoadingMark />}
       {children}
-      {forward && <ForwardArrow />}
+      {forward && variant !== "destructive" && <ForwardArrow />}
     </ButtonBehaviour>
+  );
+}
+
+export function Button<Variant extends ButtonVariant = "quiet">(
+  properties: ButtonProperties<Variant>,
+) {
+  return isLinkButton(properties) ? (
+    <LinkButton {...properties} />
+  ) : (
+    <NativeButton {...properties} />
   );
 }

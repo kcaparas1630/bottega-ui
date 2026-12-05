@@ -1,4 +1,8 @@
-export { ButtonBehaviour, type ButtonBehaviourProperties } from "./button";
+export {
+  ButtonBehaviour,
+  type ButtonBehaviourProperties,
+  isLinkButton,
+} from "./button";
 export {
   CarouselBehaviour,
   CarouselSlideBehaviour,

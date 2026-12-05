@@ -16,16 +16,27 @@ function readPackReport(): unknown {
   );
 }
 
+function publishedFiles(): unknown {
+  const report = readPackReport();
+  const packed: unknown = Array.isArray(report)
+    ? report[0]
+    : typeof report === "object" && report !== null
+      ? Object.values(report)[0]
+      : undefined;
+
+  return typeof packed === "object" && packed !== null && "files" in packed
+    ? packed.files
+    : [];
+}
+
 test("the published package carries its licence", () => {
-  expect(readPackReport()).toHaveProperty(
-    [0, "files"],
+  expect(publishedFiles()).toEqual(
     expect.arrayContaining([expect.objectContaining({ path: "LICENSE" })]),
   );
 });
 
 test("the published package carries each family's accessibility scan record", () => {
-  expect(readPackReport()).toHaveProperty(
-    [0, "files"],
+  expect(publishedFiles()).toEqual(
     expect.arrayContaining([
       expect.objectContaining({ path: "dist/accessibility/switch.json" }),
     ]),
