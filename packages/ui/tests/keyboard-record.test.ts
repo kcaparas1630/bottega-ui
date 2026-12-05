@@ -1,5 +1,8 @@
 import { expect, test } from "vitest";
-import { keyboardRecord } from "../src/tokens/tests/keyboard-record";
+import {
+  keyboardRecord,
+  recordAction,
+} from "../src/tokens/tests/keyboard-record";
 
 const passed = (name: string, criteria?: string[]) => ({
   name,
@@ -49,4 +52,48 @@ test("refuses a criterion outside WCAG 2.2 level A and AA", () => {
   expect(() => keyboardRecord([passed("a", ["2.1.3"])])).toThrow(
     "a declares 2.1.3, which is not a WCAG 2.2 level A or AA criterion.",
   );
+});
+
+test("leaves a record alone when only some of its tests ran under a name filter", () => {
+  expect(
+    recordAction({
+      filteredByName: true,
+      someTestSkipped: true,
+      matches: false,
+      rewrites: false,
+    }),
+  ).toBe("leave");
+});
+
+test("keeps a record that matches its tests", () => {
+  expect(
+    recordAction({
+      filteredByName: false,
+      someTestSkipped: false,
+      matches: true,
+      rewrites: false,
+    }),
+  ).toBe("leave");
+});
+
+test("rewrites a record that no longer matches only when asked to", () => {
+  expect(
+    recordAction({
+      filteredByName: false,
+      someTestSkipped: false,
+      matches: false,
+      rewrites: true,
+    }),
+  ).toBe("rewrite");
+});
+
+test("reports a record that no longer matches as stale", () => {
+  expect(
+    recordAction({
+      filteredByName: false,
+      someTestSkipped: true,
+      matches: false,
+      rewrites: false,
+    }),
+  ).toBe("stale");
 });

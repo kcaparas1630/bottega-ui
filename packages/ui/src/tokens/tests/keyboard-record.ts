@@ -40,3 +40,18 @@ export function keyboardRecord(tests: readonly RecordedTest[]) {
 
   return `${JSON.stringify({ keyboardCriteria }, null, 2)}\n`;
 }
+
+export type RecordRun = {
+  filteredByName: boolean;
+  someTestSkipped: boolean;
+  matches: boolean;
+  rewrites: boolean;
+};
+
+export function recordAction(run: RecordRun) {
+  if (run.filteredByName && run.someTestSkipped) return "leave";
+
+  if (run.matches) return "leave";
+
+  return run.rewrites ? "rewrite" : "stale";
+}

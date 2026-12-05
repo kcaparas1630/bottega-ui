@@ -1,7 +1,10 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import type { Reporter, TestModule, Vitest } from "vitest/node";
-import { keyboardRecord } from "./src/tokens/tests/keyboard-record";
+import {
+  keyboardRecord,
+  recordAction,
+} from "./src/tokens/tests/keyboard-record";
 
 const browserTestEnding = ".browser.test.tsx";
 
@@ -43,8 +46,6 @@ export default class KeyboardRecordReporter implements Reporter {
 
       if (!name) continue;
 
-      if (this.filteredByName && someTestSkipped(testModule)) continue;
-
       const record = keyboardRecord(
         [...testModule.children.allTests()].map((test) => ({
           name: test.name,
@@ -55,10 +56,16 @@ export default class KeyboardRecordReporter implements Reporter {
       const file = path.join(this.recordsFolder, `${name}.keyboard.json`);
       const committed = existsSync(file) ? readFileSync(file, "utf8") : "";
 
-      if (committed === record) continue;
+      const action = recordAction({
+        filteredByName: this.filteredByName,
+        someTestSkipped: someTestSkipped(testModule),
+        matches: committed === record,
+        rewrites: this.rewritesRecords,
+      });
 
-      if (this.rewritesRecords) writeFileSync(file, record);
-      else stale.push(name);
+      if (action === "rewrite") writeFileSync(file, record);
+
+      if (action === "stale") stale.push(name);
     }
 
     if (stale.length > 0) {
