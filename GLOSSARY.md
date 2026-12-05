@@ -117,6 +117,10 @@ _Avoid_: Call to action, CTA, next button
 The most characters a host wants in a textarea, shown as a count such as "120 of 500" under it. It is advice, not a wall: a person can type past it, the count turns red, and the host's validation decides whether the form accepts it.
 _Avoid_: Max length, counter, character cap
 
+**Sheet**:
+A panel that opens over the page from an edge: from the bottom on a phone, from the start or end side on wider screens. It is a dialog, named by its title, dismissed by its close button, Escape, a press outside or a swipe toward its edge. On a phone it carries a **grip**, the short ink bar at its top that is dragged to close it.
+_Avoid_: Drawer (Base UI's name for the part it is built on), side panel, bottom sheet
+
 **Slide**:
 One item in a carousel, such as a photo, shown one slide wide by default and named by its place, such as "2 of 4: Pocket".
 _Avoid_: Card, carousel item
