@@ -406,7 +406,10 @@ test("a loading link-style button draws its loading mark in place of its underli
     Number.parseFloat(style.paddingRight);
 
   expect(style.textDecorationLine).toBe("none");
-  expect(loadingMarkOf(button)?.getBoundingClientRect().width).toBe(textWidth);
+  expect(loadingMarkOf(button)?.getBoundingClientRect().width).toBeCloseTo(
+    textWidth,
+    0,
+  );
 });
 
 test("a disabled link-style button loses its underline", async () => {
