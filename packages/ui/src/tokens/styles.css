@@ -62,6 +62,7 @@
   --motion-arrow-depart: 3px;
   --motion-shake-reach: 6px;
   --motion-shake-settle: 4px;
+  --motion-rise: 8px;
 
   --animate-loading-travel: loading-travel var(--motion-loading-travel) linear
     infinite;
