@@ -13,4 +13,4 @@ We chose this because Tailwind's compiler is published as an ES module only, and
 ## Consequences
 
 - `bun run test` runs both: `test:tooling` (Jest) and `test:package` (Vitest).
-- Jest ignores `packages/`, and Vitest's projects include only the package.
+- Jest ignores `packages/ui/`, and Vitest's projects include only that package. ADR 0008 moved the lint rules into `packages/eslint-config/`, where Jest still runs them as tooling tests.

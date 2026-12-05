@@ -11,11 +11,11 @@
     "apps/*"
   ],
   "scripts": {
-    "build": "bun run --filter bottega-ui build",
+    "build": "bun run --filter \"*\" build",
     "fix": "prettier --write . && eslint --fix .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "lint": "eslint --max-warnings=0 .",
+    "lint": "bun run --cwd packages/eslint-config build && eslint --max-warnings=0 .",
     "typecheck": "tsc --noEmit",
     "boundaries": "depcruise --config dependency-cruiser.config.mjs .",
     "prose": "bun scripts/check-prose.ts",
@@ -25,10 +25,11 @@
     "test:screenshots": "bun scripts/run-screenshots.ts",
     "changeset": "changeset",
     "check": "bun run format:check && bun run build && bun run lint && bun run typecheck && bun run boundaries && bun run prose && bun run test",
-    "prepare": "husky"
+    "prepare": "husky && bun run --cwd packages/eslint-config build"
   },
   "devDependencies": {
     "@changesets/cli": "3.1.0",
+    "@kcaparas1630/eslint-config-bottega": "workspace:*",
     "@next/eslint-plugin-next": "16.4.6",
     "@swc/core": "1.16.22",
     "@swc/jest": "0.2.39",
@@ -39,13 +40,10 @@
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "@typescript-eslint/rule-tester": "8.74.0",
-    "@typescript-eslint/utils": "8.74.0",
     "@vitest/browser-playwright": "5.1.2",
     "axe-core": "4.14.1",
     "dependency-cruiser": "18.9.0",
     "eslint": "10.15.0",
-    "eslint-config-prettier": "10.1.8",
-    "eslint-plugin-unicorn": "80.0.0",
     "husky": "9.1.7",
     "jest": "30.5.2",
     "jiti": "2.7.0",
@@ -57,7 +55,6 @@
     "tailwindcss": "4.3.5",
     "tsdown": "0.23.7",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.74.0",
     "vitest": "5.1.2",
     "vitest-browser-react": "2.3.0"
   },
@@ -72,7 +69,7 @@
       "/\\.claude/",
       "/\\.next/",
       "/dist/",
-      "/packages/"
+      "/packages/ui/"
     ],
     "transform": {
       "^.+\\.(t|j)sx?$": [

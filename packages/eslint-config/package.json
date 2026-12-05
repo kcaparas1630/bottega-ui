@@ -1,0 +1,47 @@
+{
+  "name": "@kcaparas1630/eslint-config-bottega",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The lint rules shared by bottega-ui and the repos built with it: no comments, glossary words, strict type-checked TypeScript.",
+  "keywords": [
+    "eslint",
+    "eslintconfig",
+    "bottega-ui"
+  ],
+  "author": "kcaparas1630",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kcaparas1630/bottega-ui.git",
+    "directory": "packages/eslint-config"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "files": [
+    "dist"
+  ],
+  "main": "./dist/index.mjs",
+  "types": "./dist/index.d.mts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.mts",
+      "import": "./dist/index.mjs"
+    }
+  },
+  "scripts": {
+    "build": "tsdown",
+    "prepublishOnly": "bun run build"
+  },
+  "peerDependencies": {
+    "eslint": ">=10",
+    "typescript": ">=5"
+  },
+  "dependencies": {
+    "@typescript-eslint/utils": "8.74.0",
+    "eslint-config-prettier": "10.1.8",
+    "eslint-plugin-unicorn": "80.0.0",
+    "typescript-eslint": "8.74.0"
+  }
+}

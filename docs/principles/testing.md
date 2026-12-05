@@ -1,6 +1,6 @@
 ---
 description: Where tests go and what makes one worth keeping. Read before writing or changing a test, or before changing a component's behaviour.
-applies-to: packages/ui, eslint-rules, scripts
+applies-to: packages/ui, packages/eslint-config, scripts
 ---
 
 # Testing
