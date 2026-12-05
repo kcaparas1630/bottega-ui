@@ -25,12 +25,18 @@ describe("finding catch-all folders in the package", () => {
     );
   });
 
-  it("allows lib as a segment inside a slice", () => {
+  it("allows lib for a folder inside a slice", () => {
     expect(
       findCatchAllFolders([
         "packages/ui/src/primitives/button/magnetic/lib/a.ts",
       ]),
     ).toEqual([]);
+  });
+
+  it("reports a catch-all name whatever its case", () => {
+    expect(
+      findCatchAllFolders(["packages/ui/src/primitives/Utils/a.ts"]),
+    ).toEqual(["packages/ui/src/primitives/Utils"]);
   });
 
   it("reports each catch-all folder once", () => {

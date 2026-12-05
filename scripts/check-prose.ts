@@ -1,4 +1,4 @@
-import { execFileSync } from "node:child_process";
+import { listRepositoryFiles } from "./list-repository-files";
 
 const allowedFiles = [
   "GLOSSARY.md",
@@ -24,13 +24,7 @@ function isAllowedProse(filePath: string) {
   );
 }
 
-const repositoryFiles = execFileSync(
-  "git",
-  ["ls-files", "--cached", "--others", "--exclude-standard"],
-  { encoding: "utf8" },
-)
-  .split("\n")
-  .filter((filePath) => filePath.length > 0);
+const repositoryFiles = listRepositoryFiles();
 
 const forbiddenProse = repositoryFiles.filter(
   (filePath) =>
