@@ -1,9 +1,13 @@
-import { expect, test } from "vitest";
+import { afterEach, expect, test } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import "../../../tokens/tests/test-host.css";
 import { Button } from "../../button";
 import { Sheet } from "../index";
+
+afterEach(() => {
+  document.documentElement.dir = "";
+});
 
 const states = [
   {
@@ -35,6 +39,13 @@ const states = [
     title: "Filters",
   },
   {
+    name: "open from the start on a wide right-to-left screen",
+    width: 900,
+    height: 560,
+    side: "start",
+    title: "Menu",
+  },
+  {
     name: "its close button pressed on a wide screen",
     width: 900,
     height: 560,
@@ -53,6 +64,10 @@ const states = [
 for (const state of states) {
   test(`a sheet looks as designed when ${state.name}`, async () => {
     await page.viewport(state.width, state.height);
+
+    if (state.name.includes("right-to-left")) {
+      document.documentElement.dir = "rtl";
+    }
 
     const screen = await render(
       <div className="p-4">
