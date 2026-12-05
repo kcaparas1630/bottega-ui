@@ -90,6 +90,7 @@ test("a carousel never moves on its own", async () => {
 
 test("with reduced motion a carousel jumps between slides instead of scrolling smoothly", async () => {
   await commands.emulateMotionPreference("reduce");
+
   const screen = await render(<Photos />);
   const slides = screen
     .getByRole("group", { name: "1 of 3: Front" })
@@ -201,6 +202,7 @@ test("moving to the next slide sends the current stop arriving", async () => {
   await expect.poll(() => positionOf(screen)).toBe("Slide 2 of 3");
 
   const currentStop = screen.container.querySelector("[data-state='current']");
+
   await expect
     .poll(() => currentStop?.getAnimations().length ?? 0)
     .toBeGreaterThan(0);

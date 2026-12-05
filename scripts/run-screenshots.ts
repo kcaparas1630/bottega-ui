@@ -10,6 +10,7 @@ const pointerSignature = "version https://git-lfs";
 function startsLikeAnLfsPointer(filePath: string) {
   const start = Buffer.alloc(pointerSignature.length);
   const descriptor = openSync(path.join(repositoryRoot, filePath), "r");
+
   readSync(descriptor, start, 0, start.length, 0);
   closeSync(descriptor);
 

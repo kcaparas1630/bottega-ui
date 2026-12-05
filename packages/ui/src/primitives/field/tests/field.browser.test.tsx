@@ -121,6 +121,7 @@ test("a failed submit shakes the invalid input, and every further failed submit 
 
 test("a failed submit does not shake the input when motion is reduced, but still shows the error", async () => {
   await commands.emulateMotionPreference("reduce");
+
   const screen = await render(<DeliveryForm />);
   const input = screen.getByRole("textbox", { name: "Email" });
 
@@ -191,11 +192,13 @@ test("an error that appears without a submit does not shake the input", async ()
       <TextInput defaultValue="maria@okafor" />
     </Field>,
   );
+
   await screen.rerender(
     <Field label="Email" error="Add the ending, like name@example.com">
       <TextInput defaultValue="maria@okafor" />
     </Field>,
   );
+
   const input = screen.getByRole("textbox", { name: "Email" });
 
   await expect.element(input).toHaveAttribute("aria-invalid", "true");
@@ -204,6 +207,7 @@ test("an error that appears without a submit does not shake the input", async ()
 
 test("a failed submit moves focus to the invalid input, with or without reduced motion", async () => {
   await commands.emulateMotionPreference("reduce");
+
   const screen = await render(<DeliveryForm />);
   const input = screen.getByRole("textbox", { name: "Email" });
   const submit = screen.getByRole("button", { name: "Continue to payment" });
@@ -252,6 +256,7 @@ function FormBehindPinnedActions() {
 
 test("a failed submit brings the invalid input into view clear of actions pinned to the bottom of the screen", async () => {
   await page.viewport(390, 844);
+
   const screen = await render(<FormBehindPinnedActions />);
   const input = screen.getByRole("textbox", { name: "Security code" });
   const pinnedActionsTop = window.innerHeight - pinnedActionsHeight;
@@ -270,6 +275,7 @@ test("a failed submit brings the invalid input into view clear of actions pinned
 
 test("a host that sets the field clearance to the height of its pinned actions keeps a field reached with Tab clear of them", async () => {
   await page.viewport(390, 844);
+
   const screen = await render(
     <div style={clearedForPinnedActions}>
       <FormBehindPinnedActions />
@@ -326,6 +332,7 @@ test("a field shows the done mark beside its help once a submit finds its error 
   const screen = await render(<PostcodeForm />);
   const input = screen.getByRole("textbox", { name: "Postcode" });
   const submit = screen.getByRole("button", { name: "Continue to payment" });
+
   expect(doneMarkOf(screen.container)).toBeNull();
 
   await submit.click();
@@ -353,6 +360,7 @@ test("a field whose error is cleared while its value is still wrong does not sho
 
 test("the done mark settles in without moving when motion is reduced", async () => {
   await commands.emulateMotionPreference("reduce");
+
   const screen = await render(<PostcodeForm />);
   const input = screen.getByRole("textbox", { name: "Postcode" });
   const submit = screen.getByRole("button", { name: "Continue to payment" });
@@ -464,6 +472,7 @@ test.each(["Sets the delivery cost", undefined])(
     await expect
       .poll(() => fieldHeightOf(input.element()))
       .toBeGreaterThan(heightBeforeSubmit);
+
     const heightWithoutError = fieldHeightOf(input.element());
 
     await userEvent.fill(input, "28O04");

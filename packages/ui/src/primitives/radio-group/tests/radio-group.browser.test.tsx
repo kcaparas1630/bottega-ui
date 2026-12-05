@@ -78,6 +78,7 @@ test("pressing an option's label chooses it, and the chosen value is sent with t
   const screen = await render(<DeliverySpeed />);
 
   await screen.getByText("Express").click();
+
   const form = screen.getByTestId("form").element();
 
   await expect
@@ -181,6 +182,7 @@ function nextFrame() {
 test("choosing an option settles its inner dot in, and with reduced motion shows it at once", async () => {
   for (const motion of ["no-preference", "reduce"] as const) {
     await commands.emulateMotionPreference(motion);
+
     const screen = await render(<DeliverySpeed />);
     const express = screen.getByRole("radio", { name: "Express" });
 

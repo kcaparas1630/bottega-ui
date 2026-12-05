@@ -6,14 +6,6 @@ const familyOrSliceEntry = [
   `^packages/ui/src/${componentLayers}/[^/]+/[^/]+/index\\.tsx?$`,
 ];
 
-const site = "apps/catalogue-site";
-const sliceLayers = "(?:screens|widgets|features)";
-const siteSliceRoot = `^${site}/src/(${sliceLayers}/[^/]+)/`;
-const siteSliceInternals = `^${site}/src/${sliceLayers}/[^/]+/(?!index\\.tsx?$)`;
-const siteSliceRootFile = `^${site}/src/${sliceLayers}/[^/]+/(?!index\\.tsx?$)[^/]+$`;
-const siteSliceEntryComment =
-  "A catalogue site slice is imported only through its index.ts.";
-
 const baseUi = "(^|/)node_modules/@base-ui(-components)?/";
 const animationLibraries =
   "(^|/)node_modules/(gsap|@gsap|three|@react-three|motion|framer-motion)/";
@@ -40,26 +32,6 @@ const packageLayerRules = packageLayersBottomToTop
     };
   });
 
-const siteLayersTopToBottom = [
-  "setup",
-  "screens",
-  "widgets",
-  "features",
-  "shared",
-];
-
-const siteLayerRules = siteLayersTopToBottom.slice(1).map((layer, index) => {
-  const higherLayers = siteLayersTopToBottom.slice(0, index + 1);
-
-  return {
-    name: `site-${layer}-imports-downward-only`,
-    comment: `A catalogue site layer imports only the layers below it. ${layer} may not import ${higherLayers.join(", ")}.`,
-    severity: "error",
-    from: { path: `^${site}/src/${layer}/` },
-    to: { path: `^${site}/src/(${higherLayers.join("|")})/` },
-  };
-});
-
 export default {
   forbidden: [
     {
@@ -73,7 +45,7 @@ export default {
     {
       name: "only-the-behaviour-layer-imports-base-ui",
       comment:
-        "Base UI is hidden behind the behaviour layer (ADR 0003). Nothing else, in the package or the catalogue site, imports it.",
+        "Base UI is hidden behind the behaviour layer (ADR 0003). Nothing else imports it.",
       severity: "error",
       from: { pathNot: `${packageSource}behaviour/` },
       to: { path: baseUi },
@@ -85,13 +57,6 @@ export default {
       severity: "error",
       from: { path: packageSource },
       to: { path: animationLibraries },
-    },
-    {
-      name: "package-never-imports-the-catalogue-site",
-      comment: "The package knows nothing about the apps that use it.",
-      severity: "error",
-      from: { path: "^packages/" },
-      to: { path: "^apps/" },
     },
     {
       name: "family-through-its-entry-points-from-outside",
@@ -137,55 +102,6 @@ export default {
         path: `^packages/ui/src/$1/[^/]+/`,
         pathNot: `^packages/ui/src/$1/$2/`,
       },
-    },
-    {
-      name: "site-reaches-the-package-only-by-its-name",
-      comment:
-        "The catalogue site imports the package as a host app does, through bottega-ui, never through a path into packages/.",
-      severity: "error",
-      from: { path: `^${site}/` },
-      to: {
-        path: "^packages/",
-        dependencyTypes: ["local", "aliased-tsconfig"],
-      },
-    },
-    {
-      name: "site-app-imports-only-setup-and-screens",
-      comment:
-        "Files under app/ re-export routes from the setup and screens layers only.",
-      severity: "error",
-      from: { path: `^${site}/app/` },
-      to: { path: `^${site}/src/(?!setup/|screens/)` },
-    },
-    ...siteLayerRules,
-    {
-      name: "site-slice-through-index-from-outside-slices",
-      comment: siteSliceEntryComment,
-      severity: "error",
-      from: { pathNot: siteSliceRoot },
-      to: { path: siteSliceInternals },
-    },
-    {
-      name: "site-slice-through-index-from-other-slices",
-      comment: siteSliceEntryComment,
-      severity: "error",
-      from: { path: siteSliceRoot },
-      to: { path: siteSliceInternals, pathNot: `^${site}/src/$1/` },
-    },
-    {
-      name: "site-slice-root-holds-only-its-index",
-      comment:
-        "A catalogue site slice keeps its files in segments (ui/, model/, lib/). Only index.ts sits at its root.",
-      severity: "error",
-      from: {},
-      to: { path: siteSliceRootFile },
-    },
-    {
-      name: "site-slice-never-imports-a-sibling",
-      comment: "A slice never imports another slice on its own layer.",
-      severity: "error",
-      from: { path: `^${site}/src/(screens|widgets|features)/([^/]+)/` },
-      to: { path: `^${site}/src/$1/`, pathNot: `^${site}/src/$1/$2/` },
     },
   ],
   options: {

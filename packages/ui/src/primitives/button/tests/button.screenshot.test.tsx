@@ -43,6 +43,7 @@ for (const variant of buttonVariants) {
           </Button>
         </div>,
       );
+
       await state.reach?.(screen.getByRole("button"));
 
       await expect

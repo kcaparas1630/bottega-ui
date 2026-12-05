@@ -1,8 +1,8 @@
 import path from "node:path";
 import { RuleTester } from "@typescript-eslint/rule-tester";
-import { noAvoidedGlossaryWords } from "../no-avoided-glossary-words";
+import { noAvoidedGlossaryWords } from "../src/no-avoided-glossary-words";
 
-const root = path.resolve("packages/ui/src");
+const root = path.resolve("src");
 const options: [{ terms: string[] }] = [
   { terms: ["consumer", "client app", "kit"] },
 ];

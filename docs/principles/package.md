@@ -5,7 +5,7 @@ applies-to: packages/ui
 
 # Package
 
-Only rules that need a reviewer's judgment are written here. Layer order, sibling slices, cycles, the Base UI boundary and the ban on animation libraries are enforced by dependency-cruiser and are not repeated.
+Only rules that need a reviewer's judgment are written here. Layer order, sibling slices, cycles, the Base UI boundary and the ban on animation libraries are enforced by dependency-cruiser, and catch-all folder names by `bun run folder-names`. None of them is repeated.
 
 ## The behaviour layer is deep
 

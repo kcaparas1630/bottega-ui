@@ -1,0 +1,41 @@
+name: Code review
+
+on:
+  pull_request:
+    types: [opened, synchronize, ready_for_review, reopened]
+
+concurrency:
+  group: code-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  review:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+      - uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          prompt: |
+            REPO: ${{ github.repository }}
+            PR NUMBER: ${{ github.event.pull_request.number }}
+
+            Review this pull request on two separate axes. The pull request's branch is checked out in the working directory. Read the diff with `gh pr diff` and the pull request's body with `gh pr view`; a rule can apply to either.
+
+            ## Standards
+            Read AGENTS.md and every file it links. Report every place the diff breaks a rule written there, citing the file and the rule. Skip anything lint, Prettier, dependency-cruiser or the repo's check scripts already enforce.
+
+            ## Spec
+            Find the issue the pull request closes (its body says "Closes #N") and read it with `gh issue view`. Report what the issue asks for that is missing or partial, what the diff does that was not asked for, and what looks done but wrong. Quote the issue for each finding. If no issue is linked, say so under this heading.
+
+            Keep the two axes apart: do not merge or rerank their findings. Post one top-level comment with `gh pr comment` that has a "## Standards" and a "## Spec" section, each listing its findings or "None.", and ends with one line counting the findings on each axis. Use the inline comment tool only for a finding tied to one line. Only post GitHub comments; do not reply with review text as a message.
+          claude_args: |
+            --allowedTools "Read,Glob,Grep,mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*),Bash(gh issue view:*)"

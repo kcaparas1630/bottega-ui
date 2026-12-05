@@ -1,5 +1,5 @@
 import { RuleTester } from "@typescript-eslint/rule-tester";
-import { noComments } from "../no-comments";
+import { noComments } from "../src/no-comments";
 
 const ruleTester = new RuleTester();
 
