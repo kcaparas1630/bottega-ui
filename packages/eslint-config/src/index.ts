@@ -71,6 +71,8 @@ export function defineBottegaConfig({
           "error",
           { blankLine: "always", prev: "*", next: "return" },
           { blankLine: "always", prev: "block-like", next: "*" },
+          { blankLine: "always", prev: ["const", "let"], next: "expression" },
+          { blankLine: "always", prev: "expression", next: ["const", "let"] },
         ],
         "unicorn/name-replacements": "error",
         "unicorn/filename-case": ["error", { case: "kebabCase" }],

@@ -162,6 +162,7 @@ test("a forward button carries an arrow that assistive technology does not read,
   const arrow = arrowOf(button.element());
 
   await document.fonts.ready;
+
   const atRest = leftEdgeOf(arrow);
 
   expect(arrow.closest("[aria-hidden='true']")).not.toBeNull();
@@ -172,6 +173,7 @@ test("a forward button carries an arrow that assistive technology does not read,
 
 test("a forward button's arrow stays still when motion is reduced", async () => {
   await commands.emulateMotionPreference("reduce");
+
   const screen = await render(
     <Button variant="primary" forward>
       Continue to payment
@@ -179,7 +181,9 @@ test("a forward button's arrow stays still when motion is reduced", async () => 
   );
   const button = screen.getByRole("button", { name: "Continue to payment" });
   const arrow = arrowOf(button.element());
+
   await document.fonts.ready;
+
   const atRest = leftEdgeOf(arrow);
 
   await userEvent.hover(button);
@@ -197,7 +201,9 @@ test("a forward button's arrow departs while the button is held down with the ke
     </div>,
   );
   const arrow = arrowOf(screen.getByRole("button").element());
+
   await document.fonts.ready;
+
   const atRest = leftEdgeOf(arrow);
 
   await userEvent.tab();
@@ -214,7 +220,9 @@ test("a disabled forward button's arrow stays still when hovered", async () => {
   );
   const button = screen.getByRole("button", { name: "Continue to payment" });
   const arrow = arrowOf(button.element());
+
   await document.fonts.ready;
+
   const atRest = leftEdgeOf(arrow);
 
   await userEvent.hover(button, { force: true });
@@ -261,6 +269,7 @@ function placeAndSizeOf(element: Element) {
 
 async function renderLoadingWithReducedMotion() {
   await commands.emulateMotionPreference("reduce");
+
   const screen = await render(
     <Button variant="primary" loading>
       Placing order

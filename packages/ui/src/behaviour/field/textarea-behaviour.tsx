@@ -130,10 +130,12 @@ function fitToText(
   const most = lineHeight * Math.max(rows, maxRows) + frame;
 
   textarea.style.height = `${String(fewest)}px`;
+
   const needed =
     textarea.scrollHeight +
     pixelsOf(style.borderTopWidth) +
     pixelsOf(style.borderBottomWidth);
+
   textarea.style.height = `${String(Math.min(Math.max(needed, fewest), most))}px`;
 }
 
@@ -208,6 +210,7 @@ export function TextareaBehaviour({
         fit();
       }
     });
+
     observer.observe(textarea);
 
     return () => {

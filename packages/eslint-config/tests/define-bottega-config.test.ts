@@ -56,12 +56,17 @@ const otherRepositoryFiles: Record<string, string> = {
   "anywhere/floating.ts":
     "export async function save() {}\nexport function submit() {\n  save();\n}\n",
   "anywhere/avoided.ts": "export const consumerName = 1;\n",
+  "anywhere/crowded.ts":
+    "export function total(values: number[]) {\n  const first = values[0];\n  console.log(first);\n  let second = values[1];\n  second += 1;\n\n  return second;\n}\n",
+  "anywhere/spaced.ts":
+    "export function total(values: number[]) {\n  const first = values[0];\n\n  console.log(first);\n\n  let second = values[1];\n\n  second += 1;\n\n  return second;\n}\n",
   "named/avoided.ts": "export const consumerName = 1;\n",
   "named/not-enforced.ts": "export const kitName = 1;\n",
 };
 
 for (const [relativePath, content] of Object.entries(otherRepositoryFiles)) {
   const filePath = path.join(otherRepository, relativePath);
+
   mkdirSync(path.dirname(filePath), { recursive: true });
   writeFileSync(filePath, content);
 }
@@ -92,12 +97,26 @@ afterAll(() => {
 describe("the shared lint config, extended by another repository", () => {
   it("lints every file it is given", () => {
     expect(lint.stderr).not.toMatch(/error/i);
-    expect(results).toHaveLength(5);
+    expect(results).toHaveLength(7);
   });
 
   it("refuses a comment in any source file", () => {
     expect(listRulesBroken("anywhere/note.ts")).toContain(
       "bottega/no-comments",
+    );
+  });
+
+  it("refuses a const or let and an expression with no blank line between them, either way round", () => {
+    expect(
+      listRulesBroken("anywhere/crowded.ts").filter(
+        (rule) => rule === "padding-line-between-statements",
+      ),
+    ).toHaveLength(3);
+  });
+
+  it("accepts declarations and expressions separated by blank lines", () => {
+    expect(listRulesBroken("anywhere/spaced.ts")).not.toContain(
+      "padding-line-between-statements",
     );
   });
 

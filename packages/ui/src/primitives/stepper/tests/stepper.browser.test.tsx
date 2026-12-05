@@ -111,6 +111,7 @@ afterEach(async () => {
 
 test("moving to the next step sends the line travelling and the next stop arriving", async () => {
   const screen = await render(<Stepper steps={checkout} current={1} />);
+
   await afterThePageHasPainted();
 
   await screen.rerender(<Stepper steps={checkout} current={2} />);
@@ -123,7 +124,9 @@ test("moving to the next step sends the line travelling and the next stop arrivi
 
 test("moving to the next step with reduced motion changes the stepper at once, with nothing animating", async () => {
   await commands.emulateMotionPreference("reduce");
+
   const screen = await render(<Stepper steps={checkout} current={1} />);
+
   await afterThePageHasPainted();
 
   await screen.rerender(<Stepper steps={checkout} current={2} />);
@@ -202,14 +205,18 @@ function travelTimeOf(container: Element) {
 
 test("going back to an earlier step returns the line quicker than it travelled forward", async () => {
   const screen = await render(<Stepper steps={checkout} current={1} />);
+
   await afterThePageHasPainted();
   await screen.rerender(<Stepper steps={checkout} current={2} />);
+
   const forwardTime = travelTimeOf(screen.container);
+
   await expect
     .poll(() => travelTimeOf(screen.container), { timeout: 2000 })
     .toBe(0);
 
   await screen.rerender(<Stepper steps={checkout} current={1} />);
+
   const backTime = travelTimeOf(screen.container);
 
   expect(forwardTime).toBeGreaterThan(0);
@@ -220,6 +227,7 @@ test("going back to an earlier step returns the line quicker than it travelled f
 
 test("a stepper that comes back to the step it started on still sends that stop arriving", async () => {
   const screen = await render(<Stepper steps={checkout} current={1} />);
+
   await afterThePageHasPainted();
   await screen.rerender(<Stepper steps={checkout} current={0} />);
   await afterThePageHasPainted();
@@ -460,6 +468,7 @@ test("a stepper that can return makes each done stop a button named first with w
 
 test("a done stop goes back to its step when pressed with Enter or Space", async () => {
   const chosen: number[] = [];
+
   await render(
     <Stepper
       steps={checkout}

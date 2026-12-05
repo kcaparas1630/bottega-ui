@@ -96,6 +96,7 @@ function scrollTargetOf(slides: HTMLElement, slide: HTMLElement) {
 function nearestSlideTo(slides: HTMLElement) {
   let nearest = 0;
   let nearestDistance = Number.POSITIVE_INFINITY;
+
   slideElementsOf(slides).forEach((slide, index) => {
     const distance = Math.abs(
       scrollTargetOf(slides, slide) - slides.scrollLeft,
@@ -167,7 +168,9 @@ function useCarouselPosition(total: number) {
       }
 
       const reachable = lastReachableSlideOf(slides);
+
       setLast(reachable);
+
       const now = Math.min(nearestSlideTo(slides), reachable);
       if (now !== currentReference.current) {
         if (hasFollowed.current) {
@@ -187,7 +190,9 @@ function useCarouselPosition(total: number) {
     }
 
     followTheScroll();
+
     const resizing = new ResizeObserver(followTheScroll);
+
     resizing.observe(slides);
     slides.addEventListener("scroll", followTheScroll, { passive: true });
     slides.addEventListener("scrollend", settle);

@@ -87,6 +87,7 @@ test("a checked checkbox sends its name and value with its form", async () => {
   );
 
   await screen.getByText("Gift wrap").click();
+
   const form = screen.getByTestId("form").element();
 
   expect(
@@ -132,6 +133,7 @@ test("a checkbox that starts checked shows its done mark at once, without motion
 
 test("checking a checkbox with reduced motion shows the done mark at once", async () => {
   await commands.emulateMotionPreference("reduce");
+
   const screen = await render(<Checkbox label="Gift wrap" />);
   const checkbox = screen.getByRole("checkbox", { name: "Gift wrap" });
 

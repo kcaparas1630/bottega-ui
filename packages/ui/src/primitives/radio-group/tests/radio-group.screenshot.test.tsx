@@ -69,6 +69,7 @@ for (const state of states) {
 
     if (state.hover) {
       const radio = screen.getByRole("radio", { name: state.hover });
+
       await userEvent.hover(radio);
       await expect.poll(() => radio.element().getAnimations().length).toBe(0);
     }
