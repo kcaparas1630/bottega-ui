@@ -4,7 +4,12 @@ import {
 } from "bottega-ui/behaviour";
 import { mergeClasses } from "bottega-ui/tokens";
 
-export const buttonVariants = ["quiet", "primary", "destructive"] as const;
+export const buttonVariants = [
+  "quiet",
+  "primary",
+  "destructive",
+  "link",
+] as const;
 
 export type ButtonVariant = (typeof buttonVariants)[number];
 
@@ -14,7 +19,7 @@ export type ButtonProperties = ButtonBehaviourProperties &
         variant?: "primary" | "quiet" | undefined;
         forward?: boolean | undefined;
       }
-    | { variant: "destructive"; forward?: false | undefined }
+    | { variant: "destructive" | "link"; forward?: false | undefined }
   );
 
 const shape =
@@ -27,6 +32,7 @@ const variantClasses: Record<ButtonVariant, string> = {
     "bg-panel-white text-sign-ink not-data-disabled:hover:bg-stone-ground not-data-disabled:active:bg-sign-ink not-data-disabled:active:text-panel-white",
   destructive:
     "bg-signal-red text-panel-white not-data-disabled:hover:bg-signal-red-deep not-data-disabled:active:bg-sign-ink",
+  link: "-mx-1 min-h-6 justify-start transition-[text-decoration-thickness,color,translate] overflow-visible border-0 bg-transparent px-1 py-1 text-left align-baseline [&>[data-loading-mark]]:inset-x-1 [&>[data-loading-mark]]:bottom-0.5 text-sign-ink underline decoration-2 underline-offset-[5px] not-data-disabled:hover:decoration-4 not-data-disabled:active:decoration-4 data-loading:no-underline data-disabled:not-data-loading:bg-transparent data-disabled:no-underline",
 };
 
 function LoadingMark() {

@@ -358,7 +358,7 @@ test(
   },
 );
 
-test("a link button carries the forward arrow, which assistive technology does not read", async () => {
+test("a button rendered as a link carries the forward arrow, which assistive technology does not read", async () => {
   const screen = await render(
     <Button variant="primary" forward render={<a href="#placed" />}>
       Get started
@@ -373,4 +373,55 @@ test("a link button carries the forward arrow, which assistive technology does n
       .querySelector("[data-forward-arrow]")
       ?.getAttribute("aria-hidden"),
   ).toBe("true");
+});
+
+test("a link-style button sits at the height of its text, so it reads inside a sentence", async () => {
+  const screen = await render(
+    <p>
+      Didn&apos;t get it? <Button variant="link">Resend code</Button>
+    </p>,
+  );
+
+  const height = screen
+    .getByRole("button", { name: "Resend code" })
+    .element()
+    .getBoundingClientRect().height;
+
+  expect(height).toBeGreaterThanOrEqual(24);
+  expect(height).toBeLessThan(32);
+});
+
+test("a loading link-style button draws its loading mark in place of its underline", async () => {
+  const screen = await render(
+    <Button variant="link" loading>
+      Sending code
+    </Button>,
+  );
+
+  const button = screen.getByRole("button", { name: "Sending code" }).element();
+  const style = getComputedStyle(button);
+  const textWidth =
+    button.getBoundingClientRect().width -
+    Number.parseFloat(style.paddingLeft) -
+    Number.parseFloat(style.paddingRight);
+
+  expect(style.textDecorationLine).toBe("none");
+  expect(loadingMarkOf(button)?.getBoundingClientRect().width).toBeCloseTo(
+    textWidth,
+    0,
+  );
+});
+
+test("a disabled link-style button loses its underline", async () => {
+  const screen = await render(
+    <Button variant="link" disabled>
+      Show more
+    </Button>,
+  );
+
+  expect(
+    getComputedStyle(
+      screen.getByRole("button", { name: "Show more" }).element(),
+    ).textDecorationLine,
+  ).toBe("none");
 });
