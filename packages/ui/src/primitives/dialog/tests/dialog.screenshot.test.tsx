@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 import { expect, test } from "vitest";
-import { page, userEvent } from "vitest/browser";
+import { commands, page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import "../../../tokens/tests/test-host.css";
 import { Button } from "../../button";
@@ -116,6 +116,7 @@ const states: {
 for (const state of states) {
   test(`a dialog looks as designed when ${state.name}`, async () => {
     await page.viewport(state.screen.width, state.screen.height);
+    await commands.emulateMotionPreference("reduce");
     await userEvent.hover(page.elementLocator(document.body), {
       position: { x: 1, y: 1 },
     });
