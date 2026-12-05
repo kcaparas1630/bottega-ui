@@ -37,6 +37,7 @@ Read these before writing code. They are the only prose in this repo; everything
 - An epic's branch merges to `main` when all of its sub-issues are done.
 - A fix to work in an open pull request is a commit on that pull request's branch, not a new issue.
 - Tickets are built with `/implement`. The session that orchestrates the work runs its code review, since an agent it starts cannot start reviewers of its own.
+- CI also reviews every pull request on the same two axes, Standards and Spec, and posts the review as a comment.
 - Agents open pull requests and never merge them.
 - Experiments live on the `prototype` branch, which is never merged to `main`. Nothing on it is evidence that a rule here has been met.
 
