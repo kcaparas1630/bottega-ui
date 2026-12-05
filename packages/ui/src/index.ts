@@ -39,6 +39,7 @@ export {
   type ListProperties,
   type ListRowProperties,
 } from "./primitives/list";
+export { Prose, type ProseProperties } from "./primitives/prose";
 export {
   Radio,
   RadioGroup,

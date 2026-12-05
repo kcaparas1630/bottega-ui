@@ -117,6 +117,10 @@ _Avoid_: Call to action, CTA, next button
 The most characters a host wants in a textarea, shown as a count such as "120 of 500" under it. It is advice, not a wall: a person can type past it, the count turns red, and the host's validation decides whether the form accepts it.
 _Avoid_: Max length, counter, character cap
 
+**Prose**:
+Long text a host writes or renders from Markdown, such as an article or a help page: headings, paragraphs, lists, links, inline code and block quotes styled for reading. A paragraph straight after the first heading is the **lede**, set larger in grey.
+_Avoid_: Typography plugin, rich text, article styles
+
 **Sheet**:
 A panel that opens over the page from an edge: from the bottom on a phone, from the start or end side on wider screens. It is a dialog, named by its title, dismissed by its close button, Escape, a press outside or a swipe toward its edge. On a phone it carries a **grip**, the short ink bar at its top that is dragged to close it.
 _Avoid_: Drawer (Base UI's name for the part it is built on), side panel, bottom sheet
