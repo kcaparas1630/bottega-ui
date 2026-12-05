@@ -65,7 +65,7 @@ The single visual and motion character every styled component shares.
 _Avoid_: Theme (that is what a host app sets through tokens), world, look
 
 **AI slop**:
-UI made of defaults nobody chose.
+A look, words or page structure made of defaults nobody chose. The test: could it appear unchanged on another product's page?
 _Avoid_: Generic, templated, boring
 
 **Release gate**:
