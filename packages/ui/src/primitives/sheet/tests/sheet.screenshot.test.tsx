@@ -35,6 +35,13 @@ const states = [
     title: "Filters",
   },
   {
+    name: "its close button pressed on a wide screen",
+    width: 900,
+    height: 560,
+    side: "start",
+    title: "Menu",
+  },
+  {
     name: "its close button hovered on a wide screen",
     width: 900,
     height: 560,
@@ -77,6 +84,10 @@ for (const state of states) {
 
     if (state.name.includes("hovered")) {
       await userEvent.hover(screen.getByRole("button", { name: "Close" }));
+    }
+
+    if (state.name.includes("pressed")) {
+      await userEvent.keyboard("[Space>]");
     }
 
     await expect(page.elementLocator(document.body)).toMatchScreenshot(
