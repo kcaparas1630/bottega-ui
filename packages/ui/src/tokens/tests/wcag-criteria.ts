@@ -5,7 +5,7 @@ type ScanResults = {
   incomplete: readonly Rule[];
 };
 
-const wcag22LevelAAndAA = new Set([
+export const wcag22LevelAAndAA = new Set([
   "1.1.1",
   "1.2.1",
   "1.2.2",
@@ -91,7 +91,7 @@ function criteriaOf(rules: readonly Rule[]) {
   );
 }
 
-function inWcagOrder(first: string, second: string) {
+export function inWcagOrder(first: string, second: string) {
   return first.localeCompare(second, "en", { numeric: true });
 }
 

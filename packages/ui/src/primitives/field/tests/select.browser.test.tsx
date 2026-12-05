@@ -53,62 +53,74 @@ test("a select in a field is named by the field's label, described by its help, 
   await expect.element(trigger).toHaveTextContent("Choose a city");
 });
 
-test("the keyboard opens a select, reaches a disabled option without choosing it, chooses with Enter and returns focus to the trigger", async () => {
-  const chosen: (string | null)[] = [];
-  const screen = await render(
-    <CityField onChoose={(city) => chosen.push(city)} />,
-  );
-  const trigger = screen.getByRole("combobox", { name: "City" });
+test(
+  "the keyboard opens a select, reaches a disabled option without choosing it, chooses with Enter and returns focus to the trigger",
+  { meta: { criteria: ["2.1.1", "2.4.3"] } },
+  async () => {
+    const chosen: (string | null)[] = [];
+    const screen = await render(
+      <CityField onChoose={(city) => chosen.push(city)} />,
+    );
+    const trigger = screen.getByRole("combobox", { name: "City" });
 
-  await userEvent.tab();
-  await userEvent.keyboard("{ArrowDown}");
-  await expect.element(screen.getByRole("listbox")).toBeVisible();
-  await userEvent.keyboard("{End}");
-  await userEvent.keyboard("{ArrowUp}");
-  await expect
-    .element(screen.getByRole("option", { name: "Bilbao" }))
-    .toHaveFocus();
-  await userEvent.keyboard("{Enter}");
-  await expect.element(screen.getByRole("listbox")).toBeVisible();
-  await userEvent.keyboard("{ArrowUp}");
-  await expect
-    .element(screen.getByRole("option", { name: "Valencia" }))
-    .toHaveFocus();
-  await userEvent.keyboard("{Enter}");
+    await userEvent.tab();
+    await userEvent.keyboard("{ArrowDown}");
+    await expect.element(screen.getByRole("listbox")).toBeVisible();
+    await userEvent.keyboard("{End}");
+    await userEvent.keyboard("{ArrowUp}");
+    await expect
+      .element(screen.getByRole("option", { name: "Bilbao" }))
+      .toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    await expect.element(screen.getByRole("listbox")).toBeVisible();
+    await userEvent.keyboard("{ArrowUp}");
+    await expect
+      .element(screen.getByRole("option", { name: "Valencia" }))
+      .toHaveFocus();
+    await userEvent.keyboard("{Enter}");
 
-  await expect.element(screen.getByRole("listbox")).not.toBeInTheDocument();
-  await expect.element(trigger).toHaveFocus();
-  await expect.element(trigger).toHaveTextContent("Valencia");
-  expect(chosen).toEqual(["valencia"]);
-});
+    await expect.element(screen.getByRole("listbox")).not.toBeInTheDocument();
+    await expect.element(trigger).toHaveFocus();
+    await expect.element(trigger).toHaveTextContent("Valencia");
+    expect(chosen).toEqual(["valencia"]);
+  },
+);
 
-test("Escape closes a select without choosing", async () => {
-  const choose = vi.fn();
-  const screen = await render(<CityField onChoose={choose} />);
+test(
+  "Escape closes a select without choosing",
+  { meta: { criteria: ["2.1.1"] } },
+  async () => {
+    const choose = vi.fn();
+    const screen = await render(<CityField onChoose={choose} />);
 
-  await userEvent.tab();
-  await userEvent.keyboard("{ArrowDown}");
-  await userEvent.keyboard("{ArrowDown}");
-  await userEvent.keyboard("{Escape}");
+    await userEvent.tab();
+    await userEvent.keyboard("{ArrowDown}");
+    await userEvent.keyboard("{ArrowDown}");
+    await userEvent.keyboard("{Escape}");
 
-  await expect.element(screen.getByRole("listbox")).not.toBeInTheDocument();
-  await expect
-    .element(screen.getByRole("combobox", { name: "City" }))
-    .toHaveTextContent("Choose a city");
-  expect(choose).not.toHaveBeenCalled();
-});
+    await expect.element(screen.getByRole("listbox")).not.toBeInTheDocument();
+    await expect
+      .element(screen.getByRole("combobox", { name: "City" }))
+      .toHaveTextContent("Choose a city");
+    expect(choose).not.toHaveBeenCalled();
+  },
+);
 
-test("typing a city's first letters in an open select moves to it", async () => {
-  const screen = await render(<CityField />);
+test(
+  "typing a city's first letters in an open select moves to it",
+  { meta: { criteria: ["2.1.1"] } },
+  async () => {
+    const screen = await render(<CityField />);
 
-  await userEvent.tab();
-  await userEvent.keyboard("{ArrowDown}");
-  await userEvent.keyboard("za");
+    await userEvent.tab();
+    await userEvent.keyboard("{ArrowDown}");
+    await userEvent.keyboard("za");
 
-  await expect
-    .element(screen.getByRole("option", { name: "Zaragoza" }))
-    .toHaveFocus();
-});
+    await expect
+      .element(screen.getByRole("option", { name: "Zaragoza" }))
+      .toHaveFocus();
+  },
+);
 
 test("the chosen option is marked selected and carries the done mark, and its value goes with the form", async () => {
   const screen = await render(<CityField />);
@@ -139,16 +151,20 @@ test("a select in a field with an error is invalid and described by the error", 
     .toHaveAccessibleDescription(/Choose the city to deliver to/);
 });
 
-test("a select in a disabled field is skipped by Tab and does not open", async () => {
-  const screen = await render(<CityField disabled />);
+test(
+  "a select in a disabled field is skipped by Tab and does not open",
+  { meta: { criteria: ["2.4.3"] } },
+  async () => {
+    const screen = await render(<CityField disabled />);
 
-  await userEvent.tab();
-  await expect
-    .element(screen.getByRole("button", { name: "Continue" }))
-    .toHaveFocus();
-  await screen.getByRole("combobox", { name: "City" }).click({ force: true });
-  await expect.element(screen.getByRole("listbox")).not.toBeInTheDocument();
-});
+    await userEvent.tab();
+    await expect
+      .element(screen.getByRole("button", { name: "Continue" }))
+      .toHaveFocus();
+    await screen.getByRole("combobox", { name: "City" }).click({ force: true });
+    await expect.element(screen.getByRole("listbox")).not.toBeInTheDocument();
+  },
+);
 
 test("every state of the select passes an accessibility scan, open and closed", async () => {
   const { default: axe } = await import("axe-core");

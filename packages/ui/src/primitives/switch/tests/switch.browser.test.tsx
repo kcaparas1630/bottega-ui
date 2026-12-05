@@ -10,24 +10,28 @@ afterEach(async () => {
   await commands.emulateMotionPreference("no-preference");
 });
 
-test("a switch is named by its label, and Space or Enter switches it at once", async () => {
-  const change = vi.fn();
-  const screen = await render(
-    <Switch label="Delivery updates by text" onCheckedChange={change} />,
-  );
-  const control = screen.getByRole("switch", {
-    name: "Delivery updates by text",
-  });
+test(
+  "a switch is named by its label, and Space or Enter switches it at once",
+  { meta: { criteria: ["2.1.1"] } },
+  async () => {
+    const change = vi.fn();
+    const screen = await render(
+      <Switch label="Delivery updates by text" onCheckedChange={change} />,
+    );
+    const control = screen.getByRole("switch", {
+      name: "Delivery updates by text",
+    });
 
-  await userEvent.tab();
-  await expect.element(control).toHaveFocus();
-  await userEvent.keyboard(" ");
-  await expect.element(control).toBeChecked();
-  await userEvent.keyboard("{Enter}");
-  await expect.element(control).not.toBeChecked();
+    await userEvent.tab();
+    await expect.element(control).toHaveFocus();
+    await userEvent.keyboard(" ");
+    await expect.element(control).toBeChecked();
+    await userEvent.keyboard("{Enter}");
+    await expect.element(control).not.toBeChecked();
 
-  expect(change.mock.calls).toEqual([[true], [false]]);
-});
+    expect(change.mock.calls).toEqual([[true], [false]]);
+  },
+);
 
 test("pressing a switch's label switches it, and its help describes it", async () => {
   const screen = await render(
@@ -45,21 +49,25 @@ test("pressing a switch's label switches it, and its help describes it", async (
     .toHaveAccessibleDescription("We send one text a day");
 });
 
-test("a disabled switch is skipped by Tab and cannot be switched", async () => {
-  const screen = await render(
-    <>
-      <Switch label="Delivery updates by text" disabled />
-      <button type="button">Save</button>
-    </>,
-  );
+test(
+  "a disabled switch is skipped by Tab and cannot be switched",
+  { meta: { criteria: ["2.4.3"] } },
+  async () => {
+    const screen = await render(
+      <>
+        <Switch label="Delivery updates by text" disabled />
+        <button type="button">Save</button>
+      </>,
+    );
 
-  await userEvent.tab();
-  await expect
-    .element(screen.getByRole("button", { name: "Save" }))
-    .toHaveFocus();
-  await screen.getByText("Delivery updates by text").click({ force: true });
-  await expect.element(screen.getByRole("switch")).not.toBeChecked();
-});
+    await userEvent.tab();
+    await expect
+      .element(screen.getByRole("button", { name: "Save" }))
+      .toHaveFocus();
+    await screen.getByText("Delivery updates by text").click({ force: true });
+    await expect.element(screen.getByRole("switch")).not.toBeChecked();
+  },
+);
 
 test("a switch that is off sends nothing with its form", async () => {
   const screen = await render(

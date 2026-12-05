@@ -1,0 +1,10 @@
+{
+  "keyboardCriteria": {
+    "2.1.1": [
+      "a switch is named by its label, and Space or Enter switches it at once"
+    ],
+    "2.4.3": [
+      "a disabled switch is skipped by Tab and cannot be switched"
+    ]
+  }
+}

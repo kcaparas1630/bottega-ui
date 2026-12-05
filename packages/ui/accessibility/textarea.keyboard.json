@@ -1,0 +1,11 @@
+{
+  "keyboardCriteria": {
+    "2.1.2": [
+      "Tab moves focus into a textarea and Shift+Tab moves it back out"
+    ],
+    "2.4.3": [
+      "a textarea in a disabled field is skipped by Tab and cannot be typed into",
+      "Tab moves focus into a textarea and Shift+Tab moves it back out"
+    ]
+  }
+}
