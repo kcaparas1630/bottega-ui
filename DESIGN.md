@@ -99,7 +99,7 @@ The face is provisional. It was chosen in the sketch because the system needs we
 
 ## Layout
 
-Density is comfortable. Controls are 48px tall, which keeps every target above 44px. A 42px size appeared in the sketch's states panel; whether the system has a compact density is `[to be resolved during implementation]`.
+Density is comfortable. Controls are 48px tall, which keeps every target above 44px. The one exception is Button's link variant, which sits at the height of its text (at least 24px, inside WCAG 2.2's 24px target size) so it can stand in a sentence. A 42px size appeared in the sketch's states panel; whether the system has a compact density is `[to be resolved during implementation]`.
 
 A sequence runs along its line, and the content it governs sits below it. Help text and messages sit under their control. A form stays compact until its first submit; from then on each field keeps its message row whether or not it has content, so correcting one never moves the fields below it.
 
@@ -143,7 +143,7 @@ How each family carries the house language when it has no sequence for the line 
 
 ### Each family
 
-- **Button.** The forward action carries an arrow in its label's colour that departs `--motion-arrow-depart` (3px) on hover and press and returns quicker than it left; a destructive button never carries it. Quiet hover sinks to Stone Ground; pressed is ink for every variant. A loading button keeps its resting fill and shows a loading mark: a short segment travelling along a faint groove at its bottom, still and full width under reduced motion.
+- **Button.** The forward action carries an arrow in its label's colour that departs `--motion-arrow-depart` (3px) on hover and press and returns quicker than it left; a destructive button never carries it. Quiet hover sinks to Stone Ground; pressed is ink for every variant. A loading button keeps its resting fill and shows a loading mark: a short segment travelling along a faint groove at its bottom, still and full width under reduced motion. The link variant is a button drawn as underlined text, for actions inside or beside a sentence such as Resend code: ink at weight 700 at the height of its text, a 2px ink underline that thickens to 4px on hover and press, the house focus ring with room around the text, the loading mark in place of the underline along the text's width, and grey with no underline when disabled. It never carries the forward arrow, and it wraps left-aligned. Approved by Kent from a rendered mock (2026-12-05).
 - **Field, text input and textarea.** The label sits above at weight 700. Help text stays visible while the field is invalid; the error takes its own row below the help, and both rows are reserved so nothing shifts. When a submit finds an earlier error corrected, the done mark settles in before the help text. A field keeps `--field-stack-space` below itself, except the last in its container. The 2px ink edge is the control. A textarea is a taller text input with the same edge, focus ring and invalid state, and grows with its content up to a maximum before it scrolls.
 - **Checkbox.** A 24px square with a 2px ink edge and a 4px radius. Checked fills with ink and carries the white check, which draws in with the arrive timing. Mixed shows a white dash. The label sits to its right at weight 700; the whole row is the target.
 - **Radio group.** A circle, by convention, and the one circle allowed off a line, because a person expects it. Selected takes the double ring: an ink dot inside an ink ring with a white gap. Options stack vertically with the group's label above, like a field.
@@ -176,4 +176,4 @@ How each family carries the house language when it has no sequence for the line 
 - **Don't** use tracked capitals for labels.
 - **Don't** let the yellow header band into the package. It belongs to the catalogue site's shell; a host app decides its own shell.
 - **Don't** draw a confirmation as a white box with a full ink border, as green text, as a stripe down its side or as a yellow fill. It is a borderless panel, an ink check on a green tile and an ink sentence.
-- **Don't** show a state by fading alone. Hover, pressed and disabled each change fill or border.
+- **Don't** show a state by fading alone. Hover, pressed and disabled each change fill or border; Button's link variant, which has neither, changes its underline instead.

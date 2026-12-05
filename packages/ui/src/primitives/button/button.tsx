@@ -32,21 +32,14 @@ const variantClasses: Record<ButtonVariant, string> = {
     "bg-panel-white text-sign-ink not-data-disabled:hover:bg-stone-ground not-data-disabled:active:bg-sign-ink not-data-disabled:active:text-panel-white",
   destructive:
     "bg-signal-red text-panel-white not-data-disabled:hover:bg-signal-red-deep not-data-disabled:active:bg-sign-ink",
-  link: "-mx-1 min-h-6 justify-start overflow-visible border-0 bg-transparent px-1 py-0 text-left align-baseline text-sign-ink underline decoration-2 underline-offset-[5px] not-data-disabled:hover:decoration-4 not-data-disabled:active:decoration-4 data-loading:no-underline data-disabled:not-data-loading:bg-transparent data-disabled:no-underline",
+  link: "-mx-1 min-h-6 justify-start overflow-visible border-0 bg-transparent px-1 py-1 text-left align-baseline [&>[data-loading-mark]]:inset-x-1 [&>[data-loading-mark]]:bottom-0.5 text-sign-ink underline decoration-2 underline-offset-[5px] not-data-disabled:hover:decoration-4 not-data-disabled:active:decoration-4 data-loading:no-underline data-disabled:not-data-loading:bg-transparent data-disabled:no-underline",
 };
 
-const loadingMarkPlacement: Record<ButtonVariant, string> = {
-  primary: "inset-x-3 bottom-1.5",
-  quiet: "inset-x-3 bottom-1.5",
-  destructive: "inset-x-3 bottom-1.5",
-  link: "inset-x-0 bottom-0",
-};
-
-function LoadingMark({ variant }: { variant: ButtonVariant }) {
+function LoadingMark() {
   return (
     <span
       data-loading-mark=""
-      className={`absolute ${loadingMarkPlacement[variant]} h-[3px] overflow-hidden rounded-full motion-safe:bg-current/25`}
+      className="absolute inset-x-3 bottom-1.5 h-[3px] overflow-hidden rounded-full motion-safe:bg-current/25"
       aria-hidden="true"
     >
       <span className="block h-full w-1/3 rounded-full bg-current motion-safe:animate-loading-travel motion-reduce:w-full motion-reduce:animate-loading-fade" />
@@ -88,9 +81,7 @@ export function Button({
       loading={loading}
       className={mergeClasses(shape, variantClasses[variant], className)}
     >
-      {loading && properties.render === undefined && (
-        <LoadingMark variant={variant} />
-      )}
+      {loading && properties.render === undefined && <LoadingMark />}
       {children}
       {forward && <ForwardArrow />}
     </ButtonBehaviour>
