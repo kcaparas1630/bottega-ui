@@ -129,6 +129,10 @@ _Avoid_: Modal, lightbox
 The dialog a destructive action opens to ask before it runs, such as "Delete this address?". It has no close button: Cancel or Escape says no, a press outside does nothing, focus starts on Cancel, and the red button names what it destroys. Not to be confused with a **confirmation**, which reports that something has already happened.
 _Avoid_: Alert dialog (Base UI's name for the part it is built on), are-you-sure prompt
 
+**Tabs**:
+A row of labels that each show one panel in the same place, such as Details, Sizing and Delivery on a product. The selected tab carries the **rule**, the short ink stroke on the line under it, which travels to the next tab chosen. The arrow keys move between tabs and select as they go.
+_Avoid_: Segmented control, tab bar, pills
+
 **Slide**:
 One item in a carousel, such as a photo, shown one slide wide by default and named by its place, such as "2 of 4: Pocket".
 _Avoid_: Card, carousel item
