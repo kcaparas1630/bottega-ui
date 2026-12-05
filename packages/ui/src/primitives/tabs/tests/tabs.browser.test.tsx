@@ -188,6 +188,15 @@ test("on a phone a row of tabs wider than the screen scrolls and marks the edge 
     .element(screen.getByRole("tablist"))
     .not.toHaveAttribute("data-continues-start");
 
+  list.scrollLeft = 40;
+
+  await expect
+    .element(screen.getByRole("tablist"))
+    .toHaveAttribute("data-continues-start");
+  await expect
+    .element(screen.getByRole("tablist"))
+    .toHaveAttribute("data-continues-end");
+
   list.scrollLeft = list.scrollWidth;
 
   await expect
