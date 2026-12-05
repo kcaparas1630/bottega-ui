@@ -76,3 +76,32 @@ for (const hovered of [false, true]) {
       .toMatchScreenshot(`primary-forward-${hovered ? "hovered" : "at-rest"}`);
   });
 }
+
+const linkStates = states.filter((state) =>
+  ["at rest", "hovered", "focused"].includes(state.name),
+);
+
+for (const variant of ["primary", "quiet"] as const) {
+  for (const state of linkStates) {
+    test(`a ${variant} link button looks as designed when ${state.name}`, async () => {
+      const screen = await render(
+        <div
+          className={`w-72 bg-stone-ground p-4 ${state.name === "hovered" ? "" : "pointer-events-none"}`}
+          data-testid="stage"
+        >
+          <Button variant={variant} forward render={<a href="#placed" />}>
+            Continue to payment
+          </Button>
+        </div>,
+      );
+
+      await state.reach?.(screen.getByRole("link"));
+
+      await expect
+        .element(screen.getByTestId("stage"))
+        .toMatchScreenshot(
+          `${variant}-link-${state.name.replaceAll(" ", "-")}`,
+        );
+    });
+  }
+}
