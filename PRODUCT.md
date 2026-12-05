@@ -105,7 +105,7 @@ Design:
 - Within a family, variants differ in role or emphasis, and treatments are expressive renderings. Treatments draw from the same tokens as everything else.
 - Several complete, separate looks were considered and not chosen. Tokens are structured so a second one stays possible later.
 
-Release gate. AI slop is defined as UI made of defaults nobody chose, and every component must pass five checks before release:
+Release gate. AI slop is a look, words or page structure made of defaults nobody chose (GLOSSARY.md), and every component must pass five checks before release:
 
 1. No reflex look: it breaks nothing on the ban list below.
 2. Every state is designed: hover, keyboard focus, pressed, disabled, loading, invalid, empty, long text.
