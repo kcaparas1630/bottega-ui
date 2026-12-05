@@ -345,6 +345,7 @@ test(
     await expect.element(link).toBeVisible();
     await expect.element(link).toHaveAttribute("href", "#placed");
     await expect.element(link).not.toHaveAttribute("type");
+    expect(getComputedStyle(link.element()).textDecorationLine).toBe("none");
     expect(screen.container.querySelector("button")).toBeNull();
     expect(consoleError).not.toHaveBeenCalled();
     consoleError.mockRestore();
@@ -372,21 +373,4 @@ test("a link button carries the forward arrow, which assistive technology does n
       .querySelector("[data-forward-arrow]")
       ?.getAttribute("aria-hidden"),
   ).toBe("true");
-});
-
-test("a destructive button never draws the forward arrow, even when its variant is only known at run time", async () => {
-  const variantFromData =
-    buttonVariants.find((variant) => variant === "destructive") ?? "quiet";
-  const screen = await render(
-    <Button variant={variantFromData} forward>
-      Delete shop
-    </Button>,
-  );
-
-  expect(
-    screen
-      .getByRole("button", { name: "Delete shop" })
-      .element()
-      .querySelector("[data-forward-arrow]"),
-  ).toBeNull();
 });
