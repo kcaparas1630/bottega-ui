@@ -1,4 +1,4 @@
-import { readAvoidedTerms } from "../read-avoided-terms";
+import { readAvoidedTerms } from "../src/read-avoided-terms";
 
 test("reads every Avoid word from the glossary, without its bracketed note", () => {
   const glossary = [

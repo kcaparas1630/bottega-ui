@@ -11,7 +11,7 @@
     "apps/*"
   ],
   "scripts": {
-    "build": "bun run --filter bottega-ui build",
+    "build": "bun run --filter \"*\" build",
     "fix": "prettier --write . && eslint --fix .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -25,7 +25,7 @@
     "test:screenshots": "bun scripts/run-screenshots.ts",
     "changeset": "changeset",
     "check": "bun run format:check && bun run build && bun run lint && bun run typecheck && bun run boundaries && bun run prose && bun run test",
-    "prepare": "husky"
+    "prepare": "husky && bun run --cwd packages/eslint-config build"
   },
   "devDependencies": {
     "@changesets/cli": "3.1.0",
@@ -72,7 +72,7 @@
       "/\\.claude/",
       "/\\.next/",
       "/dist/",
-      "/packages/"
+      "/packages/ui/"
     ],
     "transform": {
       "^.+\\.(t|j)sx?$": [
