@@ -46,6 +46,14 @@ function watchScreenWidth(onChange: () => void) {
   };
 }
 
+function useRightToLeft() {
+  return useSyncExternalStore(
+    () => () => undefined,
+    () => getComputedStyle(document.documentElement).direction === "rtl",
+    () => false,
+  );
+}
+
 function useWideScreen() {
   return useSyncExternalStore(
     watchScreenWidth,
@@ -68,7 +76,10 @@ export function SheetBehaviour({
 }: SheetBehaviourProperties) {
   const wide = useWideScreen();
   const closeButton = useRef<HTMLButtonElement>(null);
-  const sideward = side === "end" ? "right" : "left";
+  const rightToLeft = useRightToLeft();
+  const startEdge = rightToLeft ? "right" : "left";
+  const endEdge = rightToLeft ? "left" : "right";
+  const swipeAway = side === "end" ? endEdge : startEdge;
 
   return (
     <Drawer.Root
@@ -77,14 +88,17 @@ export function SheetBehaviour({
       onOpenChange={(isOpen) => {
         onOpenChange?.(isOpen);
       }}
-      swipeDirection={wide ? sideward : "down"}
+      swipeDirection={wide ? swipeAway : "down"}
     >
       <Drawer.Trigger render={trigger} />
       <Drawer.Portal>
-        <Drawer.Backdrop className={classNames.backdrop} />
+        <Drawer.Backdrop
+          data-sheet-dim=""
+          className={`[--sheet-swipe-progress:var(--drawer-swipe-progress,0)] ${classNames.backdrop ?? ""}`}
+        />
         <Drawer.Viewport className={classNames.viewport}>
           <Drawer.Popup
-            className={classNames.popup}
+            className={`[--sheet-swipe-x:var(--drawer-swipe-movement-x,0px)] [--sheet-swipe-y:var(--drawer-swipe-movement-y,0px)] ${classNames.popup ?? ""}`}
             data-side={side}
             initialFocus={closeButton}
           >

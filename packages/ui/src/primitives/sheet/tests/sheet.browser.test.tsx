@@ -61,13 +61,16 @@ test(
   },
 );
 
-test("the close button closes a sheet", async () => {
+test("the close button closes a sheet and returns focus to its trigger", async () => {
   const screen = await render(<Menu />);
 
   await screen.getByRole("button", { name: "Menu" }).click();
   await screen.getByRole("button", { name: "Close" }).click();
 
   await expect.element(screen.getByRole("dialog")).not.toBeInTheDocument();
+  await expect
+    .element(screen.getByRole("button", { name: "Menu" }))
+    .toHaveFocus();
 });
 
 test(
@@ -87,7 +90,7 @@ test(
   },
 );
 
-test("pressing outside a sheet closes it", async () => {
+test("pressing outside a sheet closes it and returns focus to its trigger", async () => {
   const screen = await render(<Menu />);
 
   await screen.getByRole("button", { name: "Menu" }).click();
@@ -95,6 +98,9 @@ test("pressing outside a sheet closes it", async () => {
   await userEvent.click(document.body, { position: { x: 5, y: 5 } });
 
   await expect.element(screen.getByRole("dialog")).not.toBeInTheDocument();
+  await expect
+    .element(screen.getByRole("button", { name: "Menu" }))
+    .toHaveFocus();
 });
 
 test("on a phone a sheet rises from the bottom edge", async () => {
@@ -134,16 +140,19 @@ for (const side of ["start", "end"] as const) {
   });
 }
 
-test("with reduced motion a sheet opens and closes without moving", async () => {
+test("with reduced motion a sheet and the dim behind it appear without moving", async () => {
   await commands.emulateMotionPreference("reduce");
 
   const screen = await render(<Menu />);
 
   await screen.getByRole("button", { name: "Menu" }).click();
 
+  const dim = document.querySelector("[data-sheet-dim]");
+
   expect(
     getComputedStyle(screen.getByRole("dialog").element()).transitionProperty,
   ).toBe("none");
+  expect(dim && getComputedStyle(dim).transitionProperty).toBe("none");
 });
 
 test("an open sheet passes an accessibility scan", async () => {
@@ -183,3 +192,28 @@ for (const [width, side, direction] of [
       .toHaveAttribute("data-swipe-direction", direction);
   });
 }
+
+test("in a right-to-left page a start sheet opens against the right edge and swipes away to the right", async () => {
+  await page.viewport(1024, 768);
+  await commands.emulateMotionPreference("reduce");
+  document.documentElement.dir = "rtl";
+
+  try {
+    const screen = await render(<Menu side="start" />);
+
+    await screen.getByRole("button", { name: "Menu" }).click();
+
+    const sheet = screen.getByRole("dialog");
+
+    await expect
+      .element(sheet)
+      .toHaveAttribute("data-swipe-direction", "right");
+    expect(
+      Math.round(
+        window.innerWidth - sheet.element().getBoundingClientRect().right,
+      ),
+    ).toBe(0);
+  } finally {
+    document.documentElement.dir = "";
+  }
+});
