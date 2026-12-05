@@ -18,6 +18,7 @@ Read these before writing code. They are the only prose in this repo; everything
 - `git lfs install --skip-repo`: once per machine. Screenshot baselines are stored with Git LFS; the repo's hooks upload them on push.
 - `bun install`: install packages and the commit hook.
 - `bun run check`: everything a pull request must pass.
+- `bun run check:clean`: the same `bun run check` CI runs, on a fresh clone of the current commit. Run it before calling a CI or build change done.
 - `bun run fix`: format and apply lint fixes. Run it before `bun run check`.
 - `bun run format`
 - `bun run lint`
