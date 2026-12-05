@@ -4,7 +4,7 @@ export const backdrop =
 export const viewport = "fixed inset-0 grid place-items-center p-4";
 
 export const popup =
-  "max-h-full w-full max-w-md overflow-y-auto rounded-panel border-2 border-sign-ink bg-panel-white p-6 font-house text-sign-ink outline-none transition-[opacity,translate] duration-(--motion-travel) ease-(--ease-travel) data-starting-style:translate-y-2 data-starting-style:opacity-0 data-ending-style:translate-y-2 data-ending-style:opacity-0 data-ending-style:duration-(--motion-return) data-ending-style:ease-(--ease-settle) motion-reduce:transition-none";
+  "max-h-full w-full max-w-md overflow-y-auto rounded-panel border-2 border-sign-ink bg-panel-white p-6 font-house text-sign-ink outline-none transition-[opacity,translate] duration-(--motion-travel) ease-(--ease-travel) data-starting-style:translate-y-(--motion-rise) data-starting-style:opacity-0 data-ending-style:translate-y-(--motion-rise) data-ending-style:opacity-0 data-ending-style:duration-(--motion-return) data-ending-style:ease-(--ease-settle) motion-reduce:transition-none";
 
 export const title = "text-[22px] leading-tight font-bold";
 

@@ -48,7 +48,7 @@ const states: {
   name: string;
   screen: { width: number; height: number };
   dialog: ReactElement;
-  then?: "hover close";
+  then?: "hover close" | "hover destructive";
 }[] = [
   {
     name: "open on a phone",
@@ -73,6 +73,12 @@ const states: {
   },
   { name: "confirming on a phone", screen: phone, dialog: deleteAddress },
   {
+    name: "confirming with its destructive action hovered on a wide screen",
+    screen: wide,
+    dialog: deleteAddress,
+    then: "hover destructive",
+  },
+  {
     name: "confirming on a wide screen with focus on Cancel",
     screen: wide,
     dialog: deleteAddress,
@@ -82,6 +88,9 @@ const states: {
 for (const state of states) {
   test(`a dialog looks as designed when ${state.name}`, async () => {
     await page.viewport(state.screen.width, state.screen.height);
+    await userEvent.hover(page.elementLocator(document.body), {
+      position: { x: 1, y: 1 },
+    });
 
     const screen = await render(<div className="p-4">{state.dialog}</div>);
 
@@ -94,6 +103,12 @@ for (const state of states) {
 
     if (state.then === "hover close") {
       await userEvent.hover(screen.getByRole("button", { name: "Close" }));
+    }
+
+    if (state.then === "hover destructive") {
+      await userEvent.hover(
+        screen.getByRole("button", { name: "Delete address" }),
+      );
     }
 
     await expect(page.elementLocator(document.body)).toMatchScreenshot(

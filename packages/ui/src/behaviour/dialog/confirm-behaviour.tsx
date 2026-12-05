@@ -2,15 +2,12 @@
 
 import { AlertDialog } from "@base-ui/react/alert-dialog";
 import { type ReactElement, type ReactNode, useRef } from "react";
+import type { DialogClassNames } from "./dialog-behaviour";
 
-export type ConfirmClassNames = {
-  backdrop?: string | undefined;
-  viewport?: string | undefined;
-  popup?: string | undefined;
-  title?: string | undefined;
-  description?: string | undefined;
-  actions?: string | undefined;
-};
+export type ConfirmClassNames = Pick<
+  DialogClassNames,
+  "backdrop" | "viewport" | "popup" | "title" | "description" | "actions"
+>;
 
 export type ConfirmBehaviourProperties = {
   trigger: ReactElement;

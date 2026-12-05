@@ -29,8 +29,8 @@ export type DialogBehaviourProperties = {
   classNames?: DialogClassNames | undefined;
 };
 
-const focusable =
-  "input:not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled]), a[href], [tabindex]:not([tabindex='-1'])";
+const firstFieldSelector =
+  "input:not([disabled]):not([type='hidden']), textarea:not([disabled]), [role='combobox']:not([data-disabled])";
 
 export function DialogBehaviour({
   trigger,
@@ -61,7 +61,7 @@ export function DialogBehaviour({
           <Dialog.Popup
             className={classNames.popup}
             initialFocus={() =>
-              body.current?.querySelector<HTMLElement>(focusable) ??
+              body.current?.querySelector<HTMLElement>(firstFieldSelector) ??
               closeButton.current
             }
           >
