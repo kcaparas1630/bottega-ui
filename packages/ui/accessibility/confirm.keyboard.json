@@ -1,0 +1,15 @@
+{
+  "keyboardCriteria": {
+    "2.1.1": [
+      "a confirm opens from its trigger as an alert dialog named by its question, with focus on Cancel",
+      "Escape and Cancel each say no without running the action"
+    ],
+    "2.1.2": [
+      "Escape and Cancel each say no without running the action"
+    ],
+    "2.4.3": [
+      "a confirm opens from its trigger as an alert dialog named by its question, with focus on Cancel",
+      "Tab keeps focus inside an open confirm"
+    ]
+  }
+}

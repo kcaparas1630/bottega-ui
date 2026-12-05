@@ -17,6 +17,15 @@ export {
   type CheckboxGroupClassNames,
 } from "./checkbox";
 export {
+  ConfirmBehaviour,
+  DialogBehaviour,
+  DialogClose,
+  type ConfirmBehaviourProperties,
+  type ConfirmClassNames,
+  type DialogBehaviourProperties,
+  type DialogClassNames,
+} from "./dialog";
+export {
   FieldBehaviour,
   SelectBehaviour,
   TextareaBehaviour,
