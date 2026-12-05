@@ -1,6 +1,6 @@
 {
   "name": "bottega-ui",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "We draw the line between default and designed: accessible React components for Tailwind CSS v4, with motion built in.",
   "keywords": [
     "react",
