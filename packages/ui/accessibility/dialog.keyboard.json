@@ -1,0 +1,16 @@
+{
+  "keyboardCriteria": {
+    "2.1.1": [
+      "a dialog opens from its trigger, named by its title and described by its description, with focus on its first field",
+      "Escape closes a dialog and returns focus to its trigger"
+    ],
+    "2.1.2": [
+      "Escape closes a dialog and returns focus to its trigger"
+    ],
+    "2.4.3": [
+      "a dialog opens from its trigger, named by its title and described by its description, with focus on its first field",
+      "Escape closes a dialog and returns focus to its trigger",
+      "Tab keeps focus inside an open dialog"
+    ]
+  }
+}

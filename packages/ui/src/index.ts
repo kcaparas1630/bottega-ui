@@ -17,6 +17,13 @@ export {
   type CheckboxProperties,
 } from "./primitives/checkbox";
 export {
+  Confirm,
+  Dialog,
+  DialogClose,
+  type ConfirmProperties,
+  type DialogProperties,
+} from "./primitives/dialog";
+export {
   Field,
   Select,
   Textarea,
