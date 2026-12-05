@@ -7,7 +7,7 @@ applies-to: packages/ui/src/primitives, packages/ui/src/patterns, packages/ui/sr
 
 The release gate and the ban list are in `PRODUCT.md` and the house design language is in `DESIGN.md`. They are not repeated here. What tools check, the accessibility scan and the screenshot comparison, is in their configs.
 
-An Impeccable critique produces one batch of fixes, and the next critique runs on the merged result. Critique a component's catalogue page, never a prototype.
+An Impeccable critique produces one batch of fixes, and the next critique runs only once those fixes are merged. Critique a family's catalogue page, never a prototype.
 
 ## Every state is designed
 
