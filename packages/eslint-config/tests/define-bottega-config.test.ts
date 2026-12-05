@@ -57,9 +57,9 @@ const otherRepositoryFiles: Record<string, string> = {
     "export async function save() {}\nexport function submit() {\n  save();\n}\n",
   "anywhere/avoided.ts": "export const consumerName = 1;\n",
   "anywhere/crowded.ts":
-    "export function total(values: number[]) {\n  const first = values[0];\n  console.log(first);\n  const second = values[1];\n\n  return second;\n}\n",
+    "export function total(values: number[]) {\n  const first = values[0];\n  console.log(first);\n  let second = values[1];\n  second += 1;\n\n  return second;\n}\n",
   "anywhere/spaced.ts":
-    "export function total(values: number[]) {\n  const first = values[0];\n\n  console.log(first);\n\n  const second = values[1];\n\n  return second;\n}\n",
+    "export function total(values: number[]) {\n  const first = values[0];\n\n  console.log(first);\n\n  let second = values[1];\n\n  second += 1;\n\n  return second;\n}\n",
   "named/avoided.ts": "export const consumerName = 1;\n",
   "named/not-enforced.ts": "export const kitName = 1;\n",
 };
@@ -106,15 +106,15 @@ describe("the shared lint config, extended by another repository", () => {
     );
   });
 
-  it("refuses a declaration and a following statement with no blank line between them, either way round", () => {
+  it("refuses a const or let and an expression with no blank line between them, either way round", () => {
     expect(
       listRulesBroken("anywhere/crowded.ts").filter(
         (rule) => rule === "padding-line-between-statements",
       ),
-    ).toHaveLength(2);
+    ).toHaveLength(3);
   });
 
-  it("accepts steps separated by blank lines", () => {
+  it("accepts declarations and expressions separated by blank lines", () => {
     expect(listRulesBroken("anywhere/spaced.ts")).not.toContain(
       "padding-line-between-statements",
     );
