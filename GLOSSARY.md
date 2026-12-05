@@ -121,6 +121,14 @@ _Avoid_: Max length, counter, character cap
 A panel that opens over the page from an edge: from the bottom on a phone, from the start or end side on wider screens. It is a dialog, named by its title, dismissed by its close button, Escape, a press outside or a swipe toward its edge. On a phone it carries a **grip**, the short ink bar at its top that is dragged to close it.
 _Avoid_: Drawer (Base UI's name for the part it is built on), side panel, bottom sheet
 
+**Dialog**:
+A panel in the middle of the screen that asks for a person's attention before they return to the page, such as renaming an address. It is named by its title, takes focus on its first field (or its close button when there is none), and is dismissed by its close button, Escape, a press outside or its own Cancel.
+_Avoid_: Modal, lightbox
+
+**Confirm**:
+The dialog a destructive action opens to ask before it runs, such as "Delete this address?". It has no close button: Cancel or Escape says no, a press outside does nothing, focus starts on Cancel, and the red button names what it destroys. Not to be confused with a **confirmation**, which reports that something has already happened.
+_Avoid_: Alert dialog (Base UI's name for the part it is built on), are-you-sure prompt
+
 **Slide**:
 One item in a carousel, such as a photo, shown one slide wide by default and named by its place, such as "2 of 4: Pocket".
 _Avoid_: Card, carousel item
