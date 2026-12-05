@@ -16,7 +16,7 @@ There are no cycles. dependency-cruiser fails the build on any violation.
 
 ## Considered Options
 
-- **Separate repositories for the package and the site.** Rejected in PRODUCT.md: there is no second repository until a real app needs the package.
+- **Separate repositories for the package and the site.** Rejected in PRODUCT.md: there is no second repository until a real app needs the package. Reversed by ADR 0009.
 - **Folders by technical kind (components, hooks, styles).** Rejected because a slice would be spread across folders and could not be ejected as one unit.
 - **Feature-Sliced Design's own layer names and linter.** Rejected for the same reason as in the ledger: `app` and `pages` collide with Next.js's `app/` folder, and every rule needed is an import rule dependency-cruiser already checks.
 - **An `entities` layer in the catalogue site.** Rejected: the site shows components, not domain records, so it has nothing for that layer to hold.
