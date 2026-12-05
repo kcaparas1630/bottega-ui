@@ -135,6 +135,8 @@ test("with reduced motion a confirm and the dim behind it appear without moving"
 });
 
 test("an open confirm passes an accessibility scan", async () => {
+  await commands.emulateMotionPreference("reduce");
+
   const { default: axe } = await import("axe-core");
   const screen = await render(<DeleteAddress />);
 
