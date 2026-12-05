@@ -4,6 +4,10 @@ on:
   pull_request:
     types: [opened, synchronize, ready_for_review, reopened]
 
+concurrency:
+  group: code-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 jobs:
   review:
     if: github.event.pull_request.head.repo.full_name == github.repository
@@ -12,7 +16,6 @@ jobs:
       contents: read
       pull-requests: write
       issues: read
-      id-token: write
     steps:
       - uses: actions/checkout@v7
         with:
@@ -28,7 +31,7 @@ jobs:
             Review this pull request on two separate axes. The pull request's branch is checked out in the working directory. Read the diff with `gh pr diff`.
 
             ## Standards
-            Read AGENTS.md, GLOSSARY.md, PRODUCT.md, DESIGN.md, docs/adr/ and docs/principles/. Report every place the diff breaks a rule written there, citing the file and the rule. Skip anything lint, Prettier, dependency-cruiser or the repo's check scripts already enforce.
+            Read AGENTS.md and every file it links. Report every place the diff breaks a rule written there, citing the file and the rule. Skip anything lint, Prettier, dependency-cruiser or the repo's check scripts already enforce.
 
             ## Spec
             Find the issue the pull request closes (its body says "Closes #N") and read it with `gh issue view`. Report what the issue asks for that is missing or partial, what the diff does that was not asked for, and what looks done but wrong. Quote the issue for each finding. If no issue is linked, say so under this heading.
