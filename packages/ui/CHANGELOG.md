@@ -1,5 +1,11 @@
 # bottega-ui
 
+## 0.1.1
+
+### Patch Changes
+
+- 0f31987: Ship the MIT licence file with the package.
+
 ## 0.1.0
 
 ### Minor Changes
