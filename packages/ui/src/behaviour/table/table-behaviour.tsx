@@ -34,26 +34,34 @@ export type TableClassNames = {
 
 type ColumnPlace = "title" | "value" | "detail";
 
-type TableSetting = {
-  columns: {
-    label: ReactNode;
-    place: ColumnPlace;
-    numeric: boolean;
-    oneLine: boolean;
-  }[];
-  classNames: TableClassNames;
-  empty: ReactNode;
+type PlacedColumn = {
+  label: ReactNode;
+  place: ColumnPlace;
+  numeric: boolean;
+  oneLine: boolean;
 };
 
-const TableContext = createContext<TableSetting>({
+type TableShape = {
+  columns: PlacedColumn[];
+  classNames: TableClassNames;
+  empty: ReactNode;
+  inFoot: boolean;
+};
+
+const TableContext = createContext<TableShape>({
   columns: [],
   classNames: {},
   empty: undefined,
+  inFoot: false,
 });
+
+function flag(on: boolean) {
+  return on ? "" : undefined;
+}
 
 const CellIndexContext = createContext(0);
 
-function placesOf(columns: TableColumnShape[]) {
+function placesOf(columns: TableColumnShape[]): PlacedColumn[] {
   const title = Math.max(
     0,
     columns.findIndex((column) => column.role === "title"),
@@ -121,21 +129,27 @@ export function TableBehaviour({
   classNames = {},
 }: TableBehaviourProperties) {
   const captionId = useId();
+  const descriptionId = useId();
 
   return (
     <TableContext.Provider
-      value={{ columns: placesOf(columns), classNames, empty }}
+      value={{ columns: placesOf(columns), classNames, empty, inFoot: false }}
     >
       <div className={classNames.root}>
         <table
           role="table"
           aria-labelledby={captionId}
+          aria-describedby={
+            description === undefined ? undefined : descriptionId
+          }
           className={classNames.table}
         >
-          <caption id={captionId} className={classNames.caption}>
-            {caption}
+          <caption className={classNames.caption}>
+            <span id={captionId}>{caption}</span>
             {description !== undefined && (
-              <span className={classNames.description}>{description}</span>
+              <span id={descriptionId} className={classNames.description}>
+                {description}
+              </span>
             )}
           </caption>
           {children}
@@ -151,7 +165,7 @@ export function TableHeadBehaviour({ children }: { children?: ReactNode }) {
   return (
     <thead role="rowgroup" className={classNames.head}>
       <tr role="row" className={classNames.headRow}>
-        <TableColumnsBehaviour>{children}</TableColumnsBehaviour>
+        <IndexedChildren>{children}</IndexedChildren>
       </tr>
     </thead>
   );
@@ -166,14 +180,14 @@ export function TableColumnBehaviour({ children }: { children?: ReactNode }) {
       role="columnheader"
       scope="col"
       className={classNames.column}
-      data-numeric={columns[index]?.numeric === true ? "" : undefined}
+      data-numeric={flag(columns[index]?.numeric === true)}
     >
       {children}
     </th>
   );
 }
 
-export function TableColumnsBehaviour({ children }: { children?: ReactNode }) {
+function IndexedChildren({ children }: { children?: ReactNode }) {
   return Children.toArray(children).map((child, index) => (
     <CellIndexContext.Provider key={index} value={index}>
       {child}
@@ -205,12 +219,14 @@ export function TableBodyBehaviour({ children }: { children?: ReactNode }) {
 }
 
 export function TableFootBehaviour({ children }: { children?: ReactNode }) {
-  const { classNames } = useContext(TableContext);
+  const table = useContext(TableContext);
 
   return (
-    <tfoot role="rowgroup" className={classNames.foot}>
-      {children}
-    </tfoot>
+    <TableContext.Provider value={{ ...table, inFoot: true }}>
+      <tfoot role="rowgroup" className={table.classNames.foot}>
+        {children}
+      </tfoot>
+    </TableContext.Provider>
   );
 }
 
@@ -219,17 +235,17 @@ export function TableRowBehaviour({ children }: { children?: ReactNode }) {
 
   return (
     <tr role="row" className={classNames.row}>
-      <TableColumnsBehaviour>{children}</TableColumnsBehaviour>
+      <IndexedChildren>{children}</IndexedChildren>
     </tr>
   );
 }
 
 export function TableCellBehaviour({ children }: { children?: ReactNode }) {
-  const { classNames, columns } = useContext(TableContext);
+  const { classNames, columns, inFoot } = useContext(TableContext);
   const index = useContext(CellIndexContext);
   const column = columns[index];
   const place = column?.place ?? "detail";
-  const label = (
+  const label = !inFoot && (
     <span className={classNames.label} data-place={place}>
       {column?.label}{" "}
     </span>
@@ -250,9 +266,9 @@ export function TableCellBehaviour({ children }: { children?: ReactNode }) {
       role="cell"
       className={classNames.cell}
       data-place={place}
-      data-numeric={column?.numeric === true ? "" : undefined}
-      data-one-line={column?.oneLine === true ? "" : undefined}
-      data-empty={children === undefined ? "" : undefined}
+      data-numeric={flag(column?.numeric === true)}
+      data-one-line={flag(column?.oneLine === true)}
+      data-empty={flag(children === undefined)}
     >
       {label}
       {children}

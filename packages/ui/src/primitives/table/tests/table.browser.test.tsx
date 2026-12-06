@@ -14,9 +14,10 @@ test("on a wide screen a table is named by its caption, with column headers and 
   await page.viewport(1024, 768);
 
   const screen = await render(<Orders />);
-  const table = screen.getByRole("table", { name: /Your orders/ });
+  const table = screen.getByRole("table", { name: "Your orders" });
 
   await expect.element(table).toBeVisible();
+  await expect.element(table).toHaveAccessibleDescription("The last 30 days");
   await expect
     .element(screen.getByRole("columnheader", { name: "Placed" }))
     .toBeVisible();
@@ -113,6 +114,42 @@ test("an empty footer cell shows nothing on a phone", async () => {
   expect(footer instanceof HTMLElement ? footer.innerText : "").not.toContain(
     "Placed",
   );
+});
+
+test("on a phone the footer is the last item and its total keeps no column label", async () => {
+  await page.viewport(390, 844);
+
+  const screen = await render(<Orders />);
+  const lastOrder = screen
+    .getByRole("cell", { name: "Total €9.90" })
+    .element()
+    .getBoundingClientRect();
+  const footerTotal = screen
+    .getByRole("cell", { name: "€220.40", exact: true })
+    .element()
+    .getBoundingClientRect();
+
+  expect(footerTotal.top).toBeGreaterThan(lastOrder.bottom);
+  await expect
+    .element(screen.getByRole("rowheader", { name: "Total", exact: true }))
+    .toBeVisible();
+});
+
+test("in a right-to-left page a wide table puts its figures on the left edge", async () => {
+  await page.viewport(1024, 768);
+  document.documentElement.dir = "rtl";
+
+  const screen = await render(<Orders />);
+  const total = screen
+    .getByRole("cell", { name: "€84.00", exact: true })
+    .element()
+    .getBoundingClientRect();
+  const order = screen
+    .getByRole("rowheader", { name: "#1042" })
+    .element()
+    .getBoundingClientRect();
+
+  expect(total.right).toBeLessThan(order.left);
 });
 
 test("a table with no rows says why, wide and on a phone", async () => {
