@@ -134,7 +134,7 @@ The dialog a destructive action opens to ask before it runs, such as "Delete thi
 _Avoid_: Alert dialog (Base UI's name for the part it is built on), are-you-sure prompt
 
 **Table**:
-Rows of data named by a caption, under column headers. Below 40rem of its own width a table looks like a list: each row is one item, with its **title** (the column that names the row) and its **value** (the one figure that sums it up) on the first line, and every other cell on its own line beside its column's name. It stays a table to a screen reader; it never scrolls sideways.
+Rows of data named by a caption, under column headers. Below 40rem of its own width a table looks like a list: each row is one item, with its **title** (the first column, which names the row) and its **value** (the last numeric column, the one figure that sums it up) on the first line, and every other cell on its own line beside its column's name. It stays a table to a screen reader; it never scrolls sideways.
 _Avoid_: Grid, data grid, spreadsheet
 
 **Tabs**:

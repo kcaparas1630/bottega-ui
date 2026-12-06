@@ -1,39 +1,30 @@
 import {
-  readTableHeaders,
   TableBehaviour,
   TableBodyBehaviour,
-  TableCellBehaviour,
-  TableHeaderBehaviour,
+  type TableCells,
   type TableClassNames,
-  type TableHeaderKind,
-  TableFootBehaviour,
-  TableHeaderRowBehaviour,
+  type TableColumn,
+  TableFooterBehaviour,
   TableRowBehaviour,
 } from "bottega-ui/behaviour";
 import { mergeClasses } from "bottega-ui/tokens";
 import type { ReactNode } from "react";
 
+export type { TableCells, TableColumn } from "bottega-ui/behaviour";
+
 export type TableProperties = {
   caption: ReactNode;
   description?: ReactNode;
   empty?: ReactNode;
+  columns: TableColumn[];
   children?: ReactNode;
   className?: string | undefined;
   classNames?: TableClassNames | undefined;
 };
 
-export type TableHeaderProperties = {
-  children?: ReactNode;
-  kind?: TableHeaderKind | undefined;
-  numeric?: boolean | undefined;
-};
-
-export type TableCellProperties = {
-  children?: ReactNode;
-  className?: string | undefined;
-};
-
 export type TablePartProperties = { children?: ReactNode };
+
+export type TableRowProperties = { cells: TableCells };
 
 const root =
   "@container/table min-w-0 overflow-hidden rounded-panel border-2 border-sign-ink bg-panel-white font-house text-sign-ink";
@@ -73,6 +64,7 @@ export function Table({
   caption: captionText,
   description: descriptionText,
   empty: emptyText,
+  columns,
   children,
   className,
   classNames = {},
@@ -82,7 +74,7 @@ export function Table({
       caption={captionText}
       description={descriptionText}
       empty={emptyText}
-      columns={readTableHeaders(children, TableHeaderRow)}
+      columns={columns}
       classNames={{
         root: mergeClasses(root, className, classNames.root),
         table: mergeClasses(table, classNames.table),
@@ -104,28 +96,14 @@ export function Table({
   );
 }
 
-export function TableHeaderRow({ children }: TablePartProperties) {
-  return <TableHeaderRowBehaviour>{children}</TableHeaderRowBehaviour>;
-}
-
-export function TableHeader({ children }: TableHeaderProperties) {
-  return <TableHeaderBehaviour>{children}</TableHeaderBehaviour>;
-}
-
 export function TableBody({ children }: TablePartProperties) {
   return <TableBodyBehaviour>{children}</TableBodyBehaviour>;
 }
 
-export function TableFoot({ children }: TablePartProperties) {
-  return <TableFootBehaviour>{children}</TableFootBehaviour>;
+export function TableFooter({ children }: TablePartProperties) {
+  return <TableFooterBehaviour>{children}</TableFooterBehaviour>;
 }
 
-export function TableRow({ children }: TablePartProperties) {
-  return <TableRowBehaviour>{children}</TableRowBehaviour>;
-}
-
-export function TableCell({ children, className }: TableCellProperties) {
-  return (
-    <TableCellBehaviour className={className}>{children}</TableCellBehaviour>
-  );
+export function TableRow({ cells }: TableRowProperties) {
+  return <TableRowBehaviour cells={cells} />;
 }
