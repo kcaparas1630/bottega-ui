@@ -58,16 +58,19 @@ test(
     await expect.poll(highlighted).toBe("Edit address");
 
     await userEvent.keyboard("{Escape}");
+    await expect.element(screen.getByRole("menu")).not.toBeInTheDocument();
     await userEvent.keyboard("{ArrowUp}");
 
     await expect.poll(highlighted).toBe("Cancel order");
 
     await userEvent.keyboard("{Escape}");
+    await expect.element(screen.getByRole("menu")).not.toBeInTheDocument();
     await userEvent.keyboard(" ");
 
     await expect.poll(highlighted).toBe("Edit address");
 
     await userEvent.keyboard("{Escape}");
+    await expect.element(screen.getByRole("menu")).not.toBeInTheDocument();
     await userEvent.keyboard("{ArrowDown}");
 
     await expect.poll(highlighted).toBe("Edit address");
