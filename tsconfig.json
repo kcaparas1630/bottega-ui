@@ -25,5 +25,11 @@
     }
   },
   "include": ["**/*.ts", "**/*.tsx", "**/*.mts", "**/*.mjs"],
-  "exclude": ["node_modules", "**/.next", "**/dist", ".impeccable"]
+  "exclude": [
+    "node_modules",
+    "**/.next",
+    "**/dist",
+    ".impeccable",
+    "packages/server-page"
+  ]
 }
