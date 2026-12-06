@@ -52,6 +52,7 @@ export type CodeBlockBehaviourProperties = {
   copyName?: string | undefined;
   copiedName?: string | undefined;
   copiedMessage?: string | undefined;
+  failedMessage?: string | undefined;
   addedName?: string | undefined;
   removedName?: string | undefined;
   codeName?: ((language: string | undefined) => string) | undefined;
@@ -87,7 +88,9 @@ function stateOf(
 }
 
 function useCopy(code: string) {
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState<"copied" | "failed" | undefined>(
+    undefined,
+  );
   const reset = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   useEffect(
@@ -98,11 +101,15 @@ function useCopy(code: string) {
   );
 
   const copy = async () => {
-    await navigator.clipboard.writeText(code);
-    setCopied(true);
+    const outcome = await navigator.clipboard.writeText(code).then(
+      () => "copied" as const,
+      () => "failed" as const,
+    );
+
+    setCopied(outcome);
     clearTimeout(reset.current);
     reset.current = setTimeout(() => {
-      setCopied(false);
+      setCopied(undefined);
     }, copiedFor);
   };
 
@@ -122,6 +129,7 @@ export function CodeBlockBehaviour({
   copyName = "Copy",
   copiedName = "Copied",
   copiedMessage = "Copied to the clipboard",
+  failedMessage = "Could not copy. Select the code and copy it instead",
   addedName = "Added",
   removedName = "Removed",
   codeName = nameOfCode,
@@ -168,13 +176,13 @@ export function CodeBlockBehaviour({
         <ButtonBehaviour
           type="button"
           className={classNames.copy}
-          data-copied={copied ? "" : undefined}
+          data-copied={copied === "copied" ? "" : undefined}
           onClick={() => {
             void copy();
           }}
         >
-          {copied ? copiedMark : copyMark}
-          {copied ? copiedName : copyName}
+          {copied === "copied" ? copiedMark : copyMark}
+          {copied === "copied" ? copiedName : copyName}
         </ButtonBehaviour>
       </div>
       <div
@@ -231,7 +239,8 @@ export function CodeBlockBehaviour({
         </pre>
       </div>
       <span role="status" className={classNames.screenReaderOnly}>
-        {copied ? copiedMessage : ""}
+        {copied === "copied" && copiedMessage}
+        {copied === "failed" && failedMessage}
       </span>
     </div>
   );
