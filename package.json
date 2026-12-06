@@ -24,9 +24,10 @@
     "test:package": "bun run --cwd packages/ui test",
     "test:screenshots": "bun scripts/run-screenshots.ts",
     "changeset": "changeset",
-    "check": "bun run format:check && bun run build && bun run lint && bun run typecheck && bun run boundaries && bun run prose && bun run folder-names && bun run test",
+    "check": "bun run format:check && bun run build && bun run server-page && bun run lint && bun run typecheck && bun run boundaries && bun run prose && bun run folder-names && bun run test",
     "check:clean": "bun scripts/check-clean.ts",
-    "prepare": "husky && bun run --cwd packages/eslint-config build"
+    "prepare": "husky && bun run --cwd packages/eslint-config build",
+    "server-page": "bun run --cwd packages/server-page server-page"
   },
   "devDependencies": {
     "@changesets/cli": "3.1.0",
