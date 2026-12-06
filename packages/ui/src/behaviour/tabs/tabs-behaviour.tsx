@@ -1,7 +1,8 @@
 "use client";
 
 import { Tabs } from "@base-ui/react/tabs";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useRef } from "react";
+import { useOverflowEdges } from "../overflow-edges/overflow-edges";
 
 export type TabsTab = {
   value: string;
@@ -56,43 +57,6 @@ function focusOnlyWhenEmpty(panel: HTMLDivElement | null) {
   return () => {
     changes.disconnect();
   };
-}
-
-type OverflowEdges = { start: boolean; end: boolean };
-
-function useOverflowEdges(list: React.RefObject<HTMLDivElement | null>) {
-  const [edges, setEdges] = useState<OverflowEdges>({
-    start: false,
-    end: false,
-  });
-
-  useEffect(() => {
-    const tabList = list.current;
-
-    if (tabList === null) {
-      return;
-    }
-
-    const measure = () => {
-      const scrolled = Math.abs(tabList.scrollLeft);
-      const room = tabList.scrollWidth - tabList.clientWidth;
-
-      setEdges({ start: scrolled > 1, end: room - scrolled > 1 });
-    };
-
-    const resizes = new ResizeObserver(measure);
-
-    measure();
-    tabList.addEventListener("scroll", measure, { passive: true });
-    resizes.observe(tabList);
-
-    return () => {
-      tabList.removeEventListener("scroll", measure);
-      resizes.disconnect();
-    };
-  }, [list]);
-
-  return edges;
 }
 
 export function TabsBehaviour({

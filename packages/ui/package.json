@@ -51,6 +51,10 @@
       "types": "./dist/tokens/index.d.mts",
       "import": "./dist/tokens/index.mjs"
     },
+    "./highlight": {
+      "types": "./dist/highlight/index.d.mts",
+      "import": "./dist/highlight/index.mjs"
+    },
     "./styles.css": "./dist/styles.css"
   },
   "scripts": {
@@ -61,10 +65,19 @@
   },
   "peerDependencies": {
     "react": ">=19",
-    "react-dom": ">=19"
+    "react-dom": ">=19",
+    "shiki": ">=4"
   },
   "dependencies": {
     "@base-ui/react": "1.9.0",
     "tailwind-merge": "3.7.1"
+  },
+  "devDependencies": {
+    "shiki": "4.6.0"
+  },
+  "peerDependenciesMeta": {
+    "shiki": {
+      "optional": true
+    }
   }
 }

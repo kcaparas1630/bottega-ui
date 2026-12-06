@@ -113,6 +113,10 @@ _Avoid_: Tick, success icon, valid icon
 The one action on a screen that moves a person on to what comes next, drawn as the primary button and allowed to carry the forward arrow. It is never destructive.
 _Avoid_: Call to action, CTA, next button
 
+**Code block**:
+A panel that shows code from a host app, with its language named in a header above it and a Copy button. It can number its lines, mark lines as **highlighted**, and mark lines as **added** or **removed**, with the counts of each in the header. Colouring the code is **highlighting**, done by the highlighter, which is separate from marking a highlighted line.
+_Avoid_: Snippet, code sample, syntax box
+
 **Character limit**:
 The most characters a host wants in a textarea, shown as a count such as "120 of 500" under it. It is advice, not a wall: a person can type past it, the count turns red, and the host's validation decides whether the form accepts it.
 _Avoid_: Max length, counter, character cap
