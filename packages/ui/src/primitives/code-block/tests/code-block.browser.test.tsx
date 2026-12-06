@@ -57,6 +57,40 @@ test(
   },
 );
 
+test("when the clipboard refuses, Copy stays Copy and the reader is told to copy by hand", async () => {
+  vi.spyOn(navigator.clipboard, "writeText").mockRejectedValue(
+    new Error("denied"),
+  );
+
+  const screen = await render(<CodeBlock code="bun add bottega-ui" />);
+
+  await screen.getByRole("button", { name: "Copy" }).click();
+
+  await expect
+    .element(screen.getByRole("status"))
+    .toHaveTextContent("Could not copy. Select the code and copy it instead");
+  await expect
+    .element(screen.getByRole("button", { name: "Copy" }))
+    .toBeVisible();
+});
+
+test("code wider than the block is marked as continuing past the edge it can scroll toward", async () => {
+  await page.viewport(360, 640);
+
+  const screen = await render(
+    <CodeBlock code={reached} language="typescript" />,
+  );
+  const group = screen.getByRole("group", { name: "TypeScript code" });
+
+  await expect.element(group).toHaveAttribute("data-continues-end");
+  await expect.element(group).not.toHaveAttribute("data-continues-start");
+
+  group.element().scrollLeft = group.element().scrollWidth;
+
+  await expect.element(group).toHaveAttribute("data-continues-start");
+  await expect.element(group).not.toHaveAttribute("data-continues-end");
+});
+
 test(
   "the code is a group named by its language that the keyboard can reach and scroll",
   { meta: { criteria: ["2.1.1"] } },
