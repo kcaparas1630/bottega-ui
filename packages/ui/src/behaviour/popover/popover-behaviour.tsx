@@ -31,6 +31,7 @@ export type PopoverBehaviourProperties = {
   closeButton?: boolean | undefined;
   closeName?: string | undefined;
   closeMark?: ReactNode;
+  arrow?: boolean | undefined;
   arrowReach?: number | undefined;
   width?: number | undefined;
   classNames?: PopoverClassNames | undefined;
@@ -40,15 +41,16 @@ const screenMargin = 16;
 
 const gap = 12;
 
-function fitsFromACorner(trigger: Element, width: number, arrowReach: number) {
+const gapWithoutArrow = 8;
+
+function fitsFromACorner(trigger: Element, width: number, reach: number) {
   const box = trigger.getBoundingClientRect();
-  const centre = box.left + box.width / 2;
   const screenWidth = document.documentElement.clientWidth;
 
   const fits = (start: number) =>
     start >= screenMargin && start + width <= screenWidth - screenMargin;
 
-  return fits(centre - arrowReach) || fits(centre + arrowReach - width);
+  return fits(box.left + reach) || fits(box.right - reach - width);
 }
 
 export function PopoverBehaviour({
@@ -63,16 +65,25 @@ export function PopoverBehaviour({
   closeButton = false,
   closeName = "Close",
   closeMark,
+  arrow = false,
   arrowReach = 22,
   width = 300,
   classNames = {},
 }: PopoverBehaviourProperties) {
+  const reachFromEdge = (triggerWidth: number) =>
+    arrow ? triggerWidth / 2 - arrowReach : 0;
   const triggerElement = useRef<HTMLButtonElement>(null);
   const [fillsWidth, setFillsWidth] = useState(false);
   const measure = (positioner: HTMLDivElement | null) => {
     if (positioner !== null && triggerElement.current !== null) {
+      const trigger = triggerElement.current;
+
       setFillsWidth(
-        !fitsFromACorner(triggerElement.current, width, arrowReach),
+        !fitsFromACorner(
+          trigger,
+          width,
+          reachFromEdge(trigger.getBoundingClientRect().width),
+        ),
       );
     }
   };
@@ -92,8 +103,8 @@ export function PopoverBehaviour({
         <Popover.Positioner
           side="bottom"
           align="start"
-          sideOffset={gap}
-          alignOffset={({ anchor }) => anchor.width / 2 - arrowReach}
+          sideOffset={arrow ? gap : gapWithoutArrow}
+          alignOffset={({ anchor }) => reachFromEdge(anchor.width)}
           collisionPadding={screenMargin}
           collisionAvoidance={{ side: "flip", align: "flip" }}
           ref={measure}
@@ -105,7 +116,12 @@ export function PopoverBehaviour({
             style={size}
             className={classNames.popup}
           >
-            <Popover.Arrow data-popover-arrow="" className={classNames.arrow} />
+            {arrow && (
+              <Popover.Arrow
+                data-popover-arrow=""
+                className={classNames.arrow}
+              />
+            )}
             {title !== undefined && (
               <Popover.Title className={classNames.title}>
                 {title}
