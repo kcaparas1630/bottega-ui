@@ -1,4 +1,4 @@
-import { afterEach, expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import "../../../tokens/tests/test-host.css";
@@ -115,6 +115,15 @@ test("a row that leaves a column out keeps every other cell under its own header
 
   expect(screen.getByRole("cell").elements()).toHaveLength(3);
   expect(Math.round(total.right)).toBe(Math.round(header.right));
+});
+
+test("a row with a cell for a column the table does not have warns while developing", async () => {
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+
+  await render(<OneRow cells={{ order: "#1042", colour: "Blue" }} />);
+
+  expect(warn).toHaveBeenCalledWith(expect.stringContaining("colour"));
+  warn.mockRestore();
 });
 
 test("rows wrapped in the host's own component still carry the right column names on a phone", async () => {
