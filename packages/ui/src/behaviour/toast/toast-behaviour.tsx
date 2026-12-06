@@ -162,11 +162,10 @@ export function useToast() {
 
   return {
     add: (options: ToastOptions) => {
-      const id = crypto.randomUUID();
       const { action } = options;
+      let id = "";
 
-      return manager.add({
-        id,
+      id = manager.add({
         title:
           options.type === undefined ? (
             options.title
@@ -193,7 +192,8 @@ export function useToast() {
                 },
               },
       });
+
+      return id;
     },
-    close: manager.close,
   };
 }
