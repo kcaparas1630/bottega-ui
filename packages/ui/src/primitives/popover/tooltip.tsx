@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import { CloseMark } from "./close-mark";
 import * as look from "./popover-look";
 
-export type TooltipClassNames = PopoverClassNames & {
+export type TooltipClassNames = Omit<PopoverClassNames, "body"> & {
   trigger?: string | undefined;
 };
 

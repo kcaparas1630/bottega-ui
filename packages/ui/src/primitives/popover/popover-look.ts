@@ -15,3 +15,5 @@ export const close =
 
 export const description =
   "mt-1 text-[15px] leading-normal text-timetable-grey";
+
+export const body = "grid gap-3 [&:not(:first-child)]:mt-3";

@@ -72,7 +72,7 @@ test(
     await expect.element(trigger).toHaveClass("share-trigger");
 
     await userEvent.tab();
-    await userEvent.keyboard("{Enter}");
+    await userEvent.keyboard(" ");
 
     await expect
       .element(screen.getByRole("dialog", { name: "Share this order" }))
@@ -135,6 +135,20 @@ test("a popover shows a close button when asked, and it closes the popover", asy
 
   await expect.element(screen.getByRole("dialog")).not.toBeInTheDocument();
   await expect.element(trigger).toHaveFocus();
+});
+
+test("a popover with nothing to press but its close button puts focus there", async () => {
+  const screen = await render(
+    <Popover trigger={<Button>Delivery</Button>} title="Delivery" closeButton>
+      <p>Orders before 14:00 leave the same day.</p>
+    </Popover>,
+  );
+
+  await screen.getByRole("button", { name: "Delivery" }).click();
+
+  await expect
+    .element(screen.getByRole("button", { name: "Close" }))
+    .toHaveFocus();
 });
 
 test(
