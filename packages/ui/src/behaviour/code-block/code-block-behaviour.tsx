@@ -53,6 +53,7 @@ export type CodeBlockBehaviourProperties = {
   copiedName?: string | undefined;
   copiedMessage?: string | undefined;
   failedMessage?: string | undefined;
+  failedName?: string | undefined;
   addedName?: string | undefined;
   removedName?: string | undefined;
   codeName?: ((language: string | undefined) => string) | undefined;
@@ -101,10 +102,12 @@ function useCopy(code: string) {
   );
 
   const copy = async () => {
-    const outcome = await navigator.clipboard.writeText(code).then(
-      () => "copied" as const,
-      () => "failed" as const,
-    );
+    const outcome = await Promise.resolve()
+      .then(() => navigator.clipboard.writeText(code))
+      .then(
+        () => "copied" as const,
+        () => "failed" as const,
+      );
 
     setCopied(outcome);
     clearTimeout(reset.current);
@@ -130,6 +133,7 @@ export function CodeBlockBehaviour({
   copiedName = "Copied",
   copiedMessage = "Copied to the clipboard",
   failedMessage = "Could not copy. Select the code and copy it instead",
+  failedName = "Not copied",
   addedName = "Added",
   removedName = "Removed",
   codeName = nameOfCode,
@@ -177,12 +181,17 @@ export function CodeBlockBehaviour({
           type="button"
           className={classNames.copy}
           data-copied={copied === "copied" ? "" : undefined}
+          data-failed={copied === "failed" ? "" : undefined}
           onClick={() => {
             void copy();
           }}
         >
           {copied === "copied" ? copiedMark : copyMark}
-          {copied === "copied" ? copiedName : copyName}
+          {copied === "copied"
+            ? copiedName
+            : copied === "failed"
+              ? failedName
+              : copyName}
         </ButtonBehaviour>
       </div>
       <div

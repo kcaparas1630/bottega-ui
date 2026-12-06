@@ -39,7 +39,7 @@ type State = {
   name: string;
   width: number;
   block: Omit<CodeBlockProperties, "colouredLines">;
-  then?: "copy" | "focus copy";
+  then?: "copy" | "focus copy" | "fail copy" | "hover copy";
 };
 
 const states: State[] = [
@@ -108,6 +108,18 @@ const states: State[] = [
     block: { code: busiest, language: "python" },
     then: "focus copy",
   },
+  {
+    name: "a copy the clipboard refused",
+    width: 640,
+    block: { code: busiest, language: "python" },
+    then: "fail copy",
+  },
+  {
+    name: "Copy hovered",
+    width: 640,
+    block: { code: busiest, language: "python" },
+    then: "hover copy",
+  },
 ];
 
 for (const state of states) {
@@ -136,6 +148,23 @@ for (const state of states) {
       await userEvent.hover(page.elementLocator(document.body), {
         position: { x: 1, y: 1 },
       });
+    }
+
+    if (state.then === "fail copy") {
+      vi.spyOn(navigator.clipboard, "writeText").mockRejectedValue(
+        new Error("denied"),
+      );
+      await screen.getByRole("button", { name: "Copy" }).click();
+      await expect
+        .element(screen.getByRole("button", { name: "Not copied" }))
+        .toBeVisible();
+      await userEvent.hover(page.elementLocator(document.body), {
+        position: { x: 1, y: 1 },
+      });
+    }
+
+    if (state.then === "hover copy") {
+      await userEvent.hover(screen.getByRole("button", { name: "Copy" }));
     }
 
     if (state.then === "focus copy") {

@@ -57,7 +57,7 @@ test(
   },
 );
 
-test("when the clipboard refuses, Copy stays Copy and the reader is told to copy by hand", async () => {
+test("when the clipboard refuses, Copy reads Not copied and the reader is told to copy by hand", async () => {
   vi.spyOn(navigator.clipboard, "writeText").mockRejectedValue(
     new Error("denied"),
   );
@@ -70,8 +70,39 @@ test("when the clipboard refuses, Copy stays Copy and the reader is told to copy
     .element(screen.getByRole("status"))
     .toHaveTextContent("Could not copy. Select the code and copy it instead");
   await expect
-    .element(screen.getByRole("button", { name: "Copy" }))
+    .element(screen.getByRole("button", { name: "Not copied" }))
     .toBeVisible();
+  await expect
+    .element(screen.getByRole("button", { name: "Copy" }), { timeout: 3000 })
+    .toBeVisible();
+});
+
+test("a page with no clipboard says it could not copy instead of failing silently", async () => {
+  const clipboard = Object.getOwnPropertyDescriptor(
+    Navigator.prototype,
+    "clipboard",
+  );
+
+  Object.defineProperty(navigator, "clipboard", {
+    value: undefined,
+    configurable: true,
+  });
+
+  try {
+    const screen = await render(<CodeBlock code="bun add bottega-ui" />);
+
+    await screen.getByRole("button", { name: "Copy" }).click();
+
+    await expect
+      .element(screen.getByRole("button", { name: "Not copied" }))
+      .toBeVisible();
+  } finally {
+    Reflect.deleteProperty(navigator, "clipboard");
+
+    if (clipboard !== undefined) {
+      Object.defineProperty(Navigator.prototype, "clipboard", clipboard);
+    }
+  }
 });
 
 test("code wider than the block is marked as continuing past the edge it can scroll toward", async () => {

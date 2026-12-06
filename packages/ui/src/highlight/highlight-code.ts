@@ -52,7 +52,10 @@ const codeColours = {
 const houseTheme: ThemeRegistration = {
   name: "bottega",
   type: "light",
-  colors: { "editor.foreground": plainText, "editor.background": "#ffffff" },
+  colors: {
+    "editor.foreground": plainText,
+    "editor.background": "var(--color-panel-white)",
+  },
   tokenColors: [
     {
       scope: ["comment", "punctuation.definition.comment"],
