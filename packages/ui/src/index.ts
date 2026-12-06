@@ -72,6 +72,7 @@ export {
 } from "./primitives/table";
 export {
   Popover,
+  PopoverClose,
   type PopoverProperties,
   Tooltip,
   type TooltipClassNames,

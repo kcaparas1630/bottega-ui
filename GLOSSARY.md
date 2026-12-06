@@ -142,7 +142,7 @@ A short note behind a **question mark**, the 24px ink circle placed beside the t
 _Avoid_: Toggletip, info icon, hint
 
 **Popover**:
-A panel that opens from any button the host passes, holding anything: a share form, an account menu, a filter. It looks and lines up like a **tooltip**, from the edge of its button, with an arrow only when asked, and closes on a press outside, its button again or Escape; it shows a close button only when asked.
+A panel that opens from any button the host passes, holding anything: a share form, an account menu, a filter. It looks and lines up like a **tooltip**, from the edge of its button, with an arrow only when asked, and closes on a press outside, its button again or Escape. It has no close button; a host that wants a Cancel button makes one with `PopoverClose`.
 _Avoid_: Dropdown panel, flyout
 
 **Tabs**:

@@ -4,7 +4,7 @@ import { render } from "vitest-browser-react";
 import "../../../tokens/tests/test-host.css";
 import { Button } from "../../button";
 import { Checkbox, CheckboxGroup } from "../../checkbox";
-import { Popover } from "../index";
+import { Popover, PopoverClose } from "../index";
 
 const states = [
   {
@@ -15,7 +15,6 @@ const states = [
       <Popover
         trigger={<Button variant="primary">Share</Button>}
         title="Share this order"
-        closeButton
       >
         <p className="text-[15px] text-timetable-grey">
           Anyone with the link can see it.
@@ -62,12 +61,15 @@ const states = [
     width: 640,
     trigger: "Status",
     content: (
-      <Popover trigger={<Button>Status</Button>} title="Status" closeButton>
+      <Popover trigger={<Button>Status</Button>} title="Status">
         <CheckboxGroup legend="Show orders that are" defaultValue={["paid"]}>
           <Checkbox value="paid" label="Paid" />
           <Checkbox value="refunded" label="Refunded" />
         </CheckboxGroup>
-        <Button variant="primary">Apply</Button>
+        <div className="flex gap-2">
+          <PopoverClose render={<Button>Cancel</Button>} />
+          <Button variant="primary">Apply</Button>
+        </div>
       </Popover>
     ),
     place: "justify-start",
@@ -80,7 +82,6 @@ const states = [
       <Popover
         trigger={<Button variant="primary">Share</Button>}
         title="Share this order"
-        closeButton
       >
         <p className="text-[15px] text-timetable-grey">
           Anyone with the link can see it.
