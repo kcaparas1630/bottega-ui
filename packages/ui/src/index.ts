@@ -62,13 +62,11 @@ export { Tabs, type TabsProperties, type TabsTab } from "./primitives/tabs";
 export {
   Table,
   TableBody,
-  TableCell,
-  TableHeader,
-  TableFoot,
-  TableHeaderRow,
+  TableFooter,
   TableRow,
-  type TableCellProperties,
-  type TableHeaderProperties,
+  type TableCells,
+  type TableColumn,
   type TablePartProperties,
   type TableProperties,
+  type TableRowProperties,
 } from "./primitives/table";
