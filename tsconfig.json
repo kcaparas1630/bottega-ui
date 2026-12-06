@@ -1,35 +1,7 @@
 {
+  "extends": "./tsconfig.base.json",
   "compilerOptions": {
-    "target": "ES2022",
-    "lib": ["dom", "dom.iterable", "esnext"],
-    "allowJs": true,
-    "checkJs": false,
-    "skipLibCheck": true,
-    "strict": true,
-    "noUncheckedIndexedAccess": true,
-    "exactOptionalPropertyTypes": true,
-    "noEmit": true,
-    "esModuleInterop": true,
-    "module": "esnext",
-    "moduleResolution": "bundler",
-    "resolveJsonModule": true,
-    "isolatedModules": true,
-    "verbatimModuleSyntax": true,
-    "jsx": "react-jsx",
-    "incremental": true,
-    "types": ["node", "jest", "vite/client"],
-    "paths": {
-      "bottega-ui/behaviour": ["./packages/ui/src/behaviour/index.ts"],
-      "bottega-ui/tokens": ["./packages/ui/src/tokens/index.ts"],
-      "bottega-ui/highlight": ["./packages/ui/src/highlight/index.ts"]
-    }
+    "types": ["node"]
   },
-  "include": ["**/*.ts", "**/*.tsx", "**/*.mts", "**/*.mjs"],
-  "exclude": [
-    "node_modules",
-    "**/.next",
-    "**/dist",
-    ".impeccable",
-    "packages/server-page"
-  ]
+  "include": ["eslint.config.ts", "dependency-cruiser.config.mjs"]
 }
