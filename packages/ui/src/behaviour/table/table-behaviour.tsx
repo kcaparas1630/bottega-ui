@@ -7,13 +7,12 @@ import {
   useId,
 } from "react";
 
-export type TableColumnRole = "title" | "value";
+export type TableColumnKind = "title" | "value";
 
 export type TableColumnShape = {
   label: ReactNode;
-  role?: TableColumnRole | undefined;
+  kind?: TableColumnKind | undefined;
   numeric?: boolean | undefined;
-  oneLine?: boolean | undefined;
 };
 
 export type TableClassNames = {
@@ -38,7 +37,6 @@ type PlacedColumn = {
   label: ReactNode;
   place: ColumnPlace;
   numeric: boolean;
-  oneLine: boolean;
 };
 
 type TableShape = {
@@ -64,9 +62,9 @@ const CellIndexContext = createContext(0);
 function placesOf(columns: TableColumnShape[]): PlacedColumn[] {
   const title = Math.max(
     0,
-    columns.findIndex((column) => column.role === "title"),
+    columns.findIndex((column) => column.kind === "title"),
   );
-  const named = columns.findIndex((column) => column.role === "value");
+  const named = columns.findIndex((column) => column.kind === "value");
   const lastNumeric = columns.findLastIndex(
     (column) => column.numeric === true,
   );
@@ -75,7 +73,6 @@ function placesOf(columns: TableColumnShape[]): PlacedColumn[] {
   return columns.map((column, index) => ({
     label: column.label,
     numeric: column.numeric === true,
-    oneLine: column.oneLine === true,
     place:
       index === title
         ? ("title" as const)
@@ -102,9 +99,8 @@ export function readTableColumns(
       ? [
           {
             label: column.props.children,
-            role: column.props.role,
+            kind: column.props.kind,
             numeric: column.props.numeric,
-            oneLine: column.props.oneLine,
           },
         ]
       : [],
@@ -240,7 +236,13 @@ export function TableRowBehaviour({ children }: { children?: ReactNode }) {
   );
 }
 
-export function TableCellBehaviour({ children }: { children?: ReactNode }) {
+export function TableCellBehaviour({
+  children,
+  className,
+}: {
+  children?: ReactNode;
+  className?: string | undefined;
+}) {
   const { classNames, columns, inFoot } = useContext(TableContext);
   const index = useContext(CellIndexContext);
   const column = columns[index];
@@ -255,7 +257,7 @@ export function TableCellBehaviour({ children }: { children?: ReactNode }) {
     <th
       role="rowheader"
       scope="row"
-      className={classNames.cell}
+      className={[classNames.cell, className].filter(Boolean).join(" ")}
       data-place={place}
     >
       {label}
@@ -264,10 +266,9 @@ export function TableCellBehaviour({ children }: { children?: ReactNode }) {
   ) : (
     <td
       role="cell"
-      className={classNames.cell}
+      className={[classNames.cell, className].filter(Boolean).join(" ")}
       data-place={place}
       data-numeric={flag(column?.numeric === true)}
-      data-one-line={flag(column?.oneLine === true)}
       data-empty={flag(children === undefined)}
     >
       {label}

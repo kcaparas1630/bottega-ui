@@ -67,6 +67,7 @@ export {
   TableFoot,
   TableHead,
   TableRow,
+  type TableCellProperties,
   type TableColumnProperties,
   type TablePartProperties,
   type TableProperties,

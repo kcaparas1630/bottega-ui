@@ -94,6 +94,6 @@ export {
   TableRowBehaviour,
   type TableBehaviourProperties,
   type TableClassNames,
-  type TableColumnRole,
+  type TableColumnKind,
   type TableColumnShape,
 } from "./table";
