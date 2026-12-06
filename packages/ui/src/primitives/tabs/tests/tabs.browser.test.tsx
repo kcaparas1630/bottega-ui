@@ -1,4 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
+import { useState } from "react";
 import { commands, page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import "../../../tokens/tests/test-host.css";
@@ -103,7 +104,7 @@ test(
 );
 
 test(
-  "Tab moves from the selected tab to its panel, then into the panel's content",
+  "Tab moves from the selected tab straight to the first link or field in its panel",
   { meta: { criteria: ["2.1.1", "2.4.3"] } },
   async () => {
     const screen = await render(<Apron />);
@@ -111,16 +112,93 @@ test(
     await userEvent.tab();
     await userEvent.keyboard("{End}");
     await userEvent.tab();
-    await expect
-      .element(screen.getByRole("tabpanel", { name: "Delivery" }))
-      .toHaveFocus();
-    await userEvent.tab();
 
     await expect
       .element(screen.getByRole("link", { name: "Delivery times" }))
       .toHaveFocus();
   },
 );
+
+test(
+  "Tab moves from the selected tab to its panel when the panel has nothing to focus inside",
+  { meta: { criteria: ["2.1.1", "2.4.3"] } },
+  async () => {
+    const screen = await render(<Apron />);
+
+    await userEvent.tab();
+    await userEvent.tab();
+
+    await expect
+      .element(screen.getByRole("tabpanel", { name: "Details" }))
+      .toHaveFocus();
+  },
+);
+
+test(
+  "after moving between tabs, Tab still goes into a panel's link or onto a panel with none",
+  { meta: { criteria: ["2.4.3"] } },
+  async () => {
+    const screen = await render(<Apron />);
+
+    await userEvent.tab();
+    await userEvent.keyboard("{End}");
+    await userEvent.keyboard("{Home}");
+    await userEvent.tab();
+    await expect
+      .element(screen.getByRole("tabpanel", { name: "Details" }))
+      .toHaveFocus();
+
+    await userEvent.tab({ shift: true });
+    await userEvent.keyboard("{End}");
+    await userEvent.tab();
+    await expect
+      .element(screen.getByRole("link", { name: "Delivery times" }))
+      .toHaveFocus();
+  },
+);
+
+function LateLink() {
+  const [loaded, setLoaded] = useState(false);
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => {
+          setLoaded(true);
+        }}
+      >
+        Load reviews
+      </button>
+      <Tabs
+        label="Reviews"
+        tabs={[
+          {
+            value: "reviews",
+            label: "Reviews",
+            panel: loaded ? (
+              <a href="/reviews">Read all reviews</a>
+            ) : (
+              <p>Loading.</p>
+            ),
+          },
+        ]}
+      />
+    </>
+  );
+}
+
+test("a link that arrives in a panel after it opens takes the panel's stop", async () => {
+  const screen = await render(<LateLink />);
+
+  await screen.getByRole("button", { name: "Load reviews" }).click();
+  await screen.getByRole("tab", { name: "Reviews" }).click();
+  await userEvent.tab();
+
+  await expect
+    .element(screen.getByRole("link", { name: "Read all reviews" }))
+    .toHaveFocus();
+});
 
 test("pressing a tab selects it and a disabled tab cannot be selected", async () => {
   const screen = await render(<Apron />);
