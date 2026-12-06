@@ -34,6 +34,7 @@ export type ToastClassNames = {
 export type ToastProviderBehaviourProperties = {
   children: ReactNode;
   typeNames?: ToastTypeNames | undefined;
+  regionName?: string | undefined;
   closeName?: string | undefined;
   closeMark?: ReactNode;
   typeMarks?: Record<ToastType, ReactNode> | undefined;
@@ -64,11 +65,13 @@ function isToastType(type: string | undefined): type is ToastType {
 }
 
 function Toasts({
+  regionName,
   closeName,
   closeMark,
   typeMarks,
   classNames,
 }: {
+  regionName: string;
   closeName: string;
   closeMark: ReactNode;
   typeMarks: Record<ToastType, ReactNode> | undefined;
@@ -78,7 +81,7 @@ function Toasts({
 
   return (
     <Toast.Portal>
-      <Toast.Viewport className={classNames.viewport}>
+      <Toast.Viewport className={classNames.viewport} aria-label={regionName}>
         {toasts.map((toast) => {
           const type = isToastType(toast.type) ? toast.type : undefined;
 
@@ -121,6 +124,7 @@ function Toasts({
 export function ToastProviderBehaviour({
   children,
   typeNames = defaultTypeNames,
+  regionName = "Notifications",
   closeName = "Close",
   closeMark,
   typeMarks,
@@ -133,6 +137,7 @@ export function ToastProviderBehaviour({
       >
         {children}
         <Toasts
+          regionName={regionName}
           closeName={closeName}
           closeMark={closeMark}
           typeMarks={typeMarks}

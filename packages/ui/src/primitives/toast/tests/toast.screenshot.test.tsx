@@ -87,6 +87,18 @@ const states = [
       },
     ],
   },
+  {
+    name: "a long title on a phone",
+    width: 390,
+    toasts: [
+      {
+        title: "Couldn't save the delivery address for order #2041",
+        description:
+          "Check your connection, then try again from the order page.",
+        type: "error",
+      },
+    ],
+  },
 ] as const satisfies readonly {
   name: string;
   width: number;
@@ -121,3 +133,35 @@ for (const state of states) {
     );
   });
 }
+
+test("a toast looks as designed with keyboard focus on its action", async () => {
+  await page.viewport(1280, 480);
+
+  const screen = await render(
+    <ToastProvider>
+      <main className="p-6 font-house">
+        <Announce
+          toasts={[
+            {
+              title: "Order cancelled",
+              description: "#2041 won't ship.",
+              action: { label: "Undo", onClick: () => {} },
+            },
+          ]}
+        />
+      </main>
+    </ToastProvider>,
+  );
+
+  await screen.getByRole("button", { name: "Announce" }).click();
+  await userEvent.keyboard("{F6}");
+  await userEvent.tab();
+  await userEvent.tab();
+  await expect
+    .element(screen.getByRole("button", { name: "Undo" }))
+    .toHaveFocus();
+
+  await expect(page.elementLocator(document.body)).toMatchScreenshot(
+    "toast-focus-on-action",
+  );
+});

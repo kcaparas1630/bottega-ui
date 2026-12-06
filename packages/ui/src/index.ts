@@ -86,6 +86,7 @@ export {
   type ToastOptions,
   type ToastProviderProperties,
   type ToastType,
+  type ToastTypeNames,
 } from "./primitives/toast";
 export {
   Popover,
