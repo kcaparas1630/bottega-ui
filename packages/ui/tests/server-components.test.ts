@@ -109,3 +109,32 @@ test("a styled component that hands a function to another component is marked as
 
   expect(unmarked).toEqual([]);
 });
+
+test("the Next.js server page renders every component the package exports", async () => {
+  const exported: Record<string, unknown> = await import("bottega-ui");
+  const page = readFileSync(
+    path.join(
+      import.meta.dirname,
+      "..",
+      "..",
+      "server-page",
+      "app",
+      "page.tsx",
+    ),
+    "utf8",
+  );
+  const components = Object.entries(exported)
+    .filter(
+      ([name, value]) => /^[A-Z]/.test(name) && typeof value === "function",
+    )
+    .map(([name]) => name);
+  const missing = components.filter(
+    (name) =>
+      ![" ", ">", "/", String.fromCharCode(10)].some((next) =>
+        page.includes(`<${name}${next}`),
+      ),
+  );
+
+  expect(components.length).toBeGreaterThan(10);
+  expect(missing).toEqual([]);
+});
