@@ -20,7 +20,8 @@
     "types": ["node", "jest", "vite/client"],
     "paths": {
       "bottega-ui/behaviour": ["./packages/ui/src/behaviour/index.ts"],
-      "bottega-ui/tokens": ["./packages/ui/src/tokens/index.ts"]
+      "bottega-ui/tokens": ["./packages/ui/src/tokens/index.ts"],
+      "bottega-ui/highlight": ["./packages/ui/src/highlight/index.ts"]
     }
   },
   "include": ["**/*.ts", "**/*.tsx", "**/*.mts", "**/*.mjs"],
