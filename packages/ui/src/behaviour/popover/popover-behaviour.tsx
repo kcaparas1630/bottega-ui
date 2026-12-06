@@ -152,3 +152,7 @@ export function PopoverBehaviour({
     </Popover.Root>
   );
 }
+
+export function PopoverClose({ render }: { render: ReactElement }) {
+  return <Popover.Close render={render} />;
+}
