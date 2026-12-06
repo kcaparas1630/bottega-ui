@@ -2,44 +2,30 @@ import { expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import "../../../tokens/tests/test-host.css";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHeader,
-  TableFoot,
-  TableHeaderRow,
-  TableRow,
-} from "../index";
+import { Table, TableBody, TableFooter, TableRow } from "../index";
 import { Orders } from "./orders";
 
 function Basket() {
   return (
-    <Table caption="Basket">
-      <TableHeaderRow>
-        <TableHeader>Item</TableHeader>
-        <TableHeader numeric>Qty</TableHeader>
-        <TableHeader numeric>Price</TableHeader>
-      </TableHeaderRow>
+    <Table
+      caption="Basket"
+      columns={[
+        { id: "item", label: "Item" },
+        { id: "quantity", label: "Qty", numeric: true },
+        { id: "price", label: "Price", numeric: true },
+      ]}
+    >
       <TableBody>
-        <TableRow>
-          <TableCell>Linen apron</TableCell>
-          <TableCell>2</TableCell>
-          <TableCell>€96.00</TableCell>
-        </TableRow>
-        <TableRow>
-          <TableCell>Brass pen</TableCell>
-          <TableCell>1</TableCell>
-          <TableCell>€38.50</TableCell>
-        </TableRow>
+        <TableRow
+          cells={{ item: "Linen apron", quantity: "2", price: "€96.00" }}
+        />
+        <TableRow
+          cells={{ item: "Brass pen", quantity: "1", price: "€38.50" }}
+        />
       </TableBody>
-      <TableFoot>
-        <TableRow>
-          <TableCell>Total</TableCell>
-          <TableCell>3</TableCell>
-          <TableCell>€134.50</TableCell>
-        </TableRow>
-      </TableFoot>
+      <TableFooter>
+        <TableRow cells={{ item: "Total", quantity: "3", price: "€134.50" }} />
+      </TableFooter>
     </Table>
   );
 }

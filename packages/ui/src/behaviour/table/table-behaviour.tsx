@@ -1,19 +1,21 @@
+"use client";
+
 import {
   Children,
   createContext,
-  isValidElement,
   type ReactNode,
   useContext,
   useId,
 } from "react";
 
-export type TableHeaderKind = "title" | "value";
-
-export type TableHeaderShape = {
+export type TableColumn = {
+  id: string;
   label: ReactNode;
-  kind?: TableHeaderKind | undefined;
   numeric?: boolean | undefined;
+  className?: string | undefined;
 };
+
+export type TableCells = Record<string, ReactNode>;
 
 export type TableClassNames = {
   root?: string | undefined;
@@ -33,85 +35,44 @@ export type TableClassNames = {
 
 type ColumnPlace = "title" | "value" | "detail";
 
-type PlacedColumn = {
-  label: ReactNode;
-  place: ColumnPlace;
-  numeric: boolean;
-};
+type PlacedColumn = TableColumn & { place: ColumnPlace };
 
 type TableShape = {
   columns: PlacedColumn[];
   classNames: TableClassNames;
   empty: ReactNode;
-  inFoot: boolean;
+  inFooter: boolean;
 };
 
 const TableContext = createContext<TableShape>({
   columns: [],
   classNames: {},
   empty: undefined,
-  inFoot: false,
+  inFooter: false,
 });
 
 function flag(on: boolean) {
   return on ? "" : undefined;
 }
 
-const CellIndexContext = createContext(0);
-
-function placesOf(columns: TableHeaderShape[]): PlacedColumn[] {
-  const title = Math.max(
-    0,
-    columns.findIndex((column) => column.kind === "title"),
-  );
-  const named = columns.findIndex((column) => column.kind === "value");
-  const lastNumeric = columns.findLastIndex(
-    (column) => column.numeric === true,
-  );
-  const value = named === -1 ? lastNumeric : named;
-
-  return columns.map((column, index) => ({
-    label: column.label,
-    numeric: column.numeric === true,
-    place:
-      index === title
-        ? ("title" as const)
-        : index === value
-          ? ("value" as const)
-          : ("detail" as const),
-  }));
+function joinClasses(...classes: (string | undefined)[]) {
+  return classes.filter(Boolean).join(" ");
 }
 
-export function readTableHeaders(
-  children: ReactNode,
-  head: unknown,
-): TableHeaderShape[] {
-  const headElement = Children.toArray(children).find(
-    (child) => isValidElement(child) && child.type === head,
-  );
+function placesOf(columns: TableColumn[]): PlacedColumn[] {
+  const value = columns.findLastIndex((column) => column.numeric === true);
 
-  if (!isValidElement<{ children?: ReactNode }>(headElement)) {
-    return [];
-  }
-
-  return Children.toArray(headElement.props.children).flatMap((column) =>
-    isValidElement<TableHeaderShape & { children?: ReactNode }>(column)
-      ? [
-          {
-            label: column.props.children,
-            kind: column.props.kind,
-            numeric: column.props.numeric,
-          },
-        ]
-      : [],
-  );
+  return columns.map((column, index) => ({
+    ...column,
+    place: index === 0 ? "title" : index === value ? "value" : "detail",
+  }));
 }
 
 export type TableBehaviourProperties = {
   caption: ReactNode;
   description?: ReactNode;
   empty?: ReactNode;
-  columns: TableHeaderShape[];
+  columns: TableColumn[];
   children?: ReactNode;
   classNames?: TableClassNames | undefined;
 };
@@ -126,10 +87,11 @@ export function TableBehaviour({
 }: TableBehaviourProperties) {
   const captionId = useId();
   const descriptionId = useId();
+  const placed = placesOf(columns);
 
   return (
     <TableContext.Provider
-      value={{ columns: placesOf(columns), classNames, empty, inFoot: false }}
+      value={{ columns: placed, classNames, empty, inFooter: false }}
     >
       <div className={classNames.root}>
         <table
@@ -148,6 +110,21 @@ export function TableBehaviour({
               </span>
             )}
           </caption>
+          <thead role="rowgroup" className={classNames.head}>
+            <tr role="row" className={classNames.headRow}>
+              {placed.map((column) => (
+                <th
+                  key={column.id}
+                  role="columnheader"
+                  scope="col"
+                  className={classNames.column}
+                  data-numeric={flag(column.numeric === true)}
+                >
+                  {column.label}
+                </th>
+              ))}
+            </tr>
+          </thead>
           {children}
         </table>
       </div>
@@ -155,53 +132,15 @@ export function TableBehaviour({
   );
 }
 
-export function TableHeaderRowBehaviour({
-  children,
-}: {
-  children?: ReactNode;
-}) {
-  const { classNames } = useContext(TableContext);
-
-  return (
-    <thead role="rowgroup" className={classNames.head}>
-      <tr role="row" className={classNames.headRow}>
-        <IndexedChildren>{children}</IndexedChildren>
-      </tr>
-    </thead>
-  );
-}
-
-export function TableHeaderBehaviour({ children }: { children?: ReactNode }) {
-  const { classNames, columns } = useContext(TableContext);
-  const index = useContext(CellIndexContext);
-
-  return (
-    <th
-      role="columnheader"
-      scope="col"
-      className={classNames.column}
-      data-numeric={flag(columns[index]?.numeric === true)}
-    >
-      {children}
-    </th>
-  );
-}
-
-function IndexedChildren({ children }: { children?: ReactNode }) {
-  return Children.toArray(children).map((child, index) => (
-    <CellIndexContext.Provider key={index} value={index}>
-      {child}
-    </CellIndexContext.Provider>
-  ));
-}
-
 export function TableBodyBehaviour({ children }: { children?: ReactNode }) {
   const { classNames, columns, empty } = useContext(TableContext);
-  const rows = Children.toArray(children);
+  const hasRows = Children.toArray(children).length > 0;
 
   return (
     <tbody role="rowgroup" className={classNames.body}>
-      {rows.length === 0 && empty !== undefined ? (
+      {hasRows || empty === undefined ? (
+        children
+      ) : (
         <tr role="row" className={classNames.row}>
           <td
             role="cell"
@@ -211,18 +150,16 @@ export function TableBodyBehaviour({ children }: { children?: ReactNode }) {
             {empty}
           </td>
         </tr>
-      ) : (
-        rows
       )}
     </tbody>
   );
 }
 
-export function TableFootBehaviour({ children }: { children?: ReactNode }) {
+export function TableFooterBehaviour({ children }: { children?: ReactNode }) {
   const table = useContext(TableContext);
 
   return (
-    <TableContext.Provider value={{ ...table, inFoot: true }}>
+    <TableContext.Provider value={{ ...table, inFooter: true }}>
       <tfoot role="rowgroup" className={table.classNames.foot}>
         {children}
       </tfoot>
@@ -230,53 +167,58 @@ export function TableFootBehaviour({ children }: { children?: ReactNode }) {
   );
 }
 
-export function TableRowBehaviour({ children }: { children?: ReactNode }) {
-  const { classNames } = useContext(TableContext);
+function warnOfUnknownColumns(cells: TableCells, columns: PlacedColumn[]) {
+  if (process.env.NODE_ENV === "production") {
+    return;
+  }
+
+  const known = new Set(columns.map((column) => column.id));
+  const unknown = Object.keys(cells).filter((id) => !known.has(id));
+
+  if (unknown.length > 0) {
+    console.warn(
+      `TableRow has cells for columns the table does not have: ${unknown.join(", ")}.`,
+    );
+  }
+}
+
+export function TableRowBehaviour({ cells }: { cells: TableCells }) {
+  const { classNames, columns, inFooter } = useContext(TableContext);
+
+  warnOfUnknownColumns(cells, columns);
 
   return (
     <tr role="row" className={classNames.row}>
-      <IndexedChildren>{children}</IndexedChildren>
+      {columns.map((column) => {
+        const content = cells[column.id];
+        const label = (!inFooter || column.place === "detail") && (
+          <span className={classNames.label} data-place={column.place}>
+            {column.label}{" "}
+          </span>
+        );
+        const shared = {
+          className: joinClasses(classNames.cell, column.className),
+          "data-place": column.place,
+        };
+
+        return column.place === "title" ? (
+          <th key={column.id} role="rowheader" scope="row" {...shared}>
+            {label}
+            {content}
+          </th>
+        ) : (
+          <td
+            key={column.id}
+            role="cell"
+            {...shared}
+            data-numeric={flag(column.numeric === true)}
+            data-empty={flag(content === undefined || content === null)}
+          >
+            {label}
+            {content}
+          </td>
+        );
+      })}
     </tr>
-  );
-}
-
-export function TableCellBehaviour({
-  children,
-  className,
-}: {
-  children?: ReactNode;
-  className?: string | undefined;
-}) {
-  const { classNames, columns, inFoot } = useContext(TableContext);
-  const index = useContext(CellIndexContext);
-  const column = columns[index];
-  const place = column?.place ?? "detail";
-  const label = (!inFoot || place === "detail") && (
-    <span className={classNames.label} data-place={place}>
-      {column?.label}{" "}
-    </span>
-  );
-
-  return place === "title" ? (
-    <th
-      role="rowheader"
-      scope="row"
-      className={[classNames.cell, className].filter(Boolean).join(" ")}
-      data-place={place}
-    >
-      {label}
-      {children}
-    </th>
-  ) : (
-    <td
-      role="cell"
-      className={[classNames.cell, className].filter(Boolean).join(" ")}
-      data-place={place}
-      data-numeric={flag(column?.numeric === true)}
-      data-empty={flag(children === undefined)}
-    >
-      {label}
-      {children}
-    </td>
   );
 }

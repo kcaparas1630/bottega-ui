@@ -84,16 +84,12 @@ export {
   type TabsTab,
 } from "./tabs";
 export {
-  readTableHeaders,
   TableBehaviour,
   TableBodyBehaviour,
-  TableCellBehaviour,
-  TableHeaderBehaviour,
-  TableFootBehaviour,
-  TableHeaderRowBehaviour,
+  TableFooterBehaviour,
   TableRowBehaviour,
   type TableBehaviourProperties,
+  type TableCells,
   type TableClassNames,
-  type TableHeaderKind,
-  type TableHeaderShape,
+  type TableColumn,
 } from "./table";
