@@ -113,7 +113,7 @@ Flat. There are no shadows anywhere in the system. Depth comes from two tonal la
 
 The focus ring is drawn with two stacked rings (a 3px Panel White gap, then 3px Sign Ink). It marks state and is not elevation. On the stone ground the white gap is nearly invisible (1.2:1); the ink ring is what carries it.
 
-Overlays such as dialog, popover and tooltip belong to the second tranche. The Sheet and the dialog separate from the page without a shadow, by a 2px ink edge on every side that meets the page and an ink dim at 55% behind them. A tooltip and a popover dim nothing, since the page stays usable behind them; they separate by the same 2px ink edge on Panel White, with an arrow whose tip sits on the thing that opened them.
+Overlays such as dialog, popover and tooltip belong to the second tranche. The Sheet and the dialog separate from the page without a shadow, by a 2px ink edge on every side that meets the page and an ink dim at 55% behind them. A tooltip and a popover dim nothing, since the page stays usable behind them; they separate by the same 2px ink edge on Panel White. A tooltip always carries an arrow whose tip sits on its question mark; a popover opens 8px from the edge of its button and carries the arrow only when asked.
 
 ### Named Rules
 
