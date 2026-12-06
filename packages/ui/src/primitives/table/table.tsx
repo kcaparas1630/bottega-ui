@@ -1,13 +1,13 @@
 import {
-  readTableColumns,
+  readTableHeaders,
   TableBehaviour,
   TableBodyBehaviour,
   TableCellBehaviour,
-  TableColumnBehaviour,
+  TableHeaderBehaviour,
   type TableClassNames,
-  type TableColumnKind,
+  type TableHeaderKind,
   TableFootBehaviour,
-  TableHeadBehaviour,
+  TableHeaderRowBehaviour,
   TableRowBehaviour,
 } from "bottega-ui/behaviour";
 import { mergeClasses } from "bottega-ui/tokens";
@@ -22,9 +22,9 @@ export type TableProperties = {
   classNames?: TableClassNames | undefined;
 };
 
-export type TableColumnProperties = {
+export type TableHeaderProperties = {
   children?: ReactNode;
-  kind?: TableColumnKind | undefined;
+  kind?: TableHeaderKind | undefined;
   numeric?: boolean | undefined;
 };
 
@@ -82,7 +82,7 @@ export function Table({
       caption={captionText}
       description={descriptionText}
       empty={emptyText}
-      columns={readTableColumns(children, TableHead)}
+      columns={readTableHeaders(children, TableHeaderRow)}
       classNames={{
         root: mergeClasses(root, className, classNames.root),
         table: mergeClasses(table, classNames.table),
@@ -104,12 +104,12 @@ export function Table({
   );
 }
 
-export function TableHead({ children }: TablePartProperties) {
-  return <TableHeadBehaviour>{children}</TableHeadBehaviour>;
+export function TableHeaderRow({ children }: TablePartProperties) {
+  return <TableHeaderRowBehaviour>{children}</TableHeaderRowBehaviour>;
 }
 
-export function TableColumn({ children }: TableColumnProperties) {
-  return <TableColumnBehaviour>{children}</TableColumnBehaviour>;
+export function TableHeader({ children }: TableHeaderProperties) {
+  return <TableHeaderBehaviour>{children}</TableHeaderBehaviour>;
 }
 
 export function TableBody({ children }: TablePartProperties) {

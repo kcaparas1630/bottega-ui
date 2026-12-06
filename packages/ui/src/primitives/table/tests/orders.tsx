@@ -2,9 +2,9 @@ import {
   Table,
   TableBody,
   TableCell,
-  TableColumn,
+  TableHeader,
   TableFoot,
-  TableHead,
+  TableHeaderRow,
   TableRow,
 } from "../index";
 
@@ -42,14 +42,14 @@ export function Orders({
       description="The last 30 days"
       empty="No orders yet. Your first one shows here."
     >
-      <TableHead>
-        <TableColumn kind={kinds ? "title" : undefined}>Order</TableColumn>
-        <TableColumn>Placed</TableColumn>
-        <TableColumn>Status</TableColumn>
-        <TableColumn numeric kind={kinds ? "value" : undefined}>
+      <TableHeaderRow>
+        <TableHeader kind={kinds ? "title" : undefined}>Order</TableHeader>
+        <TableHeader>Placed</TableHeader>
+        <TableHeader>Status</TableHeader>
+        <TableHeader numeric kind={kinds ? "value" : undefined}>
           Total
-        </TableColumn>
-      </TableHead>
+        </TableHeader>
+      </TableHeaderRow>
       <TableBody>
         {rows.map((row) => (
           <TableRow key={row.order}>
