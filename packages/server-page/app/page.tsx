@@ -10,6 +10,7 @@ import {
   DialogClose,
   Field,
   List,
+  Popover,
   ListRow,
   Radio,
   RadioGroup,
@@ -106,6 +107,9 @@ export default async function Page() {
         Fee
         <Tooltip title="Fee">Free above €50.</Tooltip>
       </p>
+      <Popover trigger={<Button>Share</Button>} title="Share this order">
+        <Button>Copy link</Button>
+      </Popover>
     </main>
   );
 }
