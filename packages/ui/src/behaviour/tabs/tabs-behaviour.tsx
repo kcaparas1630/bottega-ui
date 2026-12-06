@@ -31,6 +31,33 @@ export type TabsBehaviourProperties = {
 const focusable =
   "a[href], button:not([disabled]), input:not([disabled]):not([type='hidden']), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])";
 
+function focusOnlyWhenEmpty(panel: HTMLDivElement | null) {
+  if (panel === null) {
+    return;
+  }
+
+  const update = () => {
+    const stop = panel.querySelector(focusable) === null ? 0 : -1;
+
+    if (panel.tabIndex !== stop) {
+      panel.tabIndex = stop;
+    }
+  };
+
+  const changes = new MutationObserver(update);
+
+  update();
+  changes.observe(panel, {
+    childList: true,
+    subtree: true,
+    attributeFilter: ["href", "disabled", "tabindex", "type"],
+  });
+
+  return () => {
+    changes.disconnect();
+  };
+}
+
 type OverflowEdges = { start: boolean; end: boolean };
 
 function useOverflowEdges(list: React.RefObject<HTMLDivElement | null>) {
@@ -78,7 +105,7 @@ export function TabsBehaviour({
 }: TabsBehaviourProperties) {
   const list = useRef<HTMLDivElement>(null);
   const overflow = useOverflowEdges(list);
-  const [panelHoldsFocus, setPanelHoldsFocus] = useState(false);
+
   const firstEnabled = tabs.find((tab) => tab.disabled !== true)?.value;
 
   return (
@@ -118,12 +145,7 @@ export function TabsBehaviour({
           key={tab.value}
           value={tab.value}
           className={classNames.panel}
-          tabIndex={panelHoldsFocus ? -1 : 0}
-          ref={(panel: HTMLDivElement | null) => {
-            if (panel !== null && !panel.hidden) {
-              setPanelHoldsFocus(panel.querySelector(focusable) !== null);
-            }
-          }}
+          ref={focusOnlyWhenEmpty}
         >
           {tab.panel}
         </Tabs.Panel>
