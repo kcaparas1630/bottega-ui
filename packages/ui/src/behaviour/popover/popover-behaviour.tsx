@@ -100,7 +100,7 @@ export function PopoverBehaviour({
           className={classNames.positioner}
         >
           <Popover.Popup
-            aria-label={label}
+            aria-label={title === undefined ? label : undefined}
             data-fills-width={fillsWidth ? "" : undefined}
             style={size}
             className={classNames.popup}

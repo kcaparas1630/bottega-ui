@@ -10,7 +10,7 @@ import { CloseMark } from "./close-mark";
 import * as look from "./popover-look";
 
 type Naming =
-  | { title: PopoverBehaviourProperties["title"]; label?: string | undefined }
+  | { title: PopoverBehaviourProperties["title"]; label?: undefined }
   | { title?: undefined; label: string };
 
 export type PopoverProperties = Naming &
@@ -27,8 +27,6 @@ export type PopoverProperties = Naming &
     className?: string | undefined;
     classNames?: PopoverClassNames | undefined;
   };
-
-const body = "grid gap-3 [&:not(:first-child)]:mt-3";
 
 export function Popover({
   closeButton = false,
@@ -53,7 +51,7 @@ export function Popover({
         title: mergeClasses(look.title, classNames.title),
         close: mergeClasses(look.close, classNames.close),
         description: mergeClasses(look.description, classNames.description),
-        body: mergeClasses(body, classNames.body),
+        body: mergeClasses(look.body, classNames.body),
       }}
     />
   );
