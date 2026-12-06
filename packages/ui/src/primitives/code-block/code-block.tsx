@@ -28,7 +28,7 @@ const added = "text-code-string";
 const removed = "text-code-tag";
 
 const copy =
-  "inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2 rounded-control border-2 border-sign-ink bg-panel-white px-3.5 text-[15px] font-bold text-sign-ink transition-[background-color,translate] duration-(--motion-quick) ease-(--ease-settle) hover:bg-stone-ground focus-visible:focus-ring active:translate-y-px motion-reduce:transition-none";
+  "inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2 rounded-control border-2 border-sign-ink bg-panel-white px-3.5 text-[15px] font-bold text-sign-ink transition-[background-color,translate] duration-(--motion-quick) ease-(--ease-settle) hover:bg-stone-ground focus-visible:focus-ring data-failed:border-signal-red data-failed:text-signal-red data-failed:invalid-edge active:translate-y-px motion-reduce:transition-none";
 
 const scroller =
   "overflow-x-auto outline-none focus-visible:focus-ring focus-visible:[--inner-edge:inset_0_0_0_3px_var(--color-sign-ink)] [--code-fade:2.25rem] data-continues-end:[mask-image:linear-gradient(to_left,transparent,black_var(--code-fade))] data-continues-start:[mask-image:linear-gradient(to_right,transparent,black_var(--code-fade))] data-continues-start:data-continues-end:[mask-image:linear-gradient(to_right,transparent,black_var(--code-fade),black_calc(100%-var(--code-fade)),transparent)]";
