@@ -110,7 +110,7 @@ export default {
       path: "(^|/)(node_modules|\\.impeccable|\\.next|dist|\\.git|\\.husky)/",
     },
     tsPreCompilationDeps: true,
-    tsConfig: { fileName: "tsconfig.json" },
+    tsConfig: { fileName: "packages/ui/tsconfig.json" },
     enhancedResolveOptions: {
       extensions: [".ts", ".tsx", ".js", ".mjs", ".json"],
       conditionNames: ["import", "require", "node", "default", "types"],

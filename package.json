@@ -15,7 +15,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "bun run --cwd packages/eslint-config build && eslint --max-warnings=0 .",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc -p tsconfig.json && tsc -p scripts && tsc -p packages/eslint-config && tsc -p packages/ui && tsc -p packages/server-page",
     "boundaries": "depcruise --config dependency-cruiser.config.mjs .",
     "prose": "bun scripts/check-prose.ts",
     "folder-names": "bun scripts/check-folder-names.ts",
