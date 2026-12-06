@@ -7,7 +7,8 @@
     ],
     "2.4.3": [
       "Tab moves from the selected tab straight to the first link in its panel",
-      "Tab moves from the selected tab to its panel when the panel has nothing to focus inside"
+      "Tab moves from the selected tab to its panel when the panel has nothing to focus inside",
+      "after moving between tabs, Tab still goes into a panel's link or onto a panel with none"
     ]
   }
 }

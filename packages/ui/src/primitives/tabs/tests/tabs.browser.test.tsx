@@ -133,6 +133,29 @@ test(
   },
 );
 
+test(
+  "after moving between tabs, Tab still goes into a panel's link or onto a panel with none",
+  { meta: { criteria: ["2.4.3"] } },
+  async () => {
+    const screen = await render(<Apron />);
+
+    await userEvent.tab();
+    await userEvent.keyboard("{End}");
+    await userEvent.keyboard("{Home}");
+    await userEvent.tab();
+    await expect
+      .element(screen.getByRole("tabpanel", { name: "Details" }))
+      .toHaveFocus();
+
+    await userEvent.tab({ shift: true });
+    await userEvent.keyboard("{End}");
+    await userEvent.tab();
+    await expect
+      .element(screen.getByRole("link", { name: "Delivery times" }))
+      .toHaveFocus();
+  },
+);
+
 test("pressing a tab selects it and a disabled tab cannot be selected", async () => {
   const screen = await render(<Apron />);
 
