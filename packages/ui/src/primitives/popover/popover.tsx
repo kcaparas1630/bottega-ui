@@ -22,6 +22,7 @@ export type PopoverProperties = Naming &
     | "defaultOpen"
     | "onOpenChange"
     | "closeButton"
+    | "arrow"
     | "closeName"
   > & {
     className?: string | undefined;

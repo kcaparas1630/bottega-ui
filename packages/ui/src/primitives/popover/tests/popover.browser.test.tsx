@@ -45,6 +45,7 @@ function Account() {
           </button>
         }
         label="Account"
+        arrow
       >
         <a href="#account">Account settings</a>
         <a href="#sign-out">Sign out</a>
@@ -204,6 +205,24 @@ test("a popover from a trigger at the end of the page lines up its end corner wi
     Math.abs(arrowCentre - (triggerBox.left + triggerBox.width / 2)),
   ).toBeLessThanOrEqual(1);
   expect(Math.abs(panel.right - arrowCentre - 22)).toBeLessThanOrEqual(2);
+});
+
+test("a popover without an arrow lines up its start edge with its trigger's, 8px below", async () => {
+  const screen = await render(<Share />);
+  const trigger = screen.getByRole("button", { name: "Share" });
+
+  await trigger.click();
+
+  const popover = screen.getByRole("dialog", { name: "Share this order" });
+
+  await expect.element(popover).not.toHaveAttribute("data-starting-style");
+
+  const triggerBox = trigger.element().getBoundingClientRect();
+  const panel = popover.element().getBoundingClientRect();
+
+  expect(popover.element().querySelector("[data-popover-arrow]")).toBeNull();
+  expect(Math.abs(panel.left - triggerBox.left)).toBeLessThanOrEqual(1);
+  expect(Math.round(panel.top - triggerBox.bottom)).toBe(8);
 });
 
 test("an open popover holding a form passes an accessibility scan", async () => {

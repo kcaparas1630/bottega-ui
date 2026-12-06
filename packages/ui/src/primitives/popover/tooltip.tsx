@@ -42,6 +42,7 @@ export function Tooltip({
       {...properties}
       title={heading}
       closeButton
+      arrow
       closeMark={<CloseMark />}
       trigger={
         <button
