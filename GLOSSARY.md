@@ -102,7 +102,7 @@ _Avoid_: Node, dot, marker, bullet
 
 **Confirmation**:
 What a host app shows once something has happened, such as an order placed: an ink check on a green tile and a sentence saying what happened, announced as a status.
-_Avoid_: Toast, snackbar, success banner, alert
+_Avoid_: Snackbar, success banner, alert
 **Reached**:
 The furthest stop a person has arrived at on a line. After returning to an earlier stop, the stops before the reached one stay done, even those ahead of the current stop, while the line stays travelled only up to the current stop. A done stop ahead of the current one is drawn with its ink check on white, so yellow stays behind the person.
 _Avoid_: Visited, max step, high-water mark
@@ -148,6 +148,10 @@ _Avoid_: Dropdown, action sheet, context menu
 **Popover**:
 A panel that opens from any button the host passes, holding anything: a share form, an account menu, a filter. It looks and lines up like a **tooltip**, from the edge of its button, with an arrow only when asked, and closes on a press outside, its button again or Escape. It has no close button; a host that wants a Cancel button makes one with `PopoverClose`.
 _Avoid_: Dropdown panel, flyout
+
+**Toast**:
+A short message that rises at the bottom of the screen after something happened, such as Address saved: bottom centre on a phone, bottom right on a wide screen. It can be plain or carry a status (success, warning, error), shown by a corner triangle and read out as its name. It leaves by itself after 5 seconds, 10 with an action, while an error stays until closed; resting the pointer on it holds it. At most three show at once, the newest at the bottom, and F6 moves focus to them. The host sets up `ToastProvider` once and raises one with `useToast`.
+_Avoid_: Snackbar, flash message
 
 **Tabs**:
 A row of labels that each show one panel in the same place, such as Details, Sizing and Delivery on a product. The selected tab carries the **rule**, the short ink stroke on the line under it, which travels to the next tab chosen. The arrow keys move between tabs and select as they go.
