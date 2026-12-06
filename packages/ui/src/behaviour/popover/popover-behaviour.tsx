@@ -16,16 +16,19 @@ export type PopoverClassNames = {
   title?: string | undefined;
   close?: string | undefined;
   description?: string | undefined;
+  body?: string | undefined;
 };
 
 export type PopoverBehaviourProperties = {
   trigger: ReactElement;
   title?: ReactNode;
   label?: string | undefined;
+  description?: ReactNode;
   children?: ReactNode;
   open?: boolean | undefined;
   defaultOpen?: boolean | undefined;
   onOpenChange?: ((open: boolean) => void) | undefined;
+  closeButton?: boolean | undefined;
   closeName?: string | undefined;
   closeMark?: ReactNode;
   arrowReach?: number | undefined;
@@ -52,10 +55,12 @@ export function PopoverBehaviour({
   trigger,
   title,
   label,
+  description,
   children,
   open,
   defaultOpen,
   onOpenChange,
+  closeButton = false,
   closeName = "Close",
   closeMark,
   arrowReach = 22,
@@ -95,7 +100,7 @@ export function PopoverBehaviour({
           className={classNames.positioner}
         >
           <Popover.Popup
-            aria-label={label}
+            aria-label={title === undefined ? label : undefined}
             data-fills-width={fillsWidth ? "" : undefined}
             style={size}
             className={classNames.popup}
@@ -106,15 +111,25 @@ export function PopoverBehaviour({
                 {title}
               </Popover.Title>
             )}
-            <Popover.Close className={classNames.close} aria-label={closeName}>
-              {closeMark}
-            </Popover.Close>
-            <Popover.Description
-              render={<div />}
-              className={classNames.description}
-            >
-              {children}
-            </Popover.Description>
+            {closeButton && (
+              <Popover.Close
+                className={classNames.close}
+                aria-label={closeName}
+              >
+                {closeMark}
+              </Popover.Close>
+            )}
+            {description !== undefined && (
+              <Popover.Description
+                render={<div />}
+                className={classNames.description}
+              >
+                {description}
+              </Popover.Description>
+            )}
+            {children !== undefined && (
+              <div className={classNames.body}>{children}</div>
+            )}
           </Popover.Popup>
         </Popover.Positioner>
       </Popover.Portal>
