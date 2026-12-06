@@ -29,7 +29,7 @@ const states = [
     place: "justify-start",
   },
   {
-    name: "an account menu from an avatar at the end",
+    name: "an account menu with an arrow from an avatar at the end",
     width: 640,
     trigger: "Account",
     content: (
@@ -44,6 +44,7 @@ const states = [
           </button>
         }
         label="Account"
+        arrow
       >
         <p className="font-bold">Alex Moreno</p>
         <a className="underline" href="#account">
