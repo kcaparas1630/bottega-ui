@@ -47,7 +47,7 @@ const sign =
 
 const text = "whitespace-pre";
 
-const hidden = "sr-only select-none";
+const screenReaderOnly = "sr-only select-none";
 
 function CopyMark() {
   return (
@@ -98,7 +98,10 @@ export function CodeBlock({
         number: mergeClasses(number, classNames.number),
         sign: mergeClasses(sign, classNames.sign),
         text: mergeClasses(text, classNames.text),
-        hidden: mergeClasses(hidden, classNames.hidden),
+        screenReaderOnly: mergeClasses(
+          screenReaderOnly,
+          classNames.screenReaderOnly,
+        ),
       }}
     />
   );

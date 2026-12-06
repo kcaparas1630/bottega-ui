@@ -1,7 +1,9 @@
-import type {
-  CodeLanguage,
-  CodeToken,
-  HighlightedLine,
+import {
+  type CodeLanguage,
+  type CodeToken,
+  type HighlightedLine,
+  isCodeLanguage,
+  plainLines,
 } from "bottega-ui/behaviour";
 import type {
   HighlighterCore,
@@ -31,6 +33,8 @@ const grammars: Record<CodeLanguage, () => Promise<Grammar>> = {
   typescript: () => import("shiki/langs/typescript.mjs"),
   yaml: () => import("shiki/langs/yaml.mjs"),
 };
+
+const shikiBold = 2;
 
 const plainText = "var(--color-sign-ink)";
 
@@ -126,10 +130,6 @@ async function startHighlighter() {
   });
 }
 
-function plainLines(code: string): HighlightedLine[] {
-  return code.split("\n").map((line) => [{ content: line }]);
-}
-
 function asToken(content: string, color?: string, fontStyle?: number) {
   const coloured: CodeToken = { content };
 
@@ -137,7 +137,7 @@ function asToken(content: string, color?: string, fontStyle?: number) {
     coloured.color = color;
   }
 
-  if (fontStyle !== undefined && (fontStyle & 2) === 2) {
+  if (fontStyle !== undefined && (fontStyle & shikiBold) === shikiBold) {
     coloured.bold = true;
   }
 
@@ -146,9 +146,9 @@ function asToken(content: string, color?: string, fontStyle?: number) {
 
 export async function highlightCode(
   code: string,
-  language?: CodeLanguage,
+  language?: CodeLanguage | (string & {}),
 ): Promise<HighlightedLine[]> {
-  if (language === undefined) {
+  if (language === undefined || !isCodeLanguage(language)) {
     return plainLines(code);
   }
 

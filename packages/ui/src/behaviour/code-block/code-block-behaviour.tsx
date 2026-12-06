@@ -7,7 +7,18 @@ import {
   type CodeLanguage,
   codeLanguageNames,
   type HighlightedLine,
+  plainLines,
 } from "./code-language";
+
+const lineMarks: Record<
+  CodeLineState,
+  { sign: string; spoken: "added" | "removed" | undefined }
+> = {
+  added: { sign: "+", spoken: "added" },
+  removed: { sign: "−", spoken: "removed" },
+  highlighted: { sign: "", spoken: undefined },
+  plain: { sign: "", spoken: undefined },
+};
 
 export type CodeLineState = "added" | "removed" | "highlighted" | "plain";
 
@@ -25,13 +36,13 @@ export type CodeBlockClassNames = {
   number?: string | undefined;
   sign?: string | undefined;
   text?: string | undefined;
-  hidden?: string | undefined;
+  screenReaderOnly?: string | undefined;
 };
 
 export type CodeBlockBehaviourProperties = {
   code: string;
   language?: CodeLanguage | undefined;
-  highlighted?: HighlightedLine[] | undefined;
+  colouredLines?: HighlightedLine[] | undefined;
   lineNumbers?: boolean | undefined;
   startLine?: number | undefined;
   highlightedLines?: number[] | undefined;
@@ -101,7 +112,7 @@ function useCopy(code: string) {
 export function CodeBlockBehaviour({
   code,
   language,
-  highlighted,
+  colouredLines,
   lineNumbers = false,
   startLine = 1,
   highlightedLines = [],
@@ -124,8 +135,7 @@ export function CodeBlockBehaviour({
   const { copied, copy } = useCopy(code);
   const languageName =
     language === undefined ? undefined : codeLanguageNames[language];
-  const lines: HighlightedLine[] =
-    highlighted ?? code.split("\n").map((line) => [{ content: line }]);
+  const lines = colouredLines ?? plainLines(code);
   const marks = {
     added: new Set(addedLines),
     removed: new Set(removedLines),
@@ -150,7 +160,7 @@ export function CodeBlockBehaviour({
             <span aria-hidden="true" className={classNames.removed}>
               −{counted.removed}
             </span>
-            <span className={classNames.hidden}>
+            <span className={classNames.screenReaderOnly}>
               {changesName(counted.added, counted.removed)}
             </span>
           </span>
@@ -191,15 +201,17 @@ export function CodeBlockBehaviour({
                   )}
                   {showsSigns && (
                     <span aria-hidden="true" className={classNames.sign}>
-                      {state === "added" ? "+" : state === "removed" ? "−" : ""}
+                      {lineMarks[state].sign}
                     </span>
                   )}
                   <span className={classNames.text}>
-                    {state === "added" && (
-                      <span className={classNames.hidden}>{addedName}: </span>
-                    )}
-                    {state === "removed" && (
-                      <span className={classNames.hidden}>{removedName}: </span>
+                    {lineMarks[state].spoken !== undefined && (
+                      <span className={classNames.screenReaderOnly}>
+                        {lineMarks[state].spoken === "added"
+                          ? addedName
+                          : removedName}
+                        :{" "}
+                      </span>
                     )}
                     {tokens.map((token, place) => (
                       <span
@@ -218,7 +230,7 @@ export function CodeBlockBehaviour({
           </code>
         </pre>
       </div>
-      <span role="status" className={classNames.hidden}>
+      <span role="status" className={classNames.screenReaderOnly}>
         {copied ? copiedMessage : ""}
       </span>
     </div>

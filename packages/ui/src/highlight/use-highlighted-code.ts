@@ -1,6 +1,10 @@
 "use client";
 
-import type { CodeLanguage, HighlightedLine } from "bottega-ui/behaviour";
+import {
+  type CodeLanguage,
+  type HighlightedLine,
+  plainLines,
+} from "bottega-ui/behaviour";
 import { useEffect, useState } from "react";
 import { highlightCode } from "./highlight-code";
 
@@ -17,11 +21,18 @@ export function useHighlightedCode(code: string, language?: CodeLanguage) {
   useEffect(() => {
     let current = true;
 
-    void highlightCode(code, language).then((lines) => {
-      if (current) {
-        setHighlighted({ code, language, lines });
-      }
-    });
+    highlightCode(code, language).then(
+      (lines) => {
+        if (current) {
+          setHighlighted({ code, language, lines });
+        }
+      },
+      () => {
+        if (current) {
+          setHighlighted({ code, language, lines: plainLines(code) });
+        }
+      },
+    );
 
     return () => {
       current = false;

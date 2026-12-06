@@ -28,3 +28,11 @@ export type CodeToken = {
 };
 
 export type HighlightedLine = CodeToken[];
+
+export function plainLines(code: string): HighlightedLine[] {
+  return code.split("\n").map((line) => [{ content: line }]);
+}
+
+export function isCodeLanguage(language: string): language is CodeLanguage {
+  return Object.hasOwn(codeLanguageNames, language);
+}

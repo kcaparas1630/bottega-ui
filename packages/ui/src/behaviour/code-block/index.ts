@@ -1,5 +1,7 @@
 export {
   codeLanguageNames,
+  isCodeLanguage,
+  plainLines,
   type CodeLanguage,
   type CodeToken,
   type HighlightedLine,

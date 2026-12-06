@@ -9,7 +9,7 @@ So the package highlights with Shiki, kept out of everything else. `CodeBlock` i
 - **highlight.js through lowlight.** Rejected as the only engine: about a sixth of the size, but JSX props and method calls come out uncoloured, and TSX is what the catalogue site and the author's sites show most.
 - **Both engines, chosen by the host through an adapter, as Chakra UI and Mantine do.** Rejected for now: a second code path to test for a need nobody has yet.
 - **Shiki as a normal dependency of the main entry point.** Rejected: every host would install and could bundle it, including hosts with no code to show.
-- **A highlighter written for the package.** Rejected: eighteen grammars is a project of its own.
+- **A highlighter written for the package.** Rejected: eighteen grammars (the seventeen agreed plus `shell`, which Kent listed first) is a project of its own.
 
 ## Consequences
 
