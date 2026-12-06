@@ -1,12 +1,17 @@
 import {
   Table,
   TableBody,
-  TableCell,
-  TableHeader,
-  TableFoot,
-  TableHeaderRow,
+  type TableColumn,
+  TableFooter,
   TableRow,
 } from "../index";
+
+export const orderColumns: TableColumn[] = [
+  { id: "order", label: "Order" },
+  { id: "placed", label: "Placed", className: "whitespace-nowrap" },
+  { id: "status", label: "Status" },
+  { id: "total", label: "Total", numeric: true },
+];
 
 export const orders = [
   {
@@ -29,45 +34,22 @@ export const orders = [
   },
 ];
 
-export function Orders({
-  rows = orders,
-  kinds = true,
-}: {
-  rows?: typeof orders;
-  kinds?: boolean;
-}) {
+export function Orders({ rows = orders }: { rows?: typeof orders }) {
   return (
     <Table
       caption="Your orders"
       description="The last 30 days"
       empty="No orders yet. Your first one shows here."
+      columns={orderColumns}
     >
-      <TableHeaderRow>
-        <TableHeader kind={kinds ? "title" : undefined}>Order</TableHeader>
-        <TableHeader>Placed</TableHeader>
-        <TableHeader>Status</TableHeader>
-        <TableHeader numeric kind={kinds ? "value" : undefined}>
-          Total
-        </TableHeader>
-      </TableHeaderRow>
       <TableBody>
         {rows.map((row) => (
-          <TableRow key={row.order}>
-            <TableCell>{row.order}</TableCell>
-            <TableCell className="whitespace-nowrap">{row.placed}</TableCell>
-            <TableCell>{row.status}</TableCell>
-            <TableCell>{row.total}</TableCell>
-          </TableRow>
+          <TableRow key={row.order} cells={row} />
         ))}
       </TableBody>
-      <TableFoot>
-        <TableRow>
-          <TableCell>Total</TableCell>
-          <TableCell />
-          <TableCell />
-          <TableCell>€220.40</TableCell>
-        </TableRow>
-      </TableFoot>
+      <TableFooter>
+        <TableRow cells={{ order: "Total", total: "€220.40" }} />
+      </TableFooter>
     </Table>
   );
 }

@@ -3,7 +3,8 @@ import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import "../../../tokens/tests/test-host.css";
 import { scanRecord } from "../../../tokens/tests/wcag-criteria";
-import { Orders } from "./orders";
+import { Table, TableBody, TableRow } from "../index";
+import { orderColumns, Orders } from "./orders";
 
 afterEach(async () => {
   await page.viewport(414, 896);
@@ -71,13 +72,74 @@ test("on a phone each row is one item, with its title and value on the first lin
   expect(table.scrollWidth).toBeLessThanOrEqual(table.clientWidth);
 });
 
-test("without kinds the first column is the title and the last numeric column is the value", async () => {
+test("the first column names each row and the last numeric column is its value on a phone", async () => {
   await page.viewport(390, 844);
 
-  const screen = await render(<Orders kinds={false} />);
+  const screen = await render(<Orders />);
+  const title = screen
+    .getByRole("rowheader", { name: "Order #1042" })
+    .element()
+    .getBoundingClientRect();
+  const value = screen
+    .getByRole("cell", { name: "Total €84.00" })
+    .element()
+    .getBoundingClientRect();
+
+  expect(Math.round(value.top)).toBe(Math.round(title.top));
+});
+
+function OneRow({ cells }: { cells: Record<string, string> }) {
+  return (
+    <Table caption="Your orders" columns={orderColumns}>
+      <TableBody>
+        <TableRow cells={cells} />
+      </TableBody>
+    </Table>
+  );
+}
+
+test("a row that leaves a column out keeps every other cell under its own header", async () => {
+  await page.viewport(1024, 768);
+
+  const screen = await render(
+    <OneRow cells={{ order: "#1042", total: "€84.00" }} />,
+  );
+  const total = screen
+    .getByRole("cell", { name: "€84.00", exact: true })
+    .element()
+    .getBoundingClientRect();
+  const header = screen
+    .getByRole("columnheader", { name: "Total" })
+    .element()
+    .getBoundingClientRect();
+
+  expect(screen.getByRole("cell").elements()).toHaveLength(3);
+  expect(Math.round(total.right)).toBe(Math.round(header.right));
+});
+
+test("rows wrapped in the host's own component still carry the right column names on a phone", async () => {
+  await page.viewport(390, 844);
+
+  function Wrapped() {
+    return (
+      <>
+        <TableRow
+          cells={{ order: "#1042", placed: "3 December", total: "€84.00" }}
+        />
+      </>
+    );
+  }
+
+  const screen = await render(
+    <Table caption="Your orders" columns={orderColumns}>
+      <TableBody>
+        <Wrapped />
+      </TableBody>
+    </Table>,
+  );
 
   await expect
-    .element(screen.getByRole("rowheader", { name: "Order #1042" }))
+    .element(screen.getByRole("cell", { name: "Placed 3 December" }))
     .toBeVisible();
   await expect
     .element(screen.getByRole("cell", { name: "Total €84.00" }))
@@ -94,7 +156,7 @@ test("a numeric column lines its figures up at the end edge", async () => {
   expect(getComputedStyle(cell).fontVariantNumeric).toContain("tabular-nums");
 });
 
-test("a cell takes the host's own classes, such as keeping a date on one line", async () => {
+test("a column's own classes reach its cells, such as keeping a date on one line", async () => {
   await page.viewport(800, 768);
 
   const screen = await render(<Orders />);
