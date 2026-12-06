@@ -4,7 +4,6 @@ export {
   TableBodyBehaviour,
   TableCellBehaviour,
   TableColumnBehaviour,
-  TableColumnsBehaviour,
   TableFootBehaviour,
   TableHeadBehaviour,
   TableRowBehaviour,
