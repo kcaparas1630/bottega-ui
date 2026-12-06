@@ -6,28 +6,20 @@ import {
   MenuItemBehaviour,
   MenuSeparatorBehaviour,
   type MenuBehaviourProperties,
-  type MenuClassNames,
   type MenuGroupBehaviourProperties,
-  type MenuGroupClassNames,
   type MenuItemBehaviourProperties,
 } from "bottega-ui/behaviour";
 import { mergeClasses } from "bottega-ui/tokens";
 
-export type MenuProperties = Omit<MenuBehaviourProperties, "classNames"> & {
+export type MenuProperties = MenuBehaviourProperties & {
   className?: string | undefined;
-  classNames?: MenuClassNames | undefined;
 };
 
 export type MenuItemProperties = MenuItemBehaviourProperties & {
   destructive?: boolean | undefined;
 };
 
-export type MenuGroupProperties = Omit<
-  MenuGroupBehaviourProperties,
-  "classNames"
-> & {
-  classNames?: MenuGroupClassNames | undefined;
-};
+export type MenuGroupProperties = MenuGroupBehaviourProperties;
 
 const positioner = "z-50";
 
