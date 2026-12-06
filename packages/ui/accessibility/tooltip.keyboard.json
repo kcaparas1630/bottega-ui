@@ -1,0 +1,21 @@
+{
+  "keyboardCriteria": {
+    "2.1.1": [
+      "a tooltip opens from its question mark, named by its title and described by its text, with focus inside",
+      "Escape closes a tooltip and returns focus to its question mark"
+    ],
+    "2.1.2": [
+      "Escape closes a tooltip and returns focus to its question mark"
+    ],
+    "2.4.3": [
+      "a tooltip opens from its question mark, named by its title and described by its text, with focus inside",
+      "Escape closes a tooltip and returns focus to its question mark"
+    ],
+    "2.5.8": [
+      "a question mark outside running text opens from a tap up to 20px beside it"
+    ],
+    "4.1.2": [
+      "a tooltip opens from its question mark, named by its title and described by its text, with focus inside"
+    ]
+  }
+}

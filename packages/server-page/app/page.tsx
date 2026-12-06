@@ -24,6 +24,7 @@ import {
   Tabs,
   Textarea,
   TextInput,
+  Tooltip,
 } from "bottega-ui";
 import { highlightCode } from "bottega-ui/highlight";
 
@@ -101,6 +102,10 @@ export default async function Page() {
           <TableRow cells={{ order: "Total", total: "€84.00" }} />
         </TableFooter>
       </Table>
+      <p>
+        Fee
+        <Tooltip title="Fee">Free above €50.</Tooltip>
+      </p>
     </main>
   );
 }
