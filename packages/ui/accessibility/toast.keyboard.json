@@ -1,0 +1,14 @@
+{
+  "keyboardCriteria": {
+    "1.4.1": [
+      "toasts are read out from a polite region, an error is read out at once as an alert, and each status says its name"
+    ],
+    "2.1.1": [
+      "an action runs and closes its toast, and the close button closes one too",
+      "F6 moves focus to the toasts, so an action can be reached from the keyboard"
+    ],
+    "4.1.3": [
+      "toasts are read out from a polite region, an error is read out at once as an alert, and each status says its name"
+    ]
+  }
+}
