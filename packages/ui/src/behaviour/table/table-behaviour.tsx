@@ -7,11 +7,11 @@ import {
   useId,
 } from "react";
 
-export type TableColumnKind = "title" | "value";
+export type TableHeaderKind = "title" | "value";
 
-export type TableColumnShape = {
+export type TableHeaderShape = {
   label: ReactNode;
-  kind?: TableColumnKind | undefined;
+  kind?: TableHeaderKind | undefined;
   numeric?: boolean | undefined;
 };
 
@@ -59,7 +59,7 @@ function flag(on: boolean) {
 
 const CellIndexContext = createContext(0);
 
-function placesOf(columns: TableColumnShape[]): PlacedColumn[] {
+function placesOf(columns: TableHeaderShape[]): PlacedColumn[] {
   const title = Math.max(
     0,
     columns.findIndex((column) => column.kind === "title"),
@@ -82,10 +82,10 @@ function placesOf(columns: TableColumnShape[]): PlacedColumn[] {
   }));
 }
 
-export function readTableColumns(
+export function readTableHeaders(
   children: ReactNode,
   head: unknown,
-): TableColumnShape[] {
+): TableHeaderShape[] {
   const headElement = Children.toArray(children).find(
     (child) => isValidElement(child) && child.type === head,
   );
@@ -95,7 +95,7 @@ export function readTableColumns(
   }
 
   return Children.toArray(headElement.props.children).flatMap((column) =>
-    isValidElement<TableColumnShape & { children?: ReactNode }>(column)
+    isValidElement<TableHeaderShape & { children?: ReactNode }>(column)
       ? [
           {
             label: column.props.children,
@@ -111,7 +111,7 @@ export type TableBehaviourProperties = {
   caption: ReactNode;
   description?: ReactNode;
   empty?: ReactNode;
-  columns: TableColumnShape[];
+  columns: TableHeaderShape[];
   children?: ReactNode;
   classNames?: TableClassNames | undefined;
 };
@@ -155,7 +155,11 @@ export function TableBehaviour({
   );
 }
 
-export function TableHeadBehaviour({ children }: { children?: ReactNode }) {
+export function TableHeaderRowBehaviour({
+  children,
+}: {
+  children?: ReactNode;
+}) {
   const { classNames } = useContext(TableContext);
 
   return (
@@ -167,7 +171,7 @@ export function TableHeadBehaviour({ children }: { children?: ReactNode }) {
   );
 }
 
-export function TableColumnBehaviour({ children }: { children?: ReactNode }) {
+export function TableHeaderBehaviour({ children }: { children?: ReactNode }) {
   const { classNames, columns } = useContext(TableContext);
   const index = useContext(CellIndexContext);
 
