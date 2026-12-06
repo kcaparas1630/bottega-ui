@@ -4,4 +4,5 @@ export {
   type ToastAction,
   type ToastOptions,
   type ToastType,
+  type ToastTypeNames,
 } from "bottega-ui/behaviour";
