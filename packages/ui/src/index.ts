@@ -59,3 +59,16 @@ export {
 export { Stepper, type StepperProperties } from "./primitives/stepper";
 export { Switch, type SwitchProperties } from "./primitives/switch";
 export { Tabs, type TabsProperties, type TabsTab } from "./primitives/tabs";
+export {
+  Table,
+  TableBody,
+  TableCell,
+  TableColumn,
+  TableFoot,
+  TableHead,
+  TableRow,
+  type TableCellProperties,
+  type TableColumnProperties,
+  type TablePartProperties,
+  type TableProperties,
+} from "./primitives/table";
