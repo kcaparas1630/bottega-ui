@@ -51,6 +51,7 @@ export {
 } from "./field";
 export {
   PopoverBehaviour,
+  PopoverClose,
   type PopoverBehaviourProperties,
   type PopoverClassNames,
 } from "./popover";

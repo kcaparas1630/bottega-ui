@@ -11,6 +11,7 @@ import {
   Field,
   List,
   Popover,
+  PopoverClose,
   ListRow,
   Radio,
   RadioGroup,
@@ -109,6 +110,7 @@ export default async function Page() {
       </p>
       <Popover trigger={<Button>Share</Button>} title="Share this order">
         <Button>Copy link</Button>
+        <PopoverClose render={<Button>Cancel</Button>} />
       </Popover>
     </main>
   );
