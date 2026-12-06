@@ -245,7 +245,7 @@ export function TableCellBehaviour({ children }: { children?: ReactNode }) {
   const index = useContext(CellIndexContext);
   const column = columns[index];
   const place = column?.place ?? "detail";
-  const label = !inFoot && (
+  const label = (!inFoot || place === "detail") && (
     <span className={classNames.label} data-place={place}>
       {column?.label}{" "}
     </span>
