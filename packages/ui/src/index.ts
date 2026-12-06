@@ -71,6 +71,15 @@ export {
   type TableRowProperties,
 } from "./primitives/table";
 export {
+  Menu,
+  MenuGroup,
+  MenuItem,
+  MenuSeparator,
+  type MenuGroupProperties,
+  type MenuItemProperties,
+  type MenuProperties,
+} from "./primitives/menu";
+export {
   Popover,
   PopoverClose,
   type PopoverProperties,
