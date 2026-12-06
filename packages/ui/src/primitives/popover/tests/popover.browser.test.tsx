@@ -5,7 +5,7 @@ import "../../../tokens/tests/test-host.css";
 import { scanRecord } from "../../../tokens/tests/wcag-criteria";
 import { Button } from "../../button";
 import { Checkbox, CheckboxGroup } from "../../checkbox";
-import { Popover } from "../index";
+import { Popover, PopoverClose } from "../index";
 
 afterEach(async () => {
   await commands.emulateMotionPreference("no-preference");
@@ -107,7 +107,7 @@ test(
 );
 
 test(
-  "a popover with no title is named by its label and has no close button unless asked",
+  "a popover with no title is named by its label and has no close button",
   { meta: { criteria: ["4.1.2"] } },
   async () => {
     const screen = await render(<Account />);
@@ -123,24 +123,25 @@ test(
   },
 );
 
-test("a popover shows a close button when asked, and it closes the popover", async () => {
+test("a cancel button made with PopoverClose closes the popover and returns focus to its trigger", async () => {
   const screen = await render(
-    <Popover trigger={<Button>Share</Button>} title="Share" closeButton>
-      <p>Anyone with the link can see it.</p>
+    <Popover trigger={<Button>Status</Button>} title="Status">
+      <PopoverClose render={<Button>Cancel</Button>} />
+      <Button variant="primary">Apply</Button>
     </Popover>,
   );
-  const trigger = screen.getByRole("button", { name: "Share" });
+  const trigger = screen.getByRole("button", { name: "Status" });
 
   await trigger.click();
-  await screen.getByRole("button", { name: "Close" }).click();
+  await screen.getByRole("button", { name: "Cancel" }).click();
 
   await expect.element(screen.getByRole("dialog")).not.toBeInTheDocument();
   await expect.element(trigger).toHaveFocus();
 });
 
-test("a popover with nothing to press but its close button puts focus there", async () => {
+test("a popover with nothing to press puts focus on the popover itself", async () => {
   const screen = await render(
-    <Popover trigger={<Button>Delivery</Button>} title="Delivery" closeButton>
+    <Popover trigger={<Button>Delivery</Button>} title="Delivery">
       <p>Orders before 14:00 leave the same day.</p>
     </Popover>,
   );
@@ -148,7 +149,7 @@ test("a popover with nothing to press but its close button puts focus there", as
   await screen.getByRole("button", { name: "Delivery" }).click();
 
   await expect
-    .element(screen.getByRole("button", { name: "Close" }))
+    .element(screen.getByRole("dialog", { name: "Delivery" }))
     .toHaveFocus();
 });
 
@@ -231,7 +232,7 @@ test("an open popover holding a form passes an accessibility scan", async () => 
   const { default: axe } = await import("axe-core");
   const screen = await render(
     <main className="p-10">
-      <Popover trigger={<Button>Status</Button>} title="Status" closeButton>
+      <Popover trigger={<Button>Status</Button>} title="Status">
         <CheckboxGroup legend="Status" defaultValue={["paid"]}>
           <Checkbox value="paid" label="Paid" />
           <Checkbox value="refunded" label="Refunded" />

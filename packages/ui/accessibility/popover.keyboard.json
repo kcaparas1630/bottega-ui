@@ -14,7 +14,7 @@
     ],
     "4.1.2": [
       "a popover opens from any button it is given, from the keyboard, and keeps that button's own click and class",
-      "a popover with no title is named by its label and has no close button unless asked"
+      "a popover with no title is named by its label and has no close button"
     ]
   }
 }
