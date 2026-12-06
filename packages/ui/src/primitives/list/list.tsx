@@ -1,3 +1,5 @@
+"use client";
+
 import { mergeClasses } from "bottega-ui/tokens";
 import {
   Children,
