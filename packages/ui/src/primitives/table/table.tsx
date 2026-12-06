@@ -7,10 +7,10 @@ import {
   TableFooterBehaviour,
   TableRowBehaviour,
 } from "bottega-ui/behaviour";
-
-export type { TableCells, TableColumn } from "bottega-ui/behaviour";
 import { mergeClasses } from "bottega-ui/tokens";
 import type { ReactNode } from "react";
+
+export type { TableCells, TableColumn } from "bottega-ui/behaviour";
 
 export type TableProperties = {
   caption: ReactNode;
