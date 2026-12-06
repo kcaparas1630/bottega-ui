@@ -50,6 +50,11 @@ export {
   type TextInputBehaviourProperties,
 } from "./field";
 export {
+  PopoverBehaviour,
+  type PopoverBehaviourProperties,
+  type PopoverClassNames,
+} from "./popover";
+export {
   RadioBehaviour,
   RadioGroupBehaviour,
   type RadioBehaviourProperties,
