@@ -103,7 +103,7 @@ test(
 );
 
 test(
-  "Tab moves from the selected tab to its panel, then into the panel's content",
+  "Tab moves from the selected tab straight to the first link in its panel",
   { meta: { criteria: ["2.1.1", "2.4.3"] } },
   async () => {
     const screen = await render(<Apron />);
@@ -111,13 +111,24 @@ test(
     await userEvent.tab();
     await userEvent.keyboard("{End}");
     await userEvent.tab();
-    await expect
-      .element(screen.getByRole("tabpanel", { name: "Delivery" }))
-      .toHaveFocus();
-    await userEvent.tab();
 
     await expect
       .element(screen.getByRole("link", { name: "Delivery times" }))
+      .toHaveFocus();
+  },
+);
+
+test(
+  "Tab moves from the selected tab to its panel when the panel has nothing to focus inside",
+  { meta: { criteria: ["2.1.1", "2.4.3"] } },
+  async () => {
+    const screen = await render(<Apron />);
+
+    await userEvent.tab();
+    await userEvent.tab();
+
+    await expect
+      .element(screen.getByRole("tabpanel", { name: "Details" }))
       .toHaveFocus();
   },
 );

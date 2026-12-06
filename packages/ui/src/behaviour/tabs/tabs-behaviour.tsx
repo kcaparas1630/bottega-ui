@@ -28,6 +28,9 @@ export type TabsBehaviourProperties = {
   classNames?: TabsClassNames | undefined;
 };
 
+const focusable =
+  "a[href], button:not([disabled]), input:not([disabled]):not([type='hidden']), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])";
+
 type OverflowEdges = { start: boolean; end: boolean };
 
 function useOverflowEdges(list: React.RefObject<HTMLDivElement | null>) {
@@ -75,6 +78,7 @@ export function TabsBehaviour({
 }: TabsBehaviourProperties) {
   const list = useRef<HTMLDivElement>(null);
   const overflow = useOverflowEdges(list);
+  const [panelHoldsFocus, setPanelHoldsFocus] = useState(false);
   const firstEnabled = tabs.find((tab) => tab.disabled !== true)?.value;
 
   return (
@@ -114,6 +118,12 @@ export function TabsBehaviour({
           key={tab.value}
           value={tab.value}
           className={classNames.panel}
+          tabIndex={panelHoldsFocus ? -1 : 0}
+          ref={(panel: HTMLDivElement | null) => {
+            if (panel !== null && !panel.hidden) {
+              setPanelHoldsFocus(panel.querySelector(focusable) !== null);
+            }
+          }}
         >
           {tab.panel}
         </Tabs.Panel>
