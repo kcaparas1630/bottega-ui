@@ -10,6 +10,10 @@ import {
   DialogClose,
   Field,
   List,
+  Menu,
+  MenuGroup,
+  MenuItem,
+  MenuSeparator,
   Popover,
   PopoverClose,
   ListRow,
@@ -112,6 +116,13 @@ export default async function Page() {
         <Button>Copy link</Button>
         <PopoverClose render={<Button>Cancel</Button>} />
       </Popover>
+      <Menu trigger={<Button>Order #2041</Button>} label="Order actions">
+        <MenuGroup label="Order">
+          <MenuItem>Duplicate order</MenuItem>
+        </MenuGroup>
+        <MenuSeparator />
+        <MenuItem destructive>Cancel order</MenuItem>
+      </Menu>
     </main>
   );
 }

@@ -141,6 +141,10 @@ _Avoid_: Grid, data grid, spreadsheet
 A short note behind a **question mark**, the 24px ink circle placed beside the thing it explains: a field label, a table header, a word in a sentence. A click or tap opens it, so it works on a phone; it is not shown on hover. It opens below the question mark (above when there is no room), lined up from its start or end corner with its arrow on the question mark, and closes on a press outside, the question mark again, its close button or Escape.
 _Avoid_: Toggletip, info icon, hint
 
+**Menu**:
+A list of actions that opens from a button, such as Duplicate order or Cancel order on an order. Choosing a row does it and closes the menu; nothing is kept, unlike a select, which holds a value for a form. A row can be disabled, destructive (Signal Red) or grouped under a heading, and rows are split by separators.
+_Avoid_: Dropdown, action sheet, context menu
+
 **Popover**:
 A panel that opens from any button the host passes, holding anything: a share form, an account menu, a filter. It looks and lines up like a **tooltip**, from the edge of its button, with an arrow only when asked, and closes on a press outside, its button again or Escape. It has no close button; a host that wants a Cancel button makes one with `PopoverClose`.
 _Avoid_: Dropdown panel, flyout
