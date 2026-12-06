@@ -2,10 +2,12 @@
   "keyboardCriteria": {
     "2.1.1": [
       "the arrow keys, Home and End move between tabs and select them, and reach a disabled tab without selecting it",
-      "Tab moves from the selected tab to its panel, then into the panel's content"
+      "Tab moves from the selected tab straight to the first link in its panel",
+      "Tab moves from the selected tab to its panel when the panel has nothing to focus inside"
     ],
     "2.4.3": [
-      "Tab moves from the selected tab to its panel, then into the panel's content"
+      "Tab moves from the selected tab straight to the first link in its panel",
+      "Tab moves from the selected tab to its panel when the panel has nothing to focus inside"
     ]
   }
 }
