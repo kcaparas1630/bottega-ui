@@ -19,6 +19,8 @@ export {
 export {
   CodeBlockBehaviour,
   codeLanguageNames,
+  isCodeLanguage,
+  plainLines,
   type CodeBlockBehaviourProperties,
   type CodeBlockClassNames,
   type CodeLanguage,

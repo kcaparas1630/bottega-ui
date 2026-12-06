@@ -38,7 +38,7 @@ Wash at 40°C. Keep it **apart from towels** and read [the guide](/care).
 type State = {
   name: string;
   width: number;
-  block: Omit<CodeBlockProperties, "highlighted">;
+  block: Omit<CodeBlockProperties, "colouredLines">;
   then?: "copy" | "focus copy";
 };
 
@@ -124,7 +124,7 @@ for (const state of states) {
     );
     const screen = await render(
       <div className="p-4">
-        <CodeBlock {...state.block} highlighted={highlighted} />
+        <CodeBlock {...state.block} colouredLines={highlighted} />
       </div>,
     );
 

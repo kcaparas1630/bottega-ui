@@ -137,7 +137,7 @@ test("highlighted lines from the highlighter are drawn in the code token colours
     <CodeBlock
       code="const total = 1;"
       language="typescript"
-      highlighted={highlighted}
+      colouredLines={highlighted}
     />,
   );
 
@@ -147,24 +147,52 @@ test("highlighted lines from the highlighter are drawn in the code token colours
 });
 
 function Highlighting({ code }: { code: string }) {
-  const highlighted = useHighlightedCode(code, "python");
+  const coloured = useHighlightedCode(code, "python");
 
-  return <CodeBlock code={code} language="python" highlighted={highlighted} />;
+  return (
+    <CodeBlock
+      code={code}
+      language="python"
+      colouredLines={coloured}
+      classNames={{ root: coloured === undefined ? "" : "is-coloured" }}
+    />
+  );
 }
 
-test("in the browser the code shows plain first and the highlighter colours it once ready, as on the server", async () => {
-  const code = 'print("orders")';
+test("in the browser the code shows plain first, then the same coloured lines the server function gives", async () => {
+  const code = "def busiest(orders):\n    return max(orders, default=None)";
   const screen = await render(<Highlighting code={code} />);
-  const expected = await highlightCode(code, "python");
-  const string = expected[0]?.find((token) => token.content.includes("orders"));
+  const fromServer = await highlightCode(code, "python");
 
   await expect
-    .poll(
-      () =>
-        getComputedStyle(screen.getByText(string?.content ?? "").element())
-          .color,
-    )
-    .toBe("rgb(10, 107, 61)");
+    .poll(() => screen.container.querySelector(".is-coloured"))
+    .not.toBeNull();
+
+  const drawn = [
+    ...screen.container.querySelectorAll("[data-line] > span:last-child"),
+  ].map((line) =>
+    [...line.children].map((token) => ({
+      content: token.textContent,
+      color:
+        token instanceof HTMLElement
+          ? token.style.color || undefined
+          : undefined,
+    })),
+  );
+
+  expect(drawn).toEqual(
+    fromServer.map((line) =>
+      line.map((token) => ({ content: token.content, color: token.color })),
+    ),
+  );
+});
+
+test("a language the highlighter does not know comes back as plain lines without an error", async () => {
+  const unknown: string = "kotlin";
+
+  await expect(highlightCode("val total = 1", unknown)).resolves.toEqual([
+    [{ content: "val total = 1" }],
+  ]);
 });
 
 test("a plain block, a highlighted block and a diff pass an accessibility scan", async () => {
@@ -176,14 +204,14 @@ test("a plain block, a highlighted block and a diff pass an accessibility scan",
       <CodeBlock
         code={reached}
         language="typescript"
-        highlighted={highlighted}
+        colouredLines={highlighted}
         lineNumbers
         highlightedLines={[2]}
       />
       <CodeBlock
         code={reached}
         language="typescript"
-        highlighted={highlighted}
+        colouredLines={highlighted}
         lineNumbers
         addedLines={[4, 5, 6]}
         removedLines={[2, 3]}
