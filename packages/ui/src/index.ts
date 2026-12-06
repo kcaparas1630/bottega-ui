@@ -17,6 +17,12 @@ export {
   type CheckboxProperties,
 } from "./primitives/checkbox";
 export {
+  CodeBlock,
+  type CodeBlockProperties,
+  type CodeLanguage,
+  type HighlightedLine,
+} from "./primitives/code-block";
+export {
   Confirm,
   Dialog,
   DialogClose,
