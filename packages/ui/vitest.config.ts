@@ -70,6 +70,7 @@ export default defineConfig({
       "@base-ui/react/radio-group",
       "@base-ui/react/select",
       "@base-ui/react/switch",
+      "@base-ui/react/toast",
     ],
   },
   test: {
