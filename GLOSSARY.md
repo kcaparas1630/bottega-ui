@@ -137,6 +137,14 @@ _Avoid_: Alert dialog (Base UI's name for the part it is built on), are-you-sure
 Rows of data named by a caption, under column headers. Below 40rem of its own width a table looks like a list: each row is one item, with its **title** (the first column, which names the row) and its **value** (the last numeric column, the one figure that sums it up) on the first line, and every other cell on its own line beside its column's name. It stays a table to a screen reader; it never scrolls sideways.
 _Avoid_: Grid, data grid, spreadsheet
 
+**Tooltip**:
+A short note behind a **question mark**, the 24px ink circle placed beside the thing it explains: a field label, a table header, a word in a sentence. A click or tap opens it, so it works on a phone; it is not shown on hover. It opens below the question mark (above when there is no room), lined up from its start or end corner with its arrow on the question mark, and closes on a press outside, the question mark again, its close button or Escape.
+_Avoid_: Toggletip, info icon, hint
+
+**Popover**:
+A panel that opens from any button the host passes, holding anything: a share form, an account menu, a filter. It looks, lines up and closes like a **tooltip**.
+_Avoid_: Dropdown panel, flyout
+
 **Tabs**:
 A row of labels that each show one panel in the same place, such as Details, Sizing and Delivery on a product. The selected tab carries the **rule**, the short ink stroke on the line under it, which travels to the next tab chosen. The arrow keys move between tabs and select as they go.
 _Avoid_: Segmented control, tab bar, pills

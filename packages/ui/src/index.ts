@@ -70,3 +70,8 @@ export {
   type TableProperties,
   type TableRowProperties,
 } from "./primitives/table";
+export {
+  Tooltip,
+  type TooltipClassNames,
+  type TooltipProperties,
+} from "./primitives/tooltip";
