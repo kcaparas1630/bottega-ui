@@ -71,7 +71,9 @@ export {
   type TableRowProperties,
 } from "./primitives/table";
 export {
+  Popover,
+  type PopoverProperties,
   Tooltip,
   type TooltipClassNames,
   type TooltipProperties,
-} from "./primitives/tooltip";
+} from "./primitives/popover";
