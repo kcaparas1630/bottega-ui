@@ -71,10 +71,10 @@ test("on a phone each row is one item, with its title and value on the first lin
   expect(table.scrollWidth).toBeLessThanOrEqual(table.clientWidth);
 });
 
-test("without roles the first column is the title and the last numeric column is the value", async () => {
+test("without kinds the first column is the title and the last numeric column is the value", async () => {
   await page.viewport(390, 844);
 
-  const screen = await render(<Orders roles={false} />);
+  const screen = await render(<Orders kinds={false} />);
 
   await expect
     .element(screen.getByRole("rowheader", { name: "Order #1042" }))
@@ -94,7 +94,7 @@ test("a numeric column lines its figures up at the end edge", async () => {
   expect(getComputedStyle(cell).fontVariantNumeric).toContain("tabular-nums");
 });
 
-test("a column set to one line keeps its values on one line on a wide screen", async () => {
+test("a cell takes the host's own classes, such as keeping a date on one line", async () => {
   await page.viewport(800, 768);
 
   const screen = await render(<Orders />);

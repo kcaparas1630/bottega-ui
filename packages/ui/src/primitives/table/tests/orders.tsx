@@ -31,10 +31,10 @@ export const orders = [
 
 export function Orders({
   rows = orders,
-  roles = true,
+  kinds = true,
 }: {
   rows?: typeof orders;
-  roles?: boolean;
+  kinds?: boolean;
 }) {
   return (
     <Table
@@ -43,10 +43,10 @@ export function Orders({
       empty="No orders yet. Your first one shows here."
     >
       <TableHead>
-        <TableColumn role={roles ? "title" : undefined}>Order</TableColumn>
-        <TableColumn oneLine>Placed</TableColumn>
+        <TableColumn kind={kinds ? "title" : undefined}>Order</TableColumn>
+        <TableColumn>Placed</TableColumn>
         <TableColumn>Status</TableColumn>
-        <TableColumn numeric role={roles ? "value" : undefined}>
+        <TableColumn numeric kind={kinds ? "value" : undefined}>
           Total
         </TableColumn>
       </TableHead>
@@ -54,7 +54,7 @@ export function Orders({
         {rows.map((row) => (
           <TableRow key={row.order}>
             <TableCell>{row.order}</TableCell>
-            <TableCell>{row.placed}</TableCell>
+            <TableCell className="whitespace-nowrap">{row.placed}</TableCell>
             <TableCell>{row.status}</TableCell>
             <TableCell>{row.total}</TableCell>
           </TableRow>

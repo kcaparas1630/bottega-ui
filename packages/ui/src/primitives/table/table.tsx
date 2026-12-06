@@ -5,7 +5,7 @@ import {
   TableCellBehaviour,
   TableColumnBehaviour,
   type TableClassNames,
-  type TableColumnRole,
+  type TableColumnKind,
   TableFootBehaviour,
   TableHeadBehaviour,
   TableRowBehaviour,
@@ -24,9 +24,13 @@ export type TableProperties = {
 
 export type TableColumnProperties = {
   children?: ReactNode;
-  role?: TableColumnRole | undefined;
+  kind?: TableColumnKind | undefined;
   numeric?: boolean | undefined;
-  oneLine?: boolean | undefined;
+};
+
+export type TableCellProperties = {
+  children?: ReactNode;
+  className?: string | undefined;
 };
 
 export type TablePartProperties = { children?: ReactNode };
@@ -57,7 +61,7 @@ const row =
   "border-b-2 border-disabled-fill last:border-b-0 @max-[40rem]/table:grid @max-[40rem]/table:grid-cols-[minmax(0,1fr)_auto] @max-[40rem]/table:gap-x-3 @max-[40rem]/table:gap-y-1.5 @max-[40rem]/table:px-4 @max-[40rem]/table:py-3.5";
 
 const cell =
-  "px-4 py-3 text-start align-top data-[place=title]:font-bold data-numeric:text-end data-numeric:whitespace-nowrap data-numeric:tabular-nums @max-[40rem]/table:p-0 @max-[40rem]/table:data-[place=title]:col-start-1 @max-[40rem]/table:data-[place=title]:row-start-1 @max-[40rem]/table:data-[place=title]:text-[17px] @max-[40rem]/table:data-[place=value]:col-start-2 @max-[40rem]/table:data-[place=value]:row-start-1 @max-[40rem]/table:data-[place=value]:text-[17px] @max-[40rem]/table:data-[place=value]:font-bold @max-[40rem]/table:data-[place=detail]:col-span-2 @max-[40rem]/table:data-[place=detail]:grid @max-[40rem]/table:data-[place=detail]:grid-cols-[minmax(4.5rem,auto)_1fr] @max-[40rem]/table:data-[place=detail]:gap-x-3.5 @max-[40rem]/table:data-[place=detail]:text-start @max-[40rem]/table:data-[place=detail]:text-[15px] @max-[40rem]/table:data-empty:hidden! data-one-line:whitespace-nowrap";
+  "px-4 py-3 text-start align-top data-[place=title]:font-bold data-numeric:text-end data-numeric:whitespace-nowrap data-numeric:tabular-nums @max-[40rem]/table:p-0 @max-[40rem]/table:data-[place=title]:col-start-1 @max-[40rem]/table:data-[place=title]:row-start-1 @max-[40rem]/table:data-[place=title]:text-[17px] @max-[40rem]/table:data-[place=value]:col-start-2 @max-[40rem]/table:data-[place=value]:row-start-1 @max-[40rem]/table:data-[place=value]:text-[17px] @max-[40rem]/table:data-[place=value]:font-bold @max-[40rem]/table:data-[place=detail]:col-span-2 @max-[40rem]/table:data-[place=detail]:grid @max-[40rem]/table:data-[place=detail]:grid-cols-[minmax(4.5rem,auto)_1fr] @max-[40rem]/table:data-[place=detail]:gap-x-3.5 @max-[40rem]/table:data-[place=detail]:text-start @max-[40rem]/table:data-[place=detail]:text-[15px] @max-[40rem]/table:data-empty:hidden!";
 
 const label =
   "hidden @max-[40rem]/table:inline @max-[40rem]/table:data-[place=detail]:text-timetable-grey @max-[40rem]/table:not-data-[place=detail]:sr-only";
@@ -120,6 +124,8 @@ export function TableRow({ children }: TablePartProperties) {
   return <TableRowBehaviour>{children}</TableRowBehaviour>;
 }
 
-export function TableCell({ children }: TablePartProperties) {
-  return <TableCellBehaviour>{children}</TableCellBehaviour>;
+export function TableCell({ children, className }: TableCellProperties) {
+  return (
+    <TableCellBehaviour className={className}>{children}</TableCellBehaviour>
+  );
 }
