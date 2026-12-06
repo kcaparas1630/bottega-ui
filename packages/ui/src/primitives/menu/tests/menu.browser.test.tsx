@@ -61,6 +61,16 @@ test(
     await userEvent.keyboard("{ArrowUp}");
 
     await expect.poll(highlighted).toBe("Cancel order");
+
+    await userEvent.keyboard("{Escape}");
+    await userEvent.keyboard(" ");
+
+    await expect.poll(highlighted).toBe("Edit address");
+
+    await userEvent.keyboard("{Escape}");
+    await userEvent.keyboard("{ArrowDown}");
+
+    await expect.poll(highlighted).toBe("Edit address");
   },
 );
 
@@ -117,22 +127,26 @@ test(
   },
 );
 
-test("a disabled row is announced as unavailable and does nothing when chosen", async () => {
-  const chosen: string[] = [];
-  const screen = await render(<OrderActions chosen={chosen} />);
+test(
+  "a disabled row is announced as unavailable and does nothing when chosen",
+  { meta: { criteria: ["4.1.2"] } },
+  async () => {
+    const chosen: string[] = [];
+    const screen = await render(<OrderActions chosen={chosen} />);
 
-  await userEvent.tab();
-  await userEvent.keyboard("{Enter}");
+    await userEvent.tab();
+    await userEvent.keyboard("{Enter}");
 
-  const row = screen.getByRole("menuitem", { name: "Export as PDF" });
+    const row = screen.getByRole("menuitem", { name: "Export as PDF" });
 
-  await expect.element(row).toHaveAttribute("aria-disabled", "true");
+    await expect.element(row).toHaveAttribute("aria-disabled", "true");
 
-  await userEvent.keyboard("{ArrowDown}{ArrowDown}{Enter}");
+    await userEvent.keyboard("{ArrowDown}{ArrowDown}{Enter}");
 
-  await expect.element(screen.getByRole("menu")).toBeVisible();
-  expect(chosen).toEqual([]);
-});
+    await expect.element(screen.getByRole("menu")).toBeVisible();
+    expect(chosen).toEqual([]);
+  },
+);
 
 test(
   "Escape, Tab or a click outside closes a menu without choosing",
@@ -159,22 +173,26 @@ test(
   },
 );
 
-test("a group of rows is named by its heading", async () => {
-  const screen = await render(
-    <Menu trigger={<Button>Export</Button>} label="Export">
-      <MenuGroup label="Format">
-        <MenuItem>CSV</MenuItem>
-        <MenuItem>Excel</MenuItem>
-      </MenuGroup>
-    </Menu>,
-  );
+test(
+  "a group of rows is named by its heading",
+  { meta: { criteria: ["1.3.1", "4.1.2"] } },
+  async () => {
+    const screen = await render(
+      <Menu trigger={<Button>Export</Button>} label="Export">
+        <MenuGroup label="Format">
+          <MenuItem>CSV</MenuItem>
+          <MenuItem>Excel</MenuItem>
+        </MenuGroup>
+      </Menu>,
+    );
 
-  await screen.getByRole("button", { name: "Export" }).click();
+    await screen.getByRole("button", { name: "Export" }).click();
 
-  await expect
-    .element(screen.getByRole("group", { name: "Format" }))
-    .toBeVisible();
-});
+    await expect
+      .element(screen.getByRole("group", { name: "Format" }))
+      .toBeVisible();
+  },
+);
 
 test("a menu from a button at the end of the page lines up with that button's end edge", async () => {
   const screen = await render(
