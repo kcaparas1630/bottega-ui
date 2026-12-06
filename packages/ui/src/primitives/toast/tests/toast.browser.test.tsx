@@ -77,6 +77,8 @@ test("a toast sits at the bottom right of a wide screen", async () => {
   await expect
     .poll(() => toastBox("Address saved").right)
     .toBeGreaterThan(1200);
+  expect(1280 - toastBox("Address saved").right).toBeLessThanOrEqual(24);
+  expect(800 - toastBox("Address saved").bottom).toBeLessThanOrEqual(24);
 });
 
 test("a plain toast leaves after 5 seconds, one with an action after 10, and an error stays", async () => {
@@ -111,7 +113,7 @@ test("a plain toast leaves after 5 seconds, one with an action after 10, and an 
     .toBeVisible();
 });
 
-test("a toast stays while the pointer rests on it", async () => {
+test("a toast stays while the pointer rests on it and leaves once the pointer moves away", async () => {
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
 
   const screen = await show({ title: "Address saved" });
@@ -120,6 +122,13 @@ test("a toast stays while the pointer rests on it", async () => {
   await vi.advanceTimersByTimeAsync(8000);
 
   await expect.element(screen.getByText("Address saved")).toBeVisible();
+
+  await userEvent.hover(document.body, { position: { x: 1, y: 1 } });
+  await vi.advanceTimersByTimeAsync(6000);
+
+  await expect
+    .element(screen.getByText("Address saved"))
+    .not.toBeInTheDocument();
 });
 
 test(
