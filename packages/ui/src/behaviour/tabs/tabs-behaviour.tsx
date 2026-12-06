@@ -29,7 +29,7 @@ export type TabsBehaviourProperties = {
 };
 
 const focusable =
-  "a[href], button:not([disabled]), input:not([disabled]):not([type='hidden']), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex='-1'])";
+  "a[href], button:not([disabled]), input:not([disabled]):not([type='hidden']), select:not([disabled]), textarea:not([disabled]), summary, iframe, audio[controls], video[controls], [contenteditable]:not([contenteditable='false']), [tabindex]:not([tabindex='-1'])";
 
 function focusOnlyWhenEmpty(panel: HTMLDivElement | null) {
   if (panel === null) {
@@ -105,7 +105,6 @@ export function TabsBehaviour({
 }: TabsBehaviourProperties) {
   const list = useRef<HTMLDivElement>(null);
   const overflow = useOverflowEdges(list);
-
   const firstEnabled = tabs.find((tab) => tab.disabled !== true)?.value;
 
   return (
