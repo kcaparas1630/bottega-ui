@@ -1,0 +1,226 @@
+"use client";
+
+import { type ReactNode, useEffect, useRef, useState } from "react";
+import { ButtonBehaviour } from "../button";
+import { useOverflowEdges } from "../overflow-edges/overflow-edges";
+import {
+  type CodeLanguage,
+  codeLanguageNames,
+  type HighlightedLine,
+} from "./code-language";
+
+export type CodeLineState = "added" | "removed" | "highlighted" | "plain";
+
+export type CodeBlockClassNames = {
+  root?: string | undefined;
+  header?: string | undefined;
+  language?: string | undefined;
+  changes?: string | undefined;
+  added?: string | undefined;
+  removed?: string | undefined;
+  copy?: string | undefined;
+  scroller?: string | undefined;
+  code?: string | undefined;
+  line?: string | undefined;
+  number?: string | undefined;
+  sign?: string | undefined;
+  text?: string | undefined;
+  hidden?: string | undefined;
+};
+
+export type CodeBlockBehaviourProperties = {
+  code: string;
+  language?: CodeLanguage | undefined;
+  highlighted?: HighlightedLine[] | undefined;
+  lineNumbers?: boolean | undefined;
+  startLine?: number | undefined;
+  highlightedLines?: number[] | undefined;
+  addedLines?: number[] | undefined;
+  removedLines?: number[] | undefined;
+  changes?: { added: number; removed: number } | undefined;
+  copyName?: string | undefined;
+  copiedName?: string | undefined;
+  copiedMessage?: string | undefined;
+  addedName?: string | undefined;
+  removedName?: string | undefined;
+  codeName?: ((language: string | undefined) => string) | undefined;
+  changesName?: ((added: number, removed: number) => string) | undefined;
+  copyMark?: ReactNode;
+  copiedMark?: ReactNode;
+  classNames?: CodeBlockClassNames | undefined;
+};
+
+const copiedFor = 2000;
+
+function nameOfCode(language: string | undefined) {
+  return language === undefined ? "Code" : `${language} code`;
+}
+
+function nameOfChanges(added: number, removed: number) {
+  return `${String(added)} ${added === 1 ? "line" : "lines"} added, ${String(removed)} removed`;
+}
+
+function stateOf(
+  position: number,
+  marks: { added: Set<number>; removed: Set<number>; highlighted: Set<number> },
+): CodeLineState {
+  if (marks.added.has(position)) {
+    return "added";
+  }
+
+  if (marks.removed.has(position)) {
+    return "removed";
+  }
+
+  return marks.highlighted.has(position) ? "highlighted" : "plain";
+}
+
+function useCopy(code: string) {
+  const [copied, setCopied] = useState(false);
+  const reset = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  useEffect(
+    () => () => {
+      clearTimeout(reset.current);
+    },
+    [],
+  );
+
+  const copy = async () => {
+    await navigator.clipboard.writeText(code);
+    setCopied(true);
+    clearTimeout(reset.current);
+    reset.current = setTimeout(() => {
+      setCopied(false);
+    }, copiedFor);
+  };
+
+  return { copied, copy };
+}
+
+export function CodeBlockBehaviour({
+  code,
+  language,
+  highlighted,
+  lineNumbers = false,
+  startLine = 1,
+  highlightedLines = [],
+  addedLines = [],
+  removedLines = [],
+  changes,
+  copyName = "Copy",
+  copiedName = "Copied",
+  copiedMessage = "Copied to the clipboard",
+  addedName = "Added",
+  removedName = "Removed",
+  codeName = nameOfCode,
+  changesName = nameOfChanges,
+  copyMark,
+  copiedMark,
+  classNames = {},
+}: CodeBlockBehaviourProperties) {
+  const scroller = useRef<HTMLDivElement>(null);
+  const overflow = useOverflowEdges(scroller);
+  const { copied, copy } = useCopy(code);
+  const languageName =
+    language === undefined ? undefined : codeLanguageNames[language];
+  const lines: HighlightedLine[] =
+    highlighted ?? code.split("\n").map((line) => [{ content: line }]);
+  const marks = {
+    added: new Set(addedLines),
+    removed: new Set(removedLines),
+    highlighted: new Set(highlightedLines),
+  };
+  const counted = changes ?? {
+    added: addedLines.length,
+    removed: removedLines.length,
+  };
+  const showsChanges = counted.added > 0 || counted.removed > 0;
+  const showsSigns = addedLines.length > 0 || removedLines.length > 0;
+
+  return (
+    <div className={classNames.root}>
+      <div className={classNames.header}>
+        <span className={classNames.language}>{languageName}</span>
+        {showsChanges && (
+          <span className={classNames.changes}>
+            <span aria-hidden="true" className={classNames.added}>
+              +{counted.added}
+            </span>
+            <span aria-hidden="true" className={classNames.removed}>
+              −{counted.removed}
+            </span>
+            <span className={classNames.hidden}>
+              {changesName(counted.added, counted.removed)}
+            </span>
+          </span>
+        )}
+        <ButtonBehaviour
+          type="button"
+          className={classNames.copy}
+          data-copied={copied ? "" : undefined}
+          onClick={() => {
+            void copy();
+          }}
+        >
+          {copied ? copiedMark : copyMark}
+          {copied ? copiedName : copyName}
+        </ButtonBehaviour>
+      </div>
+      <div
+        ref={scroller}
+        role="group"
+        aria-label={codeName(languageName)}
+        tabIndex={0}
+        dir="ltr"
+        className={classNames.scroller}
+        data-continues-start={overflow.start ? "" : undefined}
+        data-continues-end={overflow.end ? "" : undefined}
+      >
+        <pre className={classNames.code}>
+          <code>
+            {lines.map((tokens, index) => {
+              const state = stateOf(index + 1, marks);
+
+              return (
+                <span key={index} data-line={state} className={classNames.line}>
+                  {lineNumbers && (
+                    <span aria-hidden="true" className={classNames.number}>
+                      {startLine + index}
+                    </span>
+                  )}
+                  {showsSigns && (
+                    <span aria-hidden="true" className={classNames.sign}>
+                      {state === "added" ? "+" : state === "removed" ? "−" : ""}
+                    </span>
+                  )}
+                  <span className={classNames.text}>
+                    {state === "added" && (
+                      <span className={classNames.hidden}>{addedName}: </span>
+                    )}
+                    {state === "removed" && (
+                      <span className={classNames.hidden}>{removedName}: </span>
+                    )}
+                    {tokens.map((token, place) => (
+                      <span
+                        key={place}
+                        style={{ color: token.color }}
+                        data-bold={token.bold === true ? "" : undefined}
+                      >
+                        {token.content}
+                      </span>
+                    ))}
+                    {tokens.every((token) => token.content === "") && "​"}
+                  </span>
+                </span>
+              );
+            })}
+          </code>
+        </pre>
+      </div>
+      <span role="status" className={classNames.hidden}>
+        {copied ? copiedMessage : ""}
+      </span>
+    </div>
+  );
+}

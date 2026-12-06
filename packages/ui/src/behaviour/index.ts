@@ -17,6 +17,16 @@ export {
   type CheckboxGroupClassNames,
 } from "./checkbox";
 export {
+  CodeBlockBehaviour,
+  codeLanguageNames,
+  type CodeBlockBehaviourProperties,
+  type CodeBlockClassNames,
+  type CodeLanguage,
+  type CodeLineState,
+  type CodeToken,
+  type HighlightedLine,
+} from "./code-block";
+export {
   ConfirmBehaviour,
   DialogBehaviour,
   DialogClose,

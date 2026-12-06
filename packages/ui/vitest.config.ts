@@ -22,6 +22,10 @@ const publicEntryPointsInSource = {
     "src/behaviour/index.ts",
   ),
   "bottega-ui/tokens": path.resolve(import.meta.dirname, "src/tokens/index.ts"),
+  "bottega-ui/highlight": path.resolve(
+    import.meta.dirname,
+    "src/highlight/index.ts",
+  ),
 };
 
 const chromiumRunner = {

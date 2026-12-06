@@ -38,6 +38,17 @@
   --color-disabled-fill: #d9d9d2;
   --color-disabled-border: #8a8a82;
 
+  --color-code-keyword: #9a3412;
+  --color-code-string: #0a6b3d;
+  --color-code-function: #1d4ed8;
+  --color-code-type: #7e22ce;
+  --color-code-number: #8a5300;
+  --color-code-comment: #6b6b63;
+  --color-code-punctuation: #55554e;
+  --color-code-tag: #b01e14;
+  --color-code-added: #e3f2e9;
+  --color-code-removed: #fbe7e5;
+
   --radius-control: 4px;
 
   --field-clearance: 0px;
