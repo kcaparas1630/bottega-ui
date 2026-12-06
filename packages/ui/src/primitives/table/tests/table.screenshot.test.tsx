@@ -6,9 +6,9 @@ import {
   Table,
   TableBody,
   TableCell,
-  TableColumn,
+  TableHeader,
   TableFoot,
-  TableHead,
+  TableHeaderRow,
   TableRow,
 } from "../index";
 import { Orders } from "./orders";
@@ -16,11 +16,11 @@ import { Orders } from "./orders";
 function Basket() {
   return (
     <Table caption="Basket">
-      <TableHead>
-        <TableColumn>Item</TableColumn>
-        <TableColumn numeric>Qty</TableColumn>
-        <TableColumn numeric>Price</TableColumn>
-      </TableHead>
+      <TableHeaderRow>
+        <TableHeader>Item</TableHeader>
+        <TableHeader numeric>Qty</TableHeader>
+        <TableHeader numeric>Price</TableHeader>
+      </TableHeaderRow>
       <TableBody>
         <TableRow>
           <TableCell>Linen apron</TableCell>
