@@ -29,7 +29,7 @@ const wideTarget = "after:absolute after:-inset-3 after:content-['']";
 const positioner = "z-50";
 
 const popup =
-  "relative w-[min(300px,calc(100vw-32px))] max-[25rem]:w-[calc(100vw-32px)] rounded-panel border-2 border-sign-ink bg-panel-white p-4 pe-12 font-house text-sign-ink outline-none transition-opacity duration-(--motion-quick) ease-(--ease-settle) data-starting-style:opacity-0 data-ending-style:opacity-0 motion-reduce:transition-none";
+  "relative w-[min(var(--popover-width),calc(100vw-32px))] data-fills-width:w-[calc(100vw-32px)] rounded-panel border-2 border-sign-ink bg-panel-white p-4 pe-12 font-house text-sign-ink outline-none transition-opacity duration-(--motion-quick) ease-(--ease-settle) data-starting-style:opacity-0 data-ending-style:opacity-0 motion-reduce:transition-none";
 
 const arrow =
   "-ml-0.5 size-4 rotate-45 border-2 border-sign-ink bg-panel-white data-[side=bottom]:-top-[9px] data-[side=bottom]:border-r-0 data-[side=bottom]:border-b-0 data-[side=top]:-bottom-[9px] data-[side=top]:border-l-0 data-[side=top]:border-t-0";

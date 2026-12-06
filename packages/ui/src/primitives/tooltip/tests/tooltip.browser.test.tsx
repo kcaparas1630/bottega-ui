@@ -118,7 +118,7 @@ async function placement(style: React.CSSProperties) {
   await expect.element(tooltip).toBeVisible();
   await expect.element(tooltip).not.toHaveAttribute("data-starting-style");
 
-  const arrow = tooltip.element().querySelector("[data-tooltip-arrow]");
+  const arrow = tooltip.element().querySelector("[data-popover-arrow]");
 
   if (arrow === null) {
     throw new Error("The tooltip has no arrow.");
@@ -136,14 +136,14 @@ test("a tooltip opens below its question mark, its start edge at the trigger, th
 
   expect(panel.top).toBeGreaterThan(trigger.box.bottom);
   expect(Math.abs(arrow.x - trigger.x)).toBeLessThanOrEqual(1);
-  expect(arrow.x - panel.left).toBeLessThan(40);
+  expect(Math.abs(arrow.x - panel.left - 22)).toBeLessThanOrEqual(2);
 });
 
 test("a tooltip with no room at its start lines up its end edge with the trigger", async () => {
   const { trigger, panel, arrow } = await placement({ right: 40, top: 40 });
 
   expect(Math.abs(arrow.x - trigger.x)).toBeLessThanOrEqual(1);
-  expect(panel.right - arrow.x).toBeLessThan(40);
+  expect(Math.abs(panel.right - arrow.x - 22)).toBeLessThanOrEqual(2);
 });
 
 test("a tooltip with no room below opens above its question mark", async () => {
@@ -163,13 +163,22 @@ test("on a screen too narrow for either edge, a tooltip fills the width less 16p
   expect(Math.abs(arrow.x - trigger.x)).toBeLessThanOrEqual(1);
 });
 
+test("on a phone with room from a corner, a tooltip keeps its own width", async () => {
+  await page.viewport(390, 640);
+
+  const { panel, arrow } = await placement({ right: 40, top: 40 });
+
+  expect(Math.round(panel.width)).toBe(300);
+  expect(Math.abs(panel.right - arrow.x - 22)).toBeLessThanOrEqual(2);
+});
+
 test("on a right-to-left page a tooltip's start edge is its right edge", async () => {
   document.documentElement.dir = "rtl";
 
   const { trigger, panel, arrow } = await placement({ right: 40, top: 40 });
 
   expect(Math.abs(arrow.x - trigger.x)).toBeLessThanOrEqual(1);
-  expect(panel.right - arrow.x).toBeLessThan(40);
+  expect(Math.abs(panel.right - arrow.x - 22)).toBeLessThanOrEqual(2);
 });
 
 test("a question mark in running text keeps a 24px target so it does not cover the lines around it", async () => {
