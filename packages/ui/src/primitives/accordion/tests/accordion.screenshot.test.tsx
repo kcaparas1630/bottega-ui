@@ -1,8 +1,15 @@
-import { expect, test } from "vitest";
+import { afterEach, expect, test } from "vitest";
 import { commands, page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import "../../../../tests/harness/test-host.css";
 import { Accordion, AccordionItem } from "../index";
+
+afterEach(() => {
+  document.documentElement.dir = "";
+});
+
+const giftReturns =
+  "How do returns work for an order that was a gift from someone else?";
 
 const states = [
   { name: "closed", width: 640, open: [], disabled: false },
@@ -14,10 +21,29 @@ const states = [
     open: ["arrival"],
     disabled: false,
   },
+  {
+    name: "a title pressed from the keyboard",
+    width: 640,
+    open: [],
+    disabled: false,
+  },
   { name: "an item disabled", width: 640, open: [], disabled: true },
   {
     name: "on a phone with one item open",
     width: 360,
+    open: ["returns"],
+    disabled: true,
+  },
+  {
+    name: "on a phone with a title that is one long word",
+    width: 360,
+    open: ["returns"],
+    disabled: false,
+    returnsTitle: "Rücksendungsbearbeitungsgebührenerstattungsantrag",
+  },
+  {
+    name: "read right-to-left",
+    width: 640,
     open: ["returns"],
     disabled: true,
   },
@@ -26,6 +52,11 @@ const states = [
 for (const state of states) {
   test(`an accordion looks as designed when ${state.name}`, async () => {
     await page.viewport(state.width, 480);
+
+    if (state.name === "read right-to-left") {
+      document.documentElement.dir = "rtl";
+    }
+
     await commands.emulateMotionPreference("reduce");
     await userEvent.hover(page.elementLocator(document.body), {
       position: { x: 1, y: 1 },
@@ -44,7 +75,7 @@ for (const state of states) {
             </AccordionItem>
             <AccordionItem
               value="returns"
-              title="How do returns work for an order that was a gift from someone else?"
+              title={"returnsTitle" in state ? state.returnsTitle : giftReturns}
             >
               Send it back within 30 days and we refund whoever paid.
             </AccordionItem>
@@ -71,6 +102,12 @@ for (const state of states) {
       await userEvent.tab();
     }
 
+    if (state.name === "a title pressed from the keyboard") {
+      await userEvent.tab();
+      await userEvent.tab();
+      await userEvent.keyboard("[Space>]");
+    }
+
     await expect
       .poll(
         () =>
@@ -83,5 +120,9 @@ for (const state of states) {
     await expect(page.elementLocator(document.body)).toMatchScreenshot(
       `accordion-${state.name.replaceAll(" ", "-")}`,
     );
+
+    if (state.name === "a title pressed from the keyboard") {
+      await userEvent.keyboard("[/Space]");
+    }
   });
 }

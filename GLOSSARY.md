@@ -162,7 +162,7 @@ A row of labels that each show one panel in the same place, such as Details, Siz
 _Avoid_: Segmented control, tab bar, pills
 
 **Accordion**:
-A stack of titles that each open a panel under themselves, such as the questions on a help page. One panel is open at a time unless the host allows several. Each title is a heading and a button; its down arrow turns to point up while its panel is open. An item can be disabled.
+A stack of titles that each open a panel under themselves, such as the questions on a help page. One panel is open at a time unless the host allows several. Each title is a heading and a button; its down arrow turns to point up while its panel is open. An item can be disabled. A closed panel stays in the page, so find-in-page reaches its words and opens its item.
 _Avoid_: Collapsible, disclosure, expander
 
 **Slide**:
