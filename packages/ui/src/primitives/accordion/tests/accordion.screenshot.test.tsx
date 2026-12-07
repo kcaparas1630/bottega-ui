@@ -63,7 +63,7 @@ for (const state of states) {
     });
 
     const screen = await render(
-      <div className="p-4">
+      <div className="p-4" lang={"returnsTitle" in state ? "de" : "en"}>
         <div className="rounded-panel bg-panel-white p-6">
           <Accordion defaultValue={[...state.open]}>
             <AccordionItem value="arrival" title="When will my order arrive?">
