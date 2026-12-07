@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { page } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import "../../../tokens/tests/test-host.css";
+import "../../../../tests/harness/test-host.css";
 import { Table, TableBody, TableFooter, TableRow } from "../index";
 import { Orders } from "./orders";
 

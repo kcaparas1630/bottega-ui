@@ -2,7 +2,7 @@ import { useState } from "react";
 import { expect, test } from "vitest";
 import { userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import "../../../tokens/tests/test-host.css";
+import "../../../../tests/harness/test-host.css";
 import { Field, TextInput } from "../index";
 
 type FieldState = {

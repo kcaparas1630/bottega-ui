@@ -1,8 +1,5 @@
 import { expect, test } from "vitest";
-import {
-  keyboardRecord,
-  recordAction,
-} from "../src/tokens/tests/keyboard-record";
+import { keyboardRecord, recordAction } from "./harness/keyboard-record";
 
 const passed = (name: string, criteria?: string[]) => ({
   name,

@@ -5,7 +5,7 @@ export default defineConfig({
     "src/index.ts",
     "src/behaviour/index.ts",
     "src/tokens/index.ts",
-    "src/highlight/index.ts",
+    "src/behaviour/code-block/highlight/index.ts",
   ],
   format: "esm",
   dts: true,
