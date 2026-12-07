@@ -163,6 +163,14 @@ test("an open sheet passes an accessibility scan", async () => {
   await expect
     .element(screen.getByRole("dialog"))
     .not.toHaveAttribute("data-starting-style");
+  await expect
+    .poll(
+      () =>
+        document
+          .getAnimations()
+          .filter((animation) => animation.playState === "running").length,
+    )
+    .toBe(0);
 
   const results = await axe.run(document.body);
 
