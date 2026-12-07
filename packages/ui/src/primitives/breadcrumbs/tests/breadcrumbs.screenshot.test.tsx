@@ -46,6 +46,24 @@ const states = [
     width: 390,
     trail: <LongTrail />,
   },
+  {
+    name: "on a phone with only the current page",
+    width: 390,
+    trail: (
+      <Breadcrumbs>
+        <Breadcrumb current>Home</Breadcrumb>
+      </Breadcrumbs>
+    ),
+  },
+  {
+    name: "on a phone reading right to left",
+    width: 390,
+    trail: (
+      <div dir="rtl">
+        <DeliveryAddress />
+      </div>
+    ),
+  },
 ];
 
 for (const state of states) {

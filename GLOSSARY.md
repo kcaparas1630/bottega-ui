@@ -162,7 +162,7 @@ A row of labels that each show one panel in the same place, such as Details, Siz
 _Avoid_: Segmented control, tab bar, pills
 
 **Breadcrumbs**:
-The trail of links from a host app's first page down to the page a person is on, such as Home, Orders, Order #2041, Delivery address. Each one is a **breadcrumb**; the last is the current page and is not a link. Below 40rem of their own width only the way back shows: an arrow and the **parent page**, the breadcrumb just before the current one.
+The trail of links from a host app's first page down to the page a person is on, such as Home, Orders, Order #2041, Delivery address. Each one is a **breadcrumb**; the last is the current page and is not a link. A **separator**, "/", stands between two breadcrumbs and is never read out. Below 40rem of their own width only the way back shows: an arrow and the **parent page**, the breadcrumb just before the current one.
 _Avoid_: Crumb trail, location bar
 
 **Slide**:

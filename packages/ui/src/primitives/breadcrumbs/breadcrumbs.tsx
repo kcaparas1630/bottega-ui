@@ -15,31 +15,41 @@ export type BreadcrumbsProperties = {
 };
 
 export type BreadcrumbProperties = {
-  href?: string | undefined;
-  render?: ReactElement | undefined;
-  current?: boolean | undefined;
   children?: ReactNode;
   className?: string | undefined;
   classNames?: BreadcrumbClassNames | undefined;
-};
+} & (
+  | { current: true; href?: undefined; render?: undefined }
+  | {
+      current?: false | undefined;
+      href: string;
+      render?: ReactElement | undefined;
+    }
+  | {
+      current?: false | undefined;
+      href?: string | undefined;
+      render: ReactElement;
+    }
+);
 
 const root =
-  "@container/breadcrumbs min-w-0 font-house text-base leading-snug font-medium text-sign-ink";
+  "@container/breadcrumbs w-full min-w-0 font-house text-base leading-snug font-medium text-sign-ink";
 
 const list = "flex flex-wrap items-center gap-x-2 gap-y-1";
 
 const breadcrumb =
-  "group/breadcrumb flex max-w-full min-w-0 items-center gap-2 @max-[40rem]/breadcrumbs:not-has-[+[data-current]]:hidden";
+  "group/breadcrumb flex max-w-full min-w-0 items-center gap-2 @max-[40rem]/breadcrumbs:not-has-[+[data-current]]:hidden @max-[40rem]/breadcrumbs:data-current:first:flex";
 
 const separator =
   "text-ahead-grey select-none group-first/breadcrumb:hidden @max-[40rem]/breadcrumbs:hidden";
 
 const link =
-  "-mx-0.5 inline-flex min-h-6 min-w-0 items-center gap-1.5 rounded-control px-0.5 py-0.5 break-words text-sign-ink underline decoration-2 underline-offset-4 transition-[text-decoration-thickness] duration-(--motion-quick) ease-(--ease-settle) hover:decoration-4 focus-visible:focus-ring active:decoration-4 motion-reduce:transition-none @max-[40rem]/breadcrumbs:min-h-11 @max-[40rem]/breadcrumbs:font-bold";
+  "-mx-0.5 inline-flex min-h-6 min-w-0 items-center gap-1.5 rounded-control px-0.5 py-0.5 font-bold break-words text-sign-ink underline decoration-2 underline-offset-4 transition-[text-decoration-thickness] duration-(--motion-quick) ease-(--ease-settle) hover:decoration-4 focus-visible:focus-ring active:decoration-4 motion-reduce:transition-none @max-[40rem]/breadcrumbs:min-h-11";
 
 const currentPage = "min-w-0 py-0.5 font-extrabold break-words";
 
-const backArrow = "hidden size-4 shrink-0 @max-[40rem]/breadcrumbs:block";
+const backArrow =
+  "hidden size-4 shrink-0 rtl:-scale-x-100 @max-[40rem]/breadcrumbs:block";
 
 function BackArrow() {
   return (
@@ -80,19 +90,14 @@ export function Breadcrumbs({
 }
 
 export function Breadcrumb({
-  href,
-  render,
-  current = false,
   children,
   className,
   classNames = {},
+  ...destination
 }: BreadcrumbProperties) {
   return (
     <BreadcrumbBehaviour
-      href={href}
-      render={render}
-      current={current}
-      separator="/"
+      {...destination}
       classNames={{
         breadcrumb: mergeClasses(breadcrumb, className, classNames.breadcrumb),
         separator: mergeClasses(separator, classNames.separator),
@@ -100,7 +105,7 @@ export function Breadcrumb({
         current: mergeClasses(currentPage, classNames.current),
       }}
     >
-      {!current && <BackArrow />}
+      {destination.current !== true && <BackArrow />}
       {children}
     </BreadcrumbBehaviour>
   );
