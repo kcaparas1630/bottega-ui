@@ -30,10 +30,12 @@ export {
   type DialogProperties,
 } from "./primitives/dialog";
 export {
+  Combobox,
   Field,
   Select,
   Textarea,
   TextInput,
+  type ComboboxProperties,
   type FieldProperties,
   type SelectProperties,
   type TextareaProperties,

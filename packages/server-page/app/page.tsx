@@ -5,6 +5,7 @@ import {
   Checkbox,
   CheckboxGroup,
   CodeBlock,
+  Combobox,
   Confirm,
   Dialog,
   DialogClose,
@@ -61,6 +62,9 @@ export default async function Page() {
         </Field>
         <Field label="City">
           <Select options={[{ value: "madrid", label: "Madrid" }]} />
+        </Field>
+        <Field label="Country">
+          <Combobox options={[{ value: "pt", label: "Portugal" }]} />
         </Field>
         <List label="Addresses" empty="None">
           <ListRow title="12 Calle Mayor" />
