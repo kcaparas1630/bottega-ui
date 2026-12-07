@@ -2,7 +2,7 @@ import { highlightCode } from "bottega-ui/highlight";
 import { expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import "../../../tokens/tests/test-host.css";
+import "../../../../tests/harness/test-host.css";
 import { CodeBlock, type CodeBlockProperties } from "../index";
 
 const confirm = `export function DeleteAddress({ onRemove }: Props) {

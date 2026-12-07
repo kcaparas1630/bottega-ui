@@ -1,9 +1,9 @@
 {
-  "name": "server-page",
+  "name": "next-host-app",
   "private": true,
   "type": "module",
   "scripts": {
-    "server-page": "next build"
+    "next-host-app": "next build"
   },
   "dependencies": {
     "bottega-ui": "workspace:*",

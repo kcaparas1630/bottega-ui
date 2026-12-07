@@ -4,7 +4,7 @@ import {
   type HighlightedLine,
   isCodeLanguage,
   plainLines,
-} from "bottega-ui/behaviour";
+} from "../code-language";
 import type {
   HighlighterCore,
   LanguageRegistration,

@@ -1,8 +1,8 @@
 import { afterEach, expect, test } from "vitest";
 import { commands, page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import "../../../tokens/tests/test-host.css";
-import { scanRecord } from "../../../tokens/tests/wcag-criteria";
+import "../../../../tests/harness/test-host.css";
+import { scanRecord } from "../../../../tests/harness/wcag-criteria";
 import { Button } from "../../button";
 import { Menu, MenuGroup, MenuItem, MenuSeparator } from "../index";
 

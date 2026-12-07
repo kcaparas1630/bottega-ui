@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { criteriaPassedBy } from "../src/tokens/tests/wcag-criteria";
+import { criteriaPassedBy } from "./harness/wcag-criteria";
 
 const rule = (...tags: string[]) => ({ tags });
 

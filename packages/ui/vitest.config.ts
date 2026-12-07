@@ -24,7 +24,7 @@ const publicEntryPointsInSource = {
   "bottega-ui/tokens": path.resolve(import.meta.dirname, "src/tokens/index.ts"),
   "bottega-ui/highlight": path.resolve(
     import.meta.dirname,
-    "src/highlight/index.ts",
+    "src/behaviour/code-block/highlight/index.ts",
   ),
 };
 
@@ -75,7 +75,7 @@ export default defineConfig({
     ],
   },
   test: {
-    reporters: ["default", "./keyboard-record-reporter.ts"],
+    reporters: ["default", "./tests/harness/keyboard-record-reporter.ts"],
     projects: [
       {
         extends: true,
