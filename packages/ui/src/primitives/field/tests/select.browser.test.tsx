@@ -177,6 +177,14 @@ test("every state of the select passes an accessibility scan, open and closed", 
 
   await screen.getByRole("combobox", { name: "City" }).click();
   await expect.element(screen.getByRole("listbox")).toBeVisible();
+  await expect
+    .poll(
+      () =>
+        document
+          .getAnimations()
+          .filter((animation) => animation.playState === "running").length,
+    )
+    .toBe(0);
 
   const open = await axe.run(screen.getByRole("listbox").element());
 
