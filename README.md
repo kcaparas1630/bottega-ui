@@ -26,25 +26,6 @@ In your app's main stylesheet, import the package's styles after Tailwind and po
 
 The `@source` path is relative to the stylesheet, so adjust it to reach your `node_modules`.
 
-## Use
-
-```tsx
-import { Button, Field, TextInput } from "bottega-ui";
-
-export function DeliveryUpdates() {
-  return (
-    <form>
-      <Field label="Email" help="For the delivery updates">
-        <TextInput name="email" type="email" />
-      </Field>
-      <Button type="submit" variant="primary" forward>
-        Continue
-      </Button>
-    </form>
-  );
-}
-```
-
 ## Components
 
 - **Actions:** Button, which can also be a link.
@@ -55,42 +36,19 @@ export function DeliveryUpdates() {
 
 ## Make it yours
 
-Start with the least work and go further only when you need to.
+Change a component with the least work that does the job: tokens first, then variants and props, then class and slot overrides. The tokens are Tailwind theme variables, so setting one in your own `@theme` changes every component:
 
-1. **Tokens.** Colours, the typeface, type sizes, radii and motion are Tailwind theme variables. Set them in your own `@theme` and every component follows:
-
-   ```css
-   @theme {
-     --font-house: "Barlow", system-ui, sans-serif;
-     --color-line-yellow: #f5c400;
-     --color-sign-ink: #13261f;
-   }
-   ```
-
-2. **Props.** Each component has variants and options, such as `variant="quiet"` on a Button.
-
-3. **Classes.** Every component takes `className`, and those with several parts take `classNames` with one entry per part. Your classes win over the package's.
-
-## Code highlighting
-
-`CodeBlock` shows plain code on its own. For colours, install [Shiki](https://shiki.style) and use the separate entry point, so apps that do not highlight code do not load it:
-
-```tsx
-import { CodeBlock } from "bottega-ui";
-import { highlightCode } from "bottega-ui/highlight";
-
-export async function Example({ code }: { code: string }) {
-  return (
-    <CodeBlock
-      code={code}
-      language="tsx"
-      colouredLines={await highlightCode(code, "tsx")}
-    />
-  );
+```css
+@theme {
+  --font-house: "Barlow", system-ui, sans-serif;
+  --color-line-yellow: #f5c400;
+  --color-sign-ink: #13261f;
 }
 ```
 
-In a Client Component, use `useHighlightedCode(code, "tsx")` from the same entry point.
+The last step, ejecting a component to own its source, is not available yet.
+
+How to use each component is shown on its page in the [catalogue](https://bottega-ui-site.vercel.app).
 
 ## Licence
 
