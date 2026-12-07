@@ -161,6 +161,10 @@ _Avoid_: Snackbar, flash message
 A row of labels that each show one panel in the same place, such as Details, Sizing and Delivery on a product. The selected tab carries the **rule**, the short ink stroke on the line under it, which travels to the next tab chosen. The arrow keys move between tabs and select as they go.
 _Avoid_: Segmented control, tab bar, pills
 
+**Breadcrumbs**:
+The trail of links from a host app's first page down to the page a person is on, such as Home, Orders, Order #2041, Delivery address. Each one is a **breadcrumb**; the last is the current page and is not a link. A **separator**, "/", stands between two breadcrumbs and is never read out. Below 40rem of their own width only the way back shows: an arrow and the **parent page**, the breadcrumb just before the current one.
+_Avoid_: Crumb trail, location bar
+
 **Slide**:
 One item in a carousel, such as a photo, shown one slide wide by default and named by its place, such as "2 of 4: Pocket".
 _Avoid_: Card, carousel item

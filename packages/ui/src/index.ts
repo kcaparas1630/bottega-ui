@@ -1,4 +1,10 @@
 export {
+  Breadcrumb,
+  Breadcrumbs,
+  type BreadcrumbProperties,
+  type BreadcrumbsProperties,
+} from "./primitives/breadcrumbs";
+export {
   Button,
   buttonVariants,
   type ButtonProperties,
