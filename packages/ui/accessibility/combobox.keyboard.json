@@ -1,0 +1,14 @@
+{
+  "keyboardCriteria": {
+    "2.1.1": [
+      "Enter chooses the first match, fills the input, closes the list and sends the value with the form",
+      "the down arrow opens the list, the arrows move through rows, and Escape closes it, then clears what was typed"
+    ],
+    "2.1.2": [
+      "the down arrow opens the list, the arrows move through rows, and Escape closes it, then clears what was typed"
+    ],
+    "4.1.3": [
+      "a screen reader is told how many countries match, or that none do"
+    ]
+  }
+}
