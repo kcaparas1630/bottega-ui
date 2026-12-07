@@ -17,6 +17,7 @@ import {
   MenuGroup,
   MenuItem,
   MenuSeparator,
+  Pager,
   Popover,
   PopoverClose,
   ListRow,
@@ -136,6 +137,10 @@ export default async function Page() {
           <MenuSeparator />
           <MenuItem destructive>Cancel order</MenuItem>
         </Menu>
+        <Pager
+          previous={{ title: "Getting started", href: "/start" }}
+          next={{ title: "Button", render: <a href="/button" /> }}
+        />
       </main>
     </ToastProvider>
   );
