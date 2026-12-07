@@ -221,6 +221,28 @@ test("a menu from a button at the end of the page lines up with that button's en
   expect(Math.round(menuBox.top - triggerBox.bottom)).toBe(8);
 });
 
+test("a menu lines up with its button's start edge, 8px below it, and stays inside a phone's width", async () => {
+  await page.viewport(360, 640);
+
+  const screen = await render(<OrderActions />);
+  const trigger = screen.getByRole("button", { name: "Order #2041" });
+
+  await trigger.click();
+
+  const menu = screen.getByRole("menu");
+
+  await expect.element(menu).not.toHaveAttribute("data-starting-style");
+
+  const triggerBox = trigger.element().getBoundingClientRect();
+  const menuBox = menu.element().getBoundingClientRect();
+
+  expect(Math.abs(menuBox.left - triggerBox.left)).toBeLessThanOrEqual(1);
+  expect(Math.round(menuBox.top - triggerBox.bottom)).toBe(8);
+  expect(menuBox.right).toBeLessThanOrEqual(360 - 16);
+
+  await page.viewport(1280, 800);
+});
+
 test("an open menu with a highlighted destructive row passes an accessibility scan", async () => {
   await commands.emulateMotionPreference("reduce");
 
