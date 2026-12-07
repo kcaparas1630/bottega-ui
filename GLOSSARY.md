@@ -141,6 +141,10 @@ _Avoid_: Grid, data grid, spreadsheet
 A short note behind a **question mark**, the 24px ink circle placed beside the thing it explains: a field label, a table header, a word in a sentence. A click or tap opens it, so it works on a phone; it is not shown on hover. It opens below the question mark (above when there is no room), lined up from its start or end corner with its arrow on the question mark, and closes on a press outside, the question mark again, its close button or Escape.
 _Avoid_: Toggletip, info icon, hint
 
+**Combobox**:
+A field you type into to find one choice in a long list, such as a country. Typing keeps only the rows whose name holds the typed letters anywhere, ignoring capitals and accents, and marks those letters in each row. Only a row can be chosen: letters typed and not chosen are dropped when focus leaves. A ✕ clears the choice. A select is the same choice without typing, for a short list.
+_Avoid_: Autocomplete, typeahead, searchable select
+
 **Menu**:
 A list of actions that opens from a button, such as Duplicate order or Cancel order on an order. Choosing a row does it and closes the menu; nothing is kept, unlike a select, which holds a value for a form. A row can be disabled, destructive (Signal Red) or grouped under a heading, and rows are split by separators.
 _Avoid_: Dropdown, action sheet, context menu
