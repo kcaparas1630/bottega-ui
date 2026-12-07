@@ -48,6 +48,11 @@ export {
   type ListRowProperties,
 } from "./primitives/list";
 export {
+  Pager,
+  type PagerPage,
+  type PagerProperties,
+} from "./primitives/pager";
+export {
   Radio,
   RadioGroup,
   type RadioGroupProperties,

@@ -66,6 +66,12 @@ export {
   type MenuItemBehaviourProperties,
 } from "./menu";
 export {
+  PagerBehaviour,
+  type PagerBehaviourProperties,
+  type PagerClassNames,
+  type PagerPage,
+} from "./pager";
+export {
   PopoverBehaviour,
   PopoverClose,
   type PopoverBehaviourProperties,

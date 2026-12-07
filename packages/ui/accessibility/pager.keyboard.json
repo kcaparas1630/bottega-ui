@@ -1,0 +1,7 @@
+{
+  "keyboardCriteria": {
+    "2.1.1": [
+      "Tab reaches the previous link and then the next link, and Enter follows the focused link"
+    ]
+  }
+}
