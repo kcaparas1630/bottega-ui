@@ -91,7 +91,7 @@ The face is provisional. It was chosen in the sketch because the system needs we
 - **Label** (700, 15px to 16px): field labels and button labels.
 - **Small** (500, 14px): help text, messages and step status. This is the smallest size in the system.
 
-The sizes between Tailwind's own steps are tokens, so a host changes them in its theme: `--text-label` (15px), `--text-body-large` (17px), `--text-panel-title` (22px, the title of a Sheet or a dialog) and `--text-code` (14px, code in a Code block). The 14px, 16px and 18px steps are Tailwind's `text-sm`, `text-base` and `text-lg`. A mark drawn beside text, such as an arrow, is `--spacing-mark` (18px). Against the hierarchy above: `--text-label` is the 15px end of Label, `--text-body-large` is the 17px end of Body set at weight 700 for the title of a row, and `--text-panel-title` is a step below Headline, for the title of a panel that opens over the page; Headline is a panel title set in the page itself.
+The sizes between Tailwind's own steps are tokens, so a host changes them in its theme: `--text-label` (15px), `--text-body-large` (17px), `--text-panel-title` (22px, the title of a Sheet or a dialog) and `--text-code` (14px, code in a Code block). The 14px, 16px and 18px steps are Tailwind's `text-sm`, `text-base` and `text-lg`. A mark drawn beside text, such as an arrow, is `--spacing-mark` (18px). Against the hierarchy above, `--text-label` is the 15px end of Label, `--text-body-large` is the 17px end of Body, and `--text-panel-title` sits between Title and Headline.
 
 ### Named Rules
 
