@@ -36,6 +36,24 @@ function Deliveries(properties: Omit<AccordionProperties, "children">) {
   );
 }
 
+test("a title's words and its panel's words start 12px in from the accordion's edge, where a List row's do", async () => {
+  const screen = await render(<Deliveries defaultValue={["arrival"]} />);
+  const edge = screen
+    .getByRole("button", { name: "When will my order arrive?" })
+    .element()
+    .getBoundingClientRect().left;
+  const startOf = (words: string) => {
+    const range = document.createRange();
+
+    range.selectNodeContents(screen.getByText(words).element());
+
+    return range.getBoundingClientRect().left - edge;
+  };
+
+  expect(startOf("When will my order arrive?")).toBe(12);
+  expect(startOf(arrival)).toBe(12);
+});
+
 test("pressing a title opens its panel and closes the one that was open", async () => {
   const screen = await render(<Deliveries />);
 
