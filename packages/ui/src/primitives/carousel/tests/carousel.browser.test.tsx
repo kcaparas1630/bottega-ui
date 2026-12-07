@@ -1,6 +1,7 @@
 import { afterEach, expect, test } from "vitest";
 import { commands, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
+import { setTokenOnRoot } from "../../../../tests/harness/host-token";
 import "../../../../tests/harness/test-host.css";
 import { scanRecord } from "../../../../tests/harness/wcag-criteria";
 import { Carousel, CarouselSlide } from "../index";
@@ -218,4 +219,16 @@ test("moving to the next slide sends the current stop arriving", async () => {
   await expect
     .poll(() => currentStop?.getAnimations().length ?? 0)
     .toBeGreaterThan(0);
+});
+
+test("a host that sets only the label on yellow changes the done mark on a carousel's done stop", async () => {
+  const screen = await render(<Photos />);
+
+  await screen.getByRole("button", { name: "Next slide" }).click();
+  await expect.poll(() => positionOf(screen)).toBe("Slide 2 of 3");
+  setTokenOnRoot("--color-on-yellow", "rgb(0, 0, 255)");
+
+  const doneStop = screen.container.querySelector("[data-state='done']");
+
+  expect(doneStop && getComputedStyle(doneStop).color).toBe("rgb(0, 0, 255)");
 });

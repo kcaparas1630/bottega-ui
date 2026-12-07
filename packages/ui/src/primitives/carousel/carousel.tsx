@@ -45,7 +45,7 @@ const stopAtRest =
   "relative z-10 grid size-6 shrink-0 place-items-center rounded-full bg-panel-white text-sign-ink";
 
 const stopByState: Record<CarouselStopState, string> = {
-  done: "border-2 border-ink-edge bg-line-yellow",
+  done: "border-2 border-ink-edge bg-line-yellow text-on-yellow",
   current:
     "border-[5px] border-line-yellow shadow-[inset_0_0_0_2px_var(--color-ink-edge),0_0_0_2px_var(--color-ink-edge)]",
   ahead: "border-[5px] border-ahead-grey",

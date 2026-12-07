@@ -60,8 +60,8 @@ A stone ground and near-black ink carry almost everything; one yellow does the m
 
 Four tokens point at these colours, so a host app can change one job without the others. None has a value of its own in the house design language.
 
-- **Ink Edge** (`--color-ink-edge`, Sign Ink): every control border and rule, the edge on every yellow shape, the focus ring, and the solid fill of a pressed, checked or highlighted control. Sign Ink itself is then the words and the marks drawn with them.
-- **On Yellow** (`--color-on-yellow`, Sign Ink): the words and marks on a Line Yellow fill.
+- **Ink Edge** (`--color-ink-edge`, Sign Ink): every control border and rule, the edge on every yellow shape, the focus ring, the solid fill of a pressed or checked control, the highlighted Menu row, the question mark of an open Tooltip and the Sheet's grip. Sign Ink itself is then the words and the marks drawn with them.
+- **On Yellow** (`--color-on-yellow`, Sign Ink): the words and marks on a Line Yellow fill, and selected text in a field.
 - **On Red** (`--color-on-red`, Panel White): the words and marks on a Signal Red fill.
 - **Dim** (`--color-dim`, Sign Ink): the layer behind a Dialog and a Sheet, at `--opacity-dim`.
 

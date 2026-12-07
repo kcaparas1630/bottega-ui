@@ -2,6 +2,7 @@ import { useState } from "react";
 import { afterEach, expect, test, vi } from "vitest";
 import { commands, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
+import { setTokenOnRoot } from "../../../../tests/harness/host-token";
 import "../../../../tests/harness/test-host.css";
 import { scanRecord } from "../../../../tests/harness/wcag-criteria";
 import { Button, buttonVariants } from "../index";
@@ -144,23 +145,8 @@ test("a hovered quiet button visibly changes from rest yet stays lighter than th
   );
 });
 
-const hostTokens = [
-  "--color-sign-ink",
-  "--color-ink-edge",
-  "--color-on-yellow",
-  "--color-on-red",
-];
-
-function setOnRoot(token: string, value: string) {
-  document.documentElement.style.setProperty(token, value);
-}
-
 afterEach(async () => {
   await commands.emulateMotionPreference("no-preference");
-
-  for (const token of hostTokens) {
-    document.documentElement.style.removeProperty(token);
-  }
 });
 
 test("a host that sets only the ink edge changes a button's border and focus ring and leaves its words alone", async () => {
@@ -168,7 +154,7 @@ test("a host that sets only the ink edge changes a button's border and focus rin
   const button = screen.getByRole("button", { name: "Back to cart" }).element();
   const wordsAtRest = getComputedStyle(button).color;
 
-  setOnRoot("--color-ink-edge", "rgb(0, 0, 255)");
+  setTokenOnRoot("--color-ink-edge", "rgb(0, 0, 255)");
   await userEvent.tab();
 
   const look = getComputedStyle(button);
@@ -182,7 +168,7 @@ test("a host that sets only Sign Ink still changes a button's words, border and 
   const screen = await render(<Button>Back to cart</Button>);
   const button = screen.getByRole("button", { name: "Back to cart" }).element();
 
-  setOnRoot("--color-sign-ink", "rgb(0, 0, 255)");
+  setTokenOnRoot("--color-sign-ink", "rgb(0, 0, 255)");
   await userEvent.tab();
 
   await expect
@@ -207,7 +193,7 @@ test("a host that sets only the label on yellow changes the primary button's wor
   const borderAtRest = getComputedStyle(primary).borderTopColor;
   const quietWordsAtRest = getComputedStyle(quiet).color;
 
-  setOnRoot("--color-on-yellow", "rgb(0, 0, 255)");
+  setTokenOnRoot("--color-on-yellow", "rgb(0, 0, 255)");
 
   await expect
     .poll(() => getComputedStyle(primary).color)
@@ -232,7 +218,7 @@ test("a host that sets only the label on red changes the destructive button's wo
   const borderAtRest = getComputedStyle(destructive).borderTopColor;
   const quietFillAtRest = getComputedStyle(quiet).backgroundColor;
 
-  setOnRoot("--color-on-red", "rgb(0, 0, 255)");
+  setTokenOnRoot("--color-on-red", "rgb(0, 0, 255)");
 
   await expect
     .poll(() => getComputedStyle(destructive).color)

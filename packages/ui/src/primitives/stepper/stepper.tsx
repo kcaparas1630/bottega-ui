@@ -45,7 +45,8 @@ const arrivalByDirection: Record<TravelDirection, string> = {
   back: "",
 };
 
-const doneAfterCurrent = "bg-panel-white group-hover/stop:bg-stone-ground";
+const doneAfterCurrent =
+  "bg-panel-white text-sign-ink group-hover/stop:bg-stone-ground";
 
 function markClassName(stop: Stop, arriving: TravelDirection | undefined) {
   return mergeClasses(

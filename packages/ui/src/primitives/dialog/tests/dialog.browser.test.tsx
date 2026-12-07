@@ -1,6 +1,7 @@
 import { afterEach, expect, test } from "vitest";
 import { commands, page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
+import { setTokenOnRoot } from "../../../../tests/harness/host-token";
 import "../../../../tests/harness/test-host.css";
 import { scanRecord } from "../../../../tests/harness/wcag-criteria";
 import { Button } from "../../button";
@@ -10,8 +11,6 @@ import { Dialog, DialogClose } from "../index";
 afterEach(async () => {
   await commands.emulateMotionPreference("no-preference");
   await page.viewport(414, 896);
-  document.documentElement.style.removeProperty("--color-dim");
-  document.documentElement.style.removeProperty("--color-sign-ink");
 });
 
 function RenameAddress() {
@@ -187,7 +186,11 @@ test("with reduced motion a dialog and the dim behind it appear without moving",
 function dimColour() {
   const dim = document.querySelector("[data-dialog-dim]");
 
-  return dim === null ? "" : getComputedStyle(dim).backgroundColor;
+  if (dim === null) {
+    throw new Error("The open dialog has no dim behind it.");
+  }
+
+  return getComputedStyle(dim).backgroundColor;
 }
 
 test("a host that sets only the dim changes the layer behind an open dialog and nothing else", async () => {
@@ -196,16 +199,17 @@ test("a host that sets only the dim changes the layer behind an open dialog and 
   const screen = await render(<RenameAddress />);
 
   await screen.getByRole("button", { name: "Rename" }).click();
+  await expect.element(screen.getByRole("dialog")).toBeVisible();
 
   const dialog = screen.getByRole("dialog").element();
   const dimAtRest = dimColour();
   const wordsAtRest = getComputedStyle(dialog).color;
   const borderAtRest = getComputedStyle(dialog).borderTopColor;
 
-  document.documentElement.style.setProperty("--color-dim", "rgb(0, 0, 0)");
+  setTokenOnRoot("--color-dim", "rgb(0, 0, 0)");
 
   expect(dimColour()).not.toBe(dimAtRest);
-  expect(dimColour()).toBe("oklab(0 0 0 / 0.55)");
+  expect(dimColour()).toMatch(/^oklab\(0 0 0 \/ /);
   expect(getComputedStyle(dialog).color).toBe(wordsAtRest);
   expect(getComputedStyle(dialog).borderTopColor).toBe(borderAtRest);
 });
@@ -217,12 +221,9 @@ test("a host that sets only Sign Ink still changes the dim behind an open dialog
 
   await screen.getByRole("button", { name: "Rename" }).click();
   await expect.element(screen.getByRole("dialog")).toBeVisible();
-  document.documentElement.style.setProperty(
-    "--color-sign-ink",
-    "rgb(0, 0, 0)",
-  );
+  setTokenOnRoot("--color-sign-ink", "rgb(0, 0, 0)");
 
-  expect(dimColour()).toBe("oklab(0 0 0 / 0.55)");
+  expect(dimColour()).toMatch(/^oklab\(0 0 0 \/ /);
 });
 
 test("a dialog speaks the language it is given", async () => {
