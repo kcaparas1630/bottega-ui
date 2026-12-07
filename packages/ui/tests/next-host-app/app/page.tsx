@@ -131,12 +131,8 @@ export default async function Page() {
           <MenuItem destructive>Cancel order</MenuItem>
         </Menu>
         <Pager
-          previous={{ label: "Getting started", href: "/start" }}
-          next={{
-            label: "Button",
-            href: "/button",
-            render: <a href="/button" />,
-          }}
+          previous={{ title: "Getting started", href: "/start" }}
+          next={{ title: "Button", render: <a href="/button" /> }}
         />
       </main>
     </ToastProvider>
