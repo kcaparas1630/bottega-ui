@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { commands, page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import "../../../tokens/tests/test-host.css";
+import "../../../../tests/harness/test-host.css";
 import { Tabs, type TabsTab } from "../index";
 
 const apron = (

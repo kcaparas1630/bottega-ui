@@ -2,8 +2,8 @@ import { highlightCode, useHighlightedCode } from "bottega-ui/highlight";
 import { afterEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import "../../../tokens/tests/test-host.css";
-import { scanRecord } from "../../../tokens/tests/wcag-criteria";
+import "../../../../tests/harness/test-host.css";
+import { scanRecord } from "../../../../tests/harness/wcag-criteria";
 import { CodeBlock } from "../index";
 
 afterEach(async () => {

@@ -110,17 +110,10 @@ test("a styled component that hands a function to another component is marked as
   expect(unmarked).toEqual([]);
 });
 
-test("the Next.js server page renders every component the package exports", async () => {
+test("the Next.js host app's server page renders every component the package exports", async () => {
   const exported: Record<string, unknown> = await import("bottega-ui");
   const page = readFileSync(
-    path.join(
-      import.meta.dirname,
-      "..",
-      "..",
-      "server-page",
-      "app",
-      "page.tsx",
-    ),
+    path.join(import.meta.dirname, "next-host-app", "app", "page.tsx"),
     "utf8",
   );
   const components = Object.entries(exported)
