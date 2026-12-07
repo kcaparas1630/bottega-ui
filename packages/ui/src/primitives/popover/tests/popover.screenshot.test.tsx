@@ -16,7 +16,7 @@ const states = [
         trigger={<Button variant="primary">Share</Button>}
         title="Share this order"
       >
-        <p className="text-[15px] text-timetable-grey">
+        <p className="text-label text-timetable-grey">
           Anyone with the link can see it.
         </p>
         <div className="flex gap-2">
@@ -83,7 +83,7 @@ const states = [
         trigger={<Button variant="primary">Share</Button>}
         title="Share this order"
       >
-        <p className="text-[15px] text-timetable-grey">
+        <p className="text-label text-timetable-grey">
           Anyone with the link can see it.
         </p>
         <div className="flex gap-2">
