@@ -11,6 +11,7 @@ const phone = 390;
 
 afterEach(async () => {
   await page.viewport(414, 896);
+  document.documentElement.dir = "";
 });
 
 test("breadcrumbs are a navigation landmark named Breadcrumb holding an ordered list of links that ends with the current page, which is not a link", async () => {
@@ -45,15 +46,17 @@ test("breadcrumbs take the name a host gives them", async () => {
     .toBeVisible();
 });
 
-test("the slashes between breadcrumbs are hidden from assistive technology, are in no link's name, and none comes before the first breadcrumb", async () => {
+test("the separators between breadcrumbs are hidden from assistive technology, are in no link's name, and none comes before the first breadcrumb", async () => {
   await page.viewport(wide, 768);
 
   const screen = await render(<DeliveryAddress />);
-  const slashes = screen.getByText("/", { exact: true }).elements();
+  const separators = screen.getByText("/", { exact: true }).elements();
 
-  expect(slashes).toHaveLength(4);
+  expect(separators).toHaveLength(4);
   expect(
-    slashes.every((slash) => slash.getAttribute("aria-hidden") === "true"),
+    separators.every(
+      (separator) => separator.getAttribute("aria-hidden") === "true",
+    ),
   ).toBe(true);
   expect(
     screen
@@ -61,9 +64,9 @@ test("the slashes between breadcrumbs are hidden from assistive technology, are 
       .elements()
       .map((link) => link.textContent),
   ).toEqual(["Home", "Orders", "Order #2041"]);
-  expect(slashes.map((slash) => slash.getClientRects().length)).toEqual([
-    0, 1, 1, 1,
-  ]);
+  expect(
+    separators.map((separator) => separator.getClientRects().length),
+  ).toEqual([0, 1, 1, 1]);
 });
 
 test("a breadcrumb given the host's own link is drawn as that link, with its label and the same underline as any other", async () => {
@@ -151,7 +154,7 @@ test(
       screen
         .getByText("/", { exact: true })
         .elements()
-        .map((slash) => slash.getClientRects().length),
+        .map((separator) => separator.getClientRects().length),
     ).toEqual([0, 0, 0, 0]);
 
     await userEvent.tab();
@@ -201,6 +204,79 @@ test("breadcrumbs follow their own width, not the screen's", async () => {
     .element(screen.getByRole("link", { name: "Order #2041" }))
     .toBeVisible();
   expect(screen.getByRole("link").elements()).toHaveLength(1);
+});
+
+test("a link is set at weight 700 and the current page at weight 800 with no underline", async () => {
+  await page.viewport(wide, 768);
+
+  const screen = await render(<DeliveryAddress />);
+  const link = getComputedStyle(
+    screen.getByRole("link", { name: "Orders", exact: true }).element(),
+  );
+  const current = getComputedStyle(
+    screen.getByText("Delivery address").element(),
+  );
+
+  expect(link.fontWeight).toBe("700");
+  expect(current.fontWeight).toBe("800");
+  expect(current.textDecorationLine).toBe("none");
+});
+
+test("on a phone, breadcrumbs that hold only the current page show it, so the landmark is never empty", async () => {
+  await page.viewport(phone, 844);
+
+  const screen = await render(
+    <Breadcrumbs>
+      <Breadcrumb current>Home</Breadcrumb>
+    </Breadcrumbs>,
+  );
+
+  await expect.element(screen.getByText("Home")).toBeVisible();
+  await expect
+    .element(screen.getByText("Home"))
+    .toHaveAttribute("aria-current", "page");
+  expect(screen.getByRole("listitem").elements()).toHaveLength(1);
+  expect(
+    screen.getByText("/", { exact: true }).element().getClientRects(),
+  ).toHaveLength(0);
+});
+
+test("breadcrumbs placed in a row beside something else keep their own width and show every link", async () => {
+  await page.viewport(wide, 768);
+
+  const screen = await render(
+    <header style={{ display: "flex", justifyContent: "space-between" }}>
+      <DeliveryAddress />
+      <button type="button">Save</button>
+    </header>,
+  );
+
+  for (const name of ["Home", "Orders", "Order #2041"]) {
+    await expect
+      .element(screen.getByRole("link", { name, exact: true }))
+      .toBeVisible();
+  }
+
+  await expect.element(screen.getByText("Delivery address")).toBeVisible();
+  await expect
+    .element(screen.getByRole("button", { name: "Save" }))
+    .toBeVisible();
+});
+
+test("the arrow of the link to the parent page points the other way when the page reads right to left", async () => {
+  await page.viewport(phone, 844);
+
+  const screen = await render(<DeliveryAddress />);
+  const arrow = screen
+    .getByRole("link", { name: "Order #2041" })
+    .element()
+    .querySelector("svg");
+
+  expect(arrow === null ? "" : getComputedStyle(arrow).scale).toBe("none");
+
+  document.documentElement.dir = "rtl";
+
+  expect(arrow === null ? "" : getComputedStyle(arrow).scale).toBe("-1 1");
 });
 
 test("breadcrumbs pass an accessibility scan wide and on a phone", async () => {

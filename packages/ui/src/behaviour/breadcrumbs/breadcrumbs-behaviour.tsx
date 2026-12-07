@@ -20,13 +20,22 @@ export type BreadcrumbClassNames = {
 };
 
 export type BreadcrumbBehaviourProperties = {
-  href?: string | undefined;
-  render?: ReactElement | undefined;
-  current?: boolean | undefined;
-  separator: ReactNode;
+  separator?: ReactNode;
   children?: ReactNode;
   classNames?: BreadcrumbClassNames | undefined;
-};
+} & (
+  | { current: true; href?: undefined; render?: undefined }
+  | {
+      current?: false | undefined;
+      href: string;
+      render?: ReactElement | undefined;
+    }
+  | {
+      current?: false | undefined;
+      href?: string | undefined;
+      render: ReactElement;
+    }
+);
 
 export function BreadcrumbsBehaviour({
   name = "Breadcrumb",
@@ -62,7 +71,7 @@ export function BreadcrumbBehaviour({
   href,
   render,
   current = false,
-  separator,
+  separator = "/",
   children,
   classNames = {},
 }: BreadcrumbBehaviourProperties) {
