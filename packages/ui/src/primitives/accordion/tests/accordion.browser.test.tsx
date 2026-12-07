@@ -287,7 +287,7 @@ test("a closed panel stays in the page, out of sight, so its words can be found"
 });
 
 test(
-  "Tab skips a link inside a closed panel",
+  "Tab goes from the last title past a link inside its closed panel",
   { meta: { criteria: ["2.1.1", "2.4.3"] } },
   async () => {
     const screen = await render(
@@ -297,14 +297,14 @@ test(
       </>,
     );
 
-    await screen.getByRole("button", { name: "How do returns work?" }).click();
+    await expect.element(screen.getByText("Returns form")).toBeInTheDocument();
+
+    await userEvent.tab();
+    await userEvent.tab();
+    await userEvent.tab();
     await expect
-      .element(screen.getByRole("link", { name: "Returns form" }))
-      .toBeVisible();
-    await screen.getByRole("button", { name: "How do returns work?" }).click();
-    await expect
-      .element(screen.getByRole("region", { name: "How do returns work?" }))
-      .not.toBeVisible();
+      .element(screen.getByRole("button", { name: "How do returns work?" }))
+      .toHaveFocus();
 
     await userEvent.tab();
 
