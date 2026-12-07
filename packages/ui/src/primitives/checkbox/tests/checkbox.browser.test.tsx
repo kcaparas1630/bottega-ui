@@ -8,6 +8,28 @@ import { Checkbox, CheckboxGroup } from "../index";
 
 afterEach(async () => {
   await commands.emulateMotionPreference("no-preference");
+  document.documentElement.style.removeProperty("--color-ink-edge");
+});
+
+test("a host that sets only the ink edge changes a checked box's fill and leaves its label's words alone", async () => {
+  const screen = await render(
+    <Checkbox label="Leave with a neighbour" defaultChecked />,
+  );
+  const box = screen
+    .getByRole("checkbox", { name: "Leave with a neighbour" })
+    .element();
+  const words = screen.getByText("Leave with a neighbour").element();
+  const wordsAtRest = getComputedStyle(words).color;
+
+  document.documentElement.style.setProperty(
+    "--color-ink-edge",
+    "rgb(0, 0, 255)",
+  );
+
+  await expect
+    .poll(() => getComputedStyle(box).backgroundColor)
+    .toBe("rgb(0, 0, 255)");
+  expect(getComputedStyle(words).color).toBe(wordsAtRest);
 });
 
 test(

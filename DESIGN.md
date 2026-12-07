@@ -58,6 +58,13 @@ A stone ground and near-black ink carry almost everything; one yellow does the m
 - **Ahead Grey** (#85857D): the part of a line not yet travelled and the ring of an upcoming stop. It measures 3.13:1 on stone, the 3:1 a meaningful graphic needs. Darkened from the sketch's #A9A9A1 (1.99:1); provisional until proven on the stepper.
 - **Disabled Fill** (#D9D9D2) with **Disabled Border** (#8A8A82): disabled inputs and buttons, with Timetable Grey text (5.30:1). Disabled Fill alone is also an Accordion's pressed title row, under ink text.
 
+Four tokens point at these colours, so a host app can change one job without the others. None has a value of its own in the house design language.
+
+- **Ink Edge** (`--color-ink-edge`, Sign Ink): every control border and rule, the edge on every yellow shape, the focus ring, and the solid fill of a pressed, checked or highlighted control. Sign Ink itself is then the words and the marks drawn with them.
+- **On Yellow** (`--color-on-yellow`, Sign Ink): the words and marks on a Line Yellow fill.
+- **On Red** (`--color-on-red`, Panel White): the words and marks on a Signal Red fill.
+- **Dim** (`--color-dim`, Sign Ink): the layer behind a Dialog and a Sheet, at `--opacity-dim`.
+
 A dark theme has not been designed. `[to be resolved during implementation]`
 
 ### Named Rules

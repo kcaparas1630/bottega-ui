@@ -16,10 +16,10 @@ const label =
   "group/choice flex min-h-11 w-fit cursor-pointer items-center gap-3 py-1.5 group-data-disabled/radio:cursor-not-allowed";
 
 const ring =
-  "inner-edge grid size-6 shrink-0 place-items-center rounded-full border-2 border-sign-ink bg-panel-white text-sign-ink outline-none transition-[background-color,translate] duration-(--motion-quick) ease-(--ease-settle) group-hover/choice:not-data-disabled:bg-stone-ground focus-visible:focus-ring group-active/choice:not-data-disabled:translate-y-px not-data-disabled:data-invalid:border-signal-red not-data-disabled:data-invalid:invalid-edge data-disabled:border-disabled-border data-disabled:bg-disabled-fill data-disabled:text-timetable-grey motion-reduce:transition-none";
+  "inner-edge grid size-6 shrink-0 place-items-center rounded-full border-2 border-ink-edge bg-panel-white text-sign-ink outline-none transition-[background-color,translate] duration-(--motion-quick) ease-(--ease-settle) group-hover/choice:not-data-disabled:bg-stone-ground focus-visible:focus-ring group-active/choice:not-data-disabled:translate-y-px not-data-disabled:data-invalid:border-signal-red not-data-disabled:data-invalid:invalid-edge data-disabled:border-disabled-border data-disabled:bg-disabled-fill data-disabled:text-timetable-grey motion-reduce:transition-none";
 
 const mark =
-  "block size-2.5 rounded-full bg-sign-ink group-data-disabled/radio:bg-timetable-grey transition-[scale,opacity] duration-(--motion-arrive) ease-(--ease-arrive) data-starting-style:scale-(--motion-arrive-from) data-starting-style:opacity-0 data-ending-style:opacity-0 data-ending-style:duration-(--motion-quick) motion-reduce:transition-none";
+  "block size-2.5 rounded-full bg-ink-edge group-data-disabled/radio:bg-timetable-grey transition-[scale,opacity] duration-(--motion-arrive) ease-(--ease-arrive) data-starting-style:scale-(--motion-arrive-from) data-starting-style:opacity-0 data-ending-style:opacity-0 data-ending-style:duration-(--motion-quick) motion-reduce:transition-none";
 
 const labelText =
   "text-body-large leading-snug font-bold group-data-disabled/radio:text-timetable-grey";

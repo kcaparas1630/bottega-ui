@@ -10,6 +10,8 @@ import { Dialog, DialogClose } from "../index";
 afterEach(async () => {
   await commands.emulateMotionPreference("no-preference");
   await page.viewport(414, 896);
+  document.documentElement.style.removeProperty("--color-dim");
+  document.documentElement.style.removeProperty("--color-sign-ink");
 });
 
 function RenameAddress() {
@@ -180,6 +182,47 @@ test("with reduced motion a dialog and the dim behind it appear without moving",
     getComputedStyle(screen.getByRole("dialog").element()).transitionProperty,
   ).toBe("none");
   expect(dim && getComputedStyle(dim).transitionProperty).toBe("none");
+});
+
+function dimColour() {
+  const dim = document.querySelector("[data-dialog-dim]");
+
+  return dim === null ? "" : getComputedStyle(dim).backgroundColor;
+}
+
+test("a host that sets only the dim changes the layer behind an open dialog and nothing else", async () => {
+  await commands.emulateMotionPreference("reduce");
+
+  const screen = await render(<RenameAddress />);
+
+  await screen.getByRole("button", { name: "Rename" }).click();
+
+  const dialog = screen.getByRole("dialog").element();
+  const dimAtRest = dimColour();
+  const wordsAtRest = getComputedStyle(dialog).color;
+  const borderAtRest = getComputedStyle(dialog).borderTopColor;
+
+  document.documentElement.style.setProperty("--color-dim", "rgb(0, 0, 0)");
+
+  expect(dimColour()).not.toBe(dimAtRest);
+  expect(dimColour()).toBe("oklab(0 0 0 / 0.55)");
+  expect(getComputedStyle(dialog).color).toBe(wordsAtRest);
+  expect(getComputedStyle(dialog).borderTopColor).toBe(borderAtRest);
+});
+
+test("a host that sets only Sign Ink still changes the dim behind an open dialog", async () => {
+  await commands.emulateMotionPreference("reduce");
+
+  const screen = await render(<RenameAddress />);
+
+  await screen.getByRole("button", { name: "Rename" }).click();
+  await expect.element(screen.getByRole("dialog")).toBeVisible();
+  document.documentElement.style.setProperty(
+    "--color-sign-ink",
+    "rgb(0, 0, 0)",
+  );
+
+  expect(dimColour()).toBe("oklab(0 0 0 / 0.55)");
 });
 
 test("a dialog speaks the language it is given", async () => {
