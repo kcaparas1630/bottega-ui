@@ -203,6 +203,23 @@ test("the clear button shows only once something is chosen", async () => {
   await expect
     .element(screen.getByRole("button", { name: "Clear" }))
     .not.toBeInTheDocument();
+
+  await screen.getByRole("combobox", { name: "Country" }).fill("spa");
+  await userEvent.keyboard("{Enter}");
+  await expect
+    .element(screen.getByRole("button", { name: "Clear" }))
+    .toBeInTheDocument();
+});
+
+test("a disabled combobox holding a choice has no clear button", async () => {
+  const disabled = await render(<CountryField disabled defaultValue="pt" />);
+
+  await expect
+    .element(disabled.getByRole("combobox", { name: "Country" }))
+    .toHaveValue("Portugal");
+  await expect
+    .element(disabled.getByRole("button", { name: "Clear" }))
+    .not.toBeInTheDocument();
 });
 
 test("a required combobox is marked required and a form will not send it empty", async () => {
