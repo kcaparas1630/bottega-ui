@@ -59,7 +59,7 @@
   },
   "scripts": {
     "build": "tsdown",
-    "test": "vitest run --project host --project browser",
+    "test": "vitest run --project host && vitest run --project browser",
     "test:screenshots": "vitest run --project screenshots --passWithNoTests",
     "prepublishOnly": "bun run build"
   },
