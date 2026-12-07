@@ -107,7 +107,7 @@ for (const state of states) {
       .element(screen.getByRole("menuitem", { name: state.row }))
       .toHaveAttribute("data-highlighted");
 
-    await expect(page.elementLocator(document.body)).toMatchScreenshot(
+    await expect(screen.getByRole("menu")).toMatchScreenshot(
       `menu-${state.name.replaceAll(" ", "-")}`,
     );
   });
