@@ -43,6 +43,12 @@ Only rules that need a reviewer's judgment are written here.
 **We don't want**: a fake of Base UI or of our own code.
 **Checked by**: the review agent.
 
+## A test gives the same answer every run
+
+**We want**: a new or changed test run several times in a row, and once inside the full check, before its pull request opens. A test that scans or screenshots anything that fades or moves waits until no animation is running. After new screenshot baselines are written, the comparison is run several times without `--update`, and only the baselines the change is about are committed.
+**We don't want**: a test trusted after one passing run, a failure that passes on rerun put down to load and left, or a baseline for another component rewritten in passing. A test that fails once and passes on rerun is broken, and its fix is its own pull request.
+**Checked by**: the review agent, which refuses a pull request whose description does not say how many runs its new tests passed, or that changes a baseline its description does not explain.
+
 ## Tests go where the rules are
 
 **We want**: tests for the package's components and tokens, for the install test, and for our own tooling (lint rules, scripts).
