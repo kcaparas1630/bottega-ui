@@ -50,44 +50,7 @@ function CloseMark() {
   );
 }
 
-function SuccessMark() {
-  return (
-    <svg
-      className="size-3.5"
-      viewBox="0 0 14 14"
-      fill="none"
-      aria-hidden="true"
-    >
-      <path
-        d="M2.5 7.5 5.5 10.5 11.5 3.5"
-        stroke="currentColor"
-        strokeWidth="2.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-function AttentionMark() {
-  return (
-    <svg
-      className="size-3.5"
-      viewBox="0 0 14 14"
-      fill="currentColor"
-      aria-hidden="true"
-    >
-      <rect x="5.6" y="1.5" width="2.8" height="7.5" rx="1" />
-      <circle cx="7" cy="11.6" r="1.5" />
-    </svg>
-  );
-}
-
-const typeMarks = {
-  success: <SuccessMark />,
-  warning: <AttentionMark />,
-  error: <AttentionMark />,
-};
+const typeMarks = { success: "✓", warning: "!", error: "!" };
 
 export function ToastProvider({
   classNames = {},

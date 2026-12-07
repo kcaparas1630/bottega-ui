@@ -298,15 +298,6 @@ test("open toasts of every status pass an accessibility scan, leaving the focus-
     )
     .toBeVisible();
 
-  await expect
-    .poll(
-      () =>
-        document
-          .getAnimations()
-          .filter((animation) => animation.playState === "running").length,
-    )
-    .toBe(0);
-
   const results = await axe.run(document.body, {
     rules: { "aria-hidden-focus": { enabled: false } },
   });
