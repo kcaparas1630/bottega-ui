@@ -83,10 +83,28 @@ function AttentionMark() {
   );
 }
 
+function ErrorMark() {
+  return (
+    <svg
+      className="size-3.5"
+      viewBox="0 0 14 14"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M3 3l8 8M11 3l-8 8"
+        stroke="currentColor"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
 const typeMarks = {
   success: <SuccessMark />,
   warning: <AttentionMark />,
-  error: <AttentionMark />,
+  error: <ErrorMark />,
 };
 
 export function ToastProvider({
