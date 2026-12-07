@@ -35,21 +35,21 @@ export type BreadcrumbProperties = {
 const root =
   "@container/breadcrumbs w-full min-w-0 font-house text-base leading-snug font-medium text-sign-ink";
 
-const list = "flex flex-wrap items-center gap-x-2 gap-y-1";
+const list = "flex flex-wrap items-center gap-x-3 gap-y-2";
 
 const breadcrumb =
-  "group/breadcrumb flex max-w-full min-w-0 items-center gap-2 @max-[40rem]/breadcrumbs:not-has-[+[data-current]]:hidden @max-[40rem]/breadcrumbs:data-current:first:flex";
+  "group/breadcrumb flex max-w-full min-w-0 items-center gap-3 @max-[40rem]/breadcrumbs:not-has-[+[data-current]]:hidden @max-[40rem]/breadcrumbs:not-data-current:last:flex @max-[40rem]/breadcrumbs:data-current:first:flex";
 
 const separator =
   "text-ahead-grey select-none group-first/breadcrumb:hidden @max-[40rem]/breadcrumbs:hidden";
 
 const link =
-  "-mx-0.5 inline-flex min-h-6 min-w-0 items-center gap-1.5 rounded-control px-0.5 py-0.5 font-bold break-words text-sign-ink underline decoration-2 underline-offset-4 transition-[text-decoration-thickness] duration-(--motion-quick) ease-(--ease-settle) hover:decoration-4 focus-visible:focus-ring active:decoration-4 motion-reduce:transition-none @max-[40rem]/breadcrumbs:min-h-11";
+  "-mx-0.5 inline-flex min-h-6 min-w-0 items-center gap-1.5 rounded-control px-0.5 py-0.5 font-bold break-words text-sign-ink underline decoration-2 underline-offset-4 transition-[text-decoration-thickness] duration-(--motion-quick) ease-(--ease-settle) hover:decoration-4 focus-visible:focus-ring active:decoration-4 motion-reduce:transition-none @max-[40rem]/breadcrumbs:min-h-11 @max-[40rem]/breadcrumbs:items-start @max-[40rem]/breadcrumbs:py-2.75";
 
 const currentPage = "min-w-0 py-0.5 font-extrabold break-words";
 
 const backArrow =
-  "hidden size-4 shrink-0 rtl:-scale-x-100 @max-[40rem]/breadcrumbs:block";
+  "hidden h-lh w-4 shrink-0 rtl:-scale-x-100 @max-[40rem]/breadcrumbs:block";
 
 function BackArrow() {
   return (

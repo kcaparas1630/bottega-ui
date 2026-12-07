@@ -241,6 +241,99 @@ test("on a phone, breadcrumbs that hold only the current page show it, so the la
   ).toHaveLength(0);
 });
 
+test("on a phone, breadcrumbs with no current page show their last link as the way back, so a trail of links never disappears", async () => {
+  await page.viewport(phone, 844);
+
+  const screen = await render(
+    <Breadcrumbs>
+      <Breadcrumb href="/">Home</Breadcrumb>
+      <Breadcrumb href="/orders">Orders</Breadcrumb>
+      <Breadcrumb href="/orders/2041">Order #2041</Breadcrumb>
+    </Breadcrumbs>,
+  );
+  const parent = screen.getByRole("link", { name: "Order #2041" });
+
+  await expect.element(parent).toBeVisible();
+  expect(screen.getByRole("link").elements()).toHaveLength(1);
+  expect(
+    parent.element().getBoundingClientRect().height,
+  ).toBeGreaterThanOrEqual(44);
+  expect(parent.element().querySelector("svg")?.getClientRects()).toHaveLength(
+    1,
+  );
+});
+
+test("on a phone, the arrow of a parent page whose name wraps sits on the name's first line", async () => {
+  await page.viewport(phone, 844);
+
+  const screen = await render(
+    <Breadcrumbs>
+      <Breadcrumb href="/kitchen/textiles/aprons/cross-back">
+        Cross-back aprons with a brass buckle, a deep pocket and long ties
+      </Breadcrumb>
+      <Breadcrumb current>Linen apron in oat</Breadcrumb>
+    </Breadcrumbs>,
+  );
+  const parent = screen.getByRole("link").element();
+  const arrow = parent.querySelector("svg")?.getBoundingClientRect();
+  const range = document.createRange();
+
+  range.selectNodeContents(parent);
+
+  const [firstLine, ...otherLines] = [...range.getClientRects()].filter(
+    (line) => line.width > 0 && line.left > (arrow?.right ?? 0),
+  );
+
+  expect(otherLines.length).toBeGreaterThan(0);
+  expect(
+    Math.abs(
+      (arrow?.top ?? 0) +
+        (arrow?.height ?? 0) / 2 -
+        ((firstLine?.top ?? 0) + (firstLine?.height ?? 0) / 2),
+    ),
+  ).toBeLessThanOrEqual(1);
+});
+
+test("the focus ring of a link clears the separators beside it and the row above it", async () => {
+  await page.viewport(wide, 768);
+
+  const screen = await render(
+    <div style={{ width: 700 }}>
+      <Breadcrumbs>
+        <Breadcrumb href="/">Home</Breadcrumb>
+        <Breadcrumb href="/kitchen">Kitchen and dining</Breadcrumb>
+        <Breadcrumb href="/kitchen/textiles">
+          Table linen, aprons and tea towels
+        </Breadcrumb>
+        <Breadcrumb href="/kitchen/textiles/aprons">
+          Aprons in washed Portuguese linen
+        </Breadcrumb>
+        <Breadcrumb href="/kitchen/textiles/aprons/cross-back">
+          Cross-back aprons with a brass buckle
+        </Breadcrumb>
+        <Breadcrumb current>Linen apron in oat</Breadcrumb>
+      </Breadcrumbs>
+    </div>,
+  );
+  const ring = 6;
+  const links = screen
+    .getByRole("link")
+    .elements()
+    .map((link) => link.getBoundingClientRect());
+  const [home, kitchen] = links;
+  const secondRow = links.find((link) => link.top > (home?.bottom ?? 0));
+  const [separator] = screen
+    .getByText("/", { exact: true })
+    .elements()
+    .map((each) => each.getBoundingClientRect())
+    .filter((each) => each.width > 0);
+
+  expect(secondRow).toBeDefined();
+  expect((secondRow?.top ?? 0) - (home?.bottom ?? 0)).toBeGreaterThan(ring);
+  expect((separator?.left ?? 0) - (home?.right ?? 0)).toBeGreaterThan(ring);
+  expect((kitchen?.left ?? 0) - (separator?.right ?? 0)).toBeGreaterThan(ring);
+});
+
 test("breadcrumbs placed in a row beside something else keep their own width and show every link", async () => {
   await page.viewport(wide, 768);
 
