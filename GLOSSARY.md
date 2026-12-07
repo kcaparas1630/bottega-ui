@@ -164,6 +164,12 @@ _Avoid_: Segmented control, tab bar, pills
 **Accordion**:
 A stack of titles that each open a panel under themselves, such as the questions on a help page. One panel is open at a time unless the host allows several. Each title is a heading and a button; its down arrow turns to point up while its panel is open. An item can be disabled. A closed panel stays in the page, so find-in-page reaches its words and opens its item.
 _Avoid_: Collapsible, disclosure, expander
+**Pager**:
+The two links at the foot of a page in a sequence, such as a guide: one to the previous page and one to the next, each showing its direction and that page's title. The first page has no previous link and the last has no next link. It is not a row of page numbers; numbered pagination is a different component and is not this.
+_Avoid_: Pagination, page navigation
+**Breadcrumbs**:
+The trail of links from a host app's first page down to the page a person is on, such as Home, Orders, Order #2041, Delivery address. Each one is a **breadcrumb**; the last is the current page and is not a link. A **separator**, "/", stands between two breadcrumbs and is never read out. Below 40rem of their own width only the way back shows: an arrow and the **parent page**, the breadcrumb just before the current one.
+_Avoid_: Crumb trail, location bar
 
 **Slide**:
 One item in a carousel, such as a photo, shown one slide wide by default and named by its place, such as "2 of 4: Pocket".

@@ -6,6 +6,14 @@ export {
   type AccordionItemBehaviourProperties,
   type AccordionItemClassNames,
 } from "./accordion";
+export {
+  BreadcrumbBehaviour,
+  BreadcrumbsBehaviour,
+  type BreadcrumbBehaviourProperties,
+  type BreadcrumbClassNames,
+  type BreadcrumbsBehaviourProperties,
+  type BreadcrumbsClassNames,
+} from "./breadcrumbs";
 export { ButtonBehaviour, type ButtonBehaviourProperties } from "./button";
 export {
   CarouselBehaviour,
@@ -73,6 +81,12 @@ export {
   type MenuGroupClassNames,
   type MenuItemBehaviourProperties,
 } from "./menu";
+export {
+  PagerBehaviour,
+  type PagerBehaviourProperties,
+  type PagerClassNames,
+  type PagerPage,
+} from "./pager";
 export {
   PopoverBehaviour,
   PopoverClose,
