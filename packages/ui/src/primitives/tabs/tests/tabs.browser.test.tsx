@@ -307,6 +307,15 @@ test("tabs pass an accessibility scan", async () => {
 
   await screen.getByRole("tab", { name: "Delivery" }).click();
 
+  await expect
+    .poll(
+      () =>
+        document
+          .getAnimations()
+          .filter((animation) => animation.playState === "running").length,
+    )
+    .toBe(0);
+
   const last = await axe.run(screen.container);
 
   expect([...first.violations, ...last.violations]).toEqual([]);
