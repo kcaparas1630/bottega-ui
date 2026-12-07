@@ -1,5 +1,7 @@
 # bottega-ui
 
+[![We draw the line. Between default and designed. A yellow switch set to Designed.](https://bottega-ui-site.vercel.app/opengraph-image)](https://bottega-ui-site.vercel.app)
+
 We draw the line between default and designed: accessible React components for Tailwind CSS v4, with motion built in.
 
 The components are drawn in one house design, so an app that uses them does not look like every other generated site. Each one is tested for keyboard use, screen readers and reduced motion, and each renders in a Server Component page.
