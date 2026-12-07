@@ -333,5 +333,7 @@ test("following a link to something inside a closed panel, as find-in-page does,
     .toBeVisible();
   expect(opened.mock.calls.map(([value]) => value)).toEqual([["returns"]]);
   await expect.element(region).not.toHaveAttribute("data-opening");
-  expect(panel.getBoundingClientRect().height).toBe(panel.scrollHeight);
+  await expect
+    .poll(() => panel.getBoundingClientRect().height)
+    .toBe(panel.scrollHeight);
 });
