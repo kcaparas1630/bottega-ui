@@ -1,4 +1,6 @@
 import {
+  Breadcrumb,
+  Breadcrumbs,
   Button,
   Carousel,
   CarouselSlide,
@@ -44,6 +46,11 @@ export default async function Page() {
   return (
     <ToastProvider>
       <main>
+        <Breadcrumbs>
+          <Breadcrumb href="/">Home</Breadcrumb>
+          <Breadcrumb render={<a href="/orders" />}>Orders</Breadcrumb>
+          <Breadcrumb current>Order #2041</Breadcrumb>
+        </Breadcrumbs>
         <Button>Save</Button>
         <Button variant="link">Resend code</Button>
         <Button render={<a href="/orders" />}>Your orders</Button>

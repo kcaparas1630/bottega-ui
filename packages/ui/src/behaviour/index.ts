@@ -1,3 +1,11 @@
+export {
+  BreadcrumbBehaviour,
+  BreadcrumbsBehaviour,
+  type BreadcrumbBehaviourProperties,
+  type BreadcrumbClassNames,
+  type BreadcrumbsBehaviourProperties,
+  type BreadcrumbsClassNames,
+} from "./breadcrumbs";
 export { ButtonBehaviour, type ButtonBehaviourProperties } from "./button";
 export {
   CarouselBehaviour,

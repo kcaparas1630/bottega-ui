@@ -1,0 +1,12 @@
+{
+  "keyboardCriteria": {
+    "2.1.1": [
+      "Tab moves through the links in order and passes over the current page",
+      "on a phone only the link to the parent page is shown or read out, and Tab reaches it and nothing else"
+    ],
+    "2.4.3": [
+      "Tab moves through the links in order and passes over the current page",
+      "on a phone only the link to the parent page is shown or read out, and Tab reaches it and nothing else"
+    ]
+  }
+}
