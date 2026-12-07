@@ -2,11 +2,12 @@
 
 [![We draw the line. Between default and designed. A yellow switch set to Designed.](https://bottega-ui-site.vercel.app/opengraph-image)](https://bottega-ui-site.vercel.app)
 
-We draw the line between default and designed: accessible React components for Tailwind CSS v4, with motion built in.
+[![npm version](https://img.shields.io/npm/v/bottega-ui)](https://www.npmjs.com/package/bottega-ui)
+[![MIT licence](https://img.shields.io/npm/l/bottega-ui)](https://github.com/kcaparas1630/bottega-ui/blob/main/LICENSE)
+
+**Accessible React components for Tailwind CSS v4, with motion built in.**
 
 The components are drawn in one house design, so an app that uses them does not look like every other generated site. Each one is tested for keyboard use, screen readers and reduced motion, and each renders in a Server Component page.
-
-See every component at [bottega-ui-site.vercel.app](https://bottega-ui-site.vercel.app).
 
 ## Install
 
@@ -50,8 +51,13 @@ Change a component with the least work that does the job: tokens first, then var
 
 The last step, ejecting a component to own its source, is not available yet.
 
-How to use each component is shown on its page in the [catalogue](https://bottega-ui-site.vercel.app).
+## Documentation
+
+- [Components](https://bottega-ui-site.vercel.app/docs): the components, live, with how to use each.
+- [Compositions](https://bottega-ui-site.vercel.app/compositions): components put together into screens.
+- [Make it yours](https://bottega-ui-site.vercel.app/make-it-yours): changing the look to fit your app.
+- [Changelog](https://bottega-ui-site.vercel.app/changelog): what each version changed.
 
 ## Licence
 
-MIT.
+[MIT](https://github.com/kcaparas1630/bottega-ui/blob/main/LICENSE).
