@@ -51,7 +51,7 @@ function ForwardArrow() {
   return (
     <svg
       data-forward-arrow=""
-      className="size-[18px] shrink-0 transition-[translate] duration-(--motion-depart) ease-(--ease-settle) motion-safe:group-hover/button:translate-x-(--motion-arrow-depart) motion-safe:group-hover/button:duration-(--motion-quick) motion-safe:group-active/button:translate-x-(--motion-arrow-depart) group-data-disabled/button:translate-x-0!"
+      className="size-mark shrink-0 transition-[translate] duration-(--motion-depart) ease-(--ease-settle) motion-safe:group-hover/button:translate-x-(--motion-arrow-depart) motion-safe:group-hover/button:duration-(--motion-quick) motion-safe:group-active/button:translate-x-(--motion-arrow-depart) group-data-disabled/button:translate-x-0!"
       viewBox="0 0 18 18"
       fill="none"
       aria-hidden="true"

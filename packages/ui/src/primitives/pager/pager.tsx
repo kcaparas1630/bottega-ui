@@ -24,13 +24,13 @@ const link =
 const nextLink = "justify-items-end text-end @min-[40rem]/pager:col-start-2";
 
 const direction =
-  "flex items-center gap-2 text-[15px] leading-tight font-bold text-timetable-grey group-active/pager-link:text-panel-white";
+  "flex items-center gap-2 text-label leading-tight font-bold text-timetable-grey group-active/pager-link:text-panel-white";
 
 const title =
   "min-w-0 text-2xl font-extrabold tracking-[-0.02em] wrap-anywhere";
 
 const arrow =
-  "size-[18px] shrink-0 transition-[translate] duration-(--motion-depart) ease-(--ease-settle) motion-safe:group-hover/pager-link:duration-(--motion-quick)";
+  "size-mark shrink-0 transition-[translate] duration-(--motion-depart) ease-(--ease-settle) motion-safe:group-hover/pager-link:duration-(--motion-quick)";
 
 const previousArrow =
   "ltr:rotate-180 motion-safe:ltr:group-hover/pager-link:-translate-x-(--motion-arrow-depart) motion-safe:ltr:group-active/pager-link:-translate-x-(--motion-arrow-depart) motion-safe:rtl:group-hover/pager-link:translate-x-(--motion-arrow-depart) motion-safe:rtl:group-active/pager-link:translate-x-(--motion-arrow-depart)";

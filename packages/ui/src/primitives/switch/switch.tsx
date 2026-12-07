@@ -16,7 +16,7 @@ const label =
   "group/choice flex min-h-11 w-fit cursor-pointer items-center gap-4 py-1.5 group-data-disabled/switch:cursor-not-allowed";
 
 const labelText =
-  "text-[17px] leading-snug font-bold group-data-disabled/switch:text-timetable-grey";
+  "text-body-large leading-snug font-bold group-data-disabled/switch:text-timetable-grey";
 
 const line =
   "inner-edge relative flex h-6 w-11 shrink-0 items-center rounded-full border-2 border-sign-ink bg-ahead-grey p-0.5 outline-none transition-[background-color,translate] duration-(--motion-quick) ease-(--ease-settle) focus-visible:focus-ring group-active/choice:not-data-disabled:translate-y-px not-data-disabled:data-checked:bg-sign-ink data-disabled:border-disabled-border data-disabled:bg-disabled-fill motion-reduce:transition-none";

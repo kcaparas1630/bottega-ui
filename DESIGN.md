@@ -91,6 +91,8 @@ The face is provisional. It was chosen in the sketch because the system needs we
 - **Label** (700, 15px to 16px): field labels and button labels.
 - **Small** (500, 14px): help text, messages and step status. This is the smallest size in the system.
 
+The sizes between Tailwind's own steps are tokens, so a host changes them in its theme: `--text-label` (15px), `--text-body-large` (17px), `--text-panel-title` (22px, the title of a Sheet or a dialog) and `--text-code` (13.5px, code in a Code block). The 14px, 16px and 18px steps are Tailwind's `text-sm`, `text-base` and `text-lg`. A mark drawn beside text, such as an arrow, is `--spacing-mark` (18px).
+
 ### Named Rules
 
 **The Glance Rule.** Nothing is set below 14px, and anything a person acts on is set at weight 700 or heavier.
@@ -113,7 +115,7 @@ Flat. There are no shadows anywhere in the system. Depth comes from two tonal la
 
 The focus ring is drawn with two stacked rings (a 3px Panel White gap, then 3px Sign Ink). It marks state and is not elevation. On the stone ground the white gap is nearly invisible (1.2:1); the ink ring is what carries it.
 
-Overlays such as dialog, popover and tooltip belong to the second tranche. The Sheet and the dialog separate from the page without a shadow, by a 2px ink edge on every side that meets the page and an ink dim at 55% behind them. A tooltip and a popover dim nothing, since the page stays usable behind them; they separate by the same 2px ink edge on Panel White. A tooltip always carries an arrow whose tip sits on its question mark; a popover opens 8px from the edge of its button and carries the arrow only when asked.
+Overlays such as dialog, popover and tooltip belong to the second tranche. The Sheet and the dialog separate from the page without a shadow, by a 2px ink edge on every side that meets the page and an ink dim at 55% behind them, the `--opacity-dim` token. A tooltip and a popover dim nothing, since the page stays usable behind them; they separate by the same 2px ink edge on Panel White. A tooltip always carries an arrow whose tip sits on its question mark; a popover opens 8px from the edge of its button and carries the arrow only when asked.
 
 ### Named Rules
 

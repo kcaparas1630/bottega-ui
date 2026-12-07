@@ -30,7 +30,7 @@ const popup =
   "max-h-[min(var(--available-height),20rem)] w-(--anchor-width) overflow-y-auto rounded-control border-2 border-sign-ink bg-panel-white py-1 font-house outline-none transition-[opacity,translate] duration-(--motion-quick) ease-(--ease-settle) data-starting-style:-translate-y-1 data-starting-style:opacity-0 data-ending-style:opacity-0 data-ending-style:duration-(--motion-depart) motion-reduce:transition-none";
 
 const option =
-  "grid min-h-12 cursor-pointer grid-cols-[1rem_1fr] items-center gap-2.5 px-3.5 py-3 text-[17px] leading-snug font-medium text-sign-ink outline-none select-none data-highlighted:bg-stone-ground data-disabled:cursor-not-allowed data-disabled:text-timetable-grey";
+  "grid min-h-12 cursor-pointer grid-cols-[1rem_1fr] items-center gap-2.5 px-3.5 py-3 text-body-large leading-snug font-medium text-sign-ink outline-none select-none data-highlighted:bg-stone-ground data-disabled:cursor-not-allowed data-disabled:text-timetable-grey";
 
 const optionMark = "col-start-1 grid place-items-center";
 

@@ -14,7 +14,7 @@ export type SheetProperties = Omit<
 };
 
 const backdrop =
-  "fixed inset-0 bg-sign-ink/55 opacity-[calc(1-var(--sheet-swipe-progress))] transition-opacity duration-(--motion-travel) ease-(--ease-travel) data-starting-style:opacity-0 data-ending-style:opacity-0 data-ending-style:duration-(--motion-return) data-ending-style:ease-(--ease-settle) data-swiping:duration-0 motion-reduce:transition-none";
+  "fixed inset-0 bg-sign-ink/(--opacity-dim) opacity-[calc(1-var(--sheet-swipe-progress))] transition-opacity duration-(--motion-travel) ease-(--ease-travel) data-starting-style:opacity-0 data-ending-style:opacity-0 data-ending-style:duration-(--motion-return) data-ending-style:ease-(--ease-settle) data-swiping:duration-0 motion-reduce:transition-none";
 
 const viewport = "fixed inset-0 flex items-end sm:items-stretch";
 
@@ -25,7 +25,7 @@ const grip = "mx-auto mb-3.5 block h-1 w-11 rounded-full bg-sign-ink sm:hidden";
 
 const header = "mb-4 flex items-start justify-between gap-4";
 
-const title = "pt-2 text-[22px] leading-tight font-bold";
+const title = "pt-2 text-panel-title leading-tight font-bold";
 
 const close =
   "grid size-11 shrink-0 cursor-pointer place-items-center rounded-control border-2 border-sign-ink bg-panel-white text-sign-ink transition-[background-color,translate] duration-(--motion-quick) ease-(--ease-settle) hover:bg-stone-ground focus-visible:focus-ring active:translate-y-px motion-reduce:transition-none";
@@ -35,7 +35,7 @@ const body = "grid content-start gap-4";
 function CloseMark() {
   return (
     <svg
-      className="size-[18px]"
+      className="size-mark"
       viewBox="0 0 18 18"
       fill="none"
       aria-hidden="true"

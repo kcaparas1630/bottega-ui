@@ -28,13 +28,13 @@ const added = "text-code-string";
 const removed = "text-code-tag";
 
 const copy =
-  "inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2 rounded-control border-2 border-sign-ink bg-panel-white px-3.5 text-[15px] font-bold text-sign-ink transition-[background-color,translate] duration-(--motion-quick) ease-(--ease-settle) hover:bg-stone-ground focus-visible:focus-ring data-failed:border-signal-red data-failed:text-signal-red data-failed:invalid-edge active:translate-y-px motion-reduce:transition-none";
+  "inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-2 rounded-control border-2 border-sign-ink bg-panel-white px-3.5 text-label font-bold text-sign-ink transition-[background-color,translate] duration-(--motion-quick) ease-(--ease-settle) hover:bg-stone-ground focus-visible:focus-ring data-failed:border-signal-red data-failed:text-signal-red data-failed:invalid-edge active:translate-y-px motion-reduce:transition-none";
 
 const scroller =
   "overflow-x-auto outline-none focus-visible:focus-ring focus-visible:[--inner-edge:inset_0_0_0_3px_var(--color-sign-ink)] [--code-fade:2.25rem] data-continues-end:[mask-image:linear-gradient(to_left,transparent,black_var(--code-fade))] data-continues-start:[mask-image:linear-gradient(to_right,transparent,black_var(--code-fade))] data-continues-start:data-continues-end:[mask-image:linear-gradient(to_right,transparent,black_var(--code-fade),black_calc(100%-var(--code-fade)),transparent)]";
 
 const code =
-  "m-0 w-max min-w-full py-3.5 font-mono text-[13.5px] leading-[1.7] [&_[data-bold]]:font-bold";
+  "m-0 w-max min-w-full py-3.5 font-mono text-code leading-[1.7] [&_[data-bold]]:font-bold";
 
 const line =
   "flex pe-4 ps-4 has-[[aria-hidden]]:ps-0 data-[line=highlighted]:bg-stone-ground data-[line=highlighted]:shadow-[inset_4px_0_0_var(--color-sign-ink)] data-[line=added]:bg-code-added data-[line=removed]:bg-code-removed";
