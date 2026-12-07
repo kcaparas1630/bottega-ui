@@ -38,6 +38,26 @@
   --color-disabled-fill: #d9d9d2;
   --color-disabled-border: #8a8a82;
 
+  --color-code-keyword: #9a3412;
+  --color-code-string: #0a6b3d;
+  --color-code-function: #1d4ed8;
+  --color-code-type: #7e22ce;
+  --color-code-number: #8a5300;
+  --color-code-comment: #6b6b63;
+  --color-code-punctuation: #55554e;
+  --color-code-tag: #b01e14;
+  --color-code-added: #e3f2e9;
+  --color-code-removed: #fbe7e5;
+
+  --text-code: 14px;
+  --text-label: 15px;
+  --text-body-large: 17px;
+  --text-panel-title: 22px;
+
+  --spacing-mark: 18px;
+
+  --opacity-dim: 55%;
+
   --radius-control: 4px;
 
   --field-clearance: 0px;
@@ -62,6 +82,7 @@
   --motion-arrow-depart: 3px;
   --motion-shake-reach: 6px;
   --motion-shake-settle: 4px;
+  --motion-rise: 8px;
 
   --animate-loading-travel: loading-travel var(--motion-loading-travel) linear
     infinite;

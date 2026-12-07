@@ -1,0 +1,20 @@
+{
+  "keyboardCriteria": {
+    "2.1.1": [
+      "a popover opens from any button it is given, from the keyboard, and keeps that button's own click and class",
+      "a popover puts focus on its first control and keeps its controls reachable with Tab",
+      "Escape closes a popover and returns focus to its trigger"
+    ],
+    "2.1.2": [
+      "Escape closes a popover and returns focus to its trigger"
+    ],
+    "2.4.3": [
+      "a popover puts focus on its first control and keeps its controls reachable with Tab",
+      "Escape closes a popover and returns focus to its trigger"
+    ],
+    "4.1.2": [
+      "a popover opens from any button it is given, from the keyboard, and keeps that button's own click and class",
+      "a popover with no title is named by its label and has no close button"
+    ]
+  }
+}

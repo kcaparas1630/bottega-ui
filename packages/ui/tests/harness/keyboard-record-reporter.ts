@@ -1,10 +1,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import type { Reporter, TestModule, Vitest } from "vitest/node";
-import {
-  keyboardRecord,
-  recordAction,
-} from "./src/tokens/tests/keyboard-record";
+import { keyboardRecord, recordAction } from "./keyboard-record";
 
 const browserTestEnding = ".browser.test.tsx";
 

@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import "../../../tokens/tests/test-host.css";
+import "../../../../tests/harness/test-host.css";
 import { Radio, RadioGroup } from "../index";
 
 type GroupState = {

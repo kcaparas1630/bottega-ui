@@ -1,0 +1,15 @@
+{
+  "name": "next-host-app",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "next-host-app": "next build"
+  },
+  "dependencies": {
+    "bottega-ui": "workspace:*",
+    "next": "16.5.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "shiki": "4.6.0"
+  }
+}

@@ -22,7 +22,7 @@ const mark =
   "block size-2.5 rounded-full bg-sign-ink group-data-disabled/radio:bg-timetable-grey transition-[scale,opacity] duration-(--motion-arrive) ease-(--ease-arrive) data-starting-style:scale-(--motion-arrive-from) data-starting-style:opacity-0 data-ending-style:opacity-0 data-ending-style:duration-(--motion-quick) motion-reduce:transition-none";
 
 const labelText =
-  "text-[17px] leading-snug font-bold group-data-disabled/radio:text-timetable-grey";
+  "text-body-large leading-snug font-bold group-data-disabled/radio:text-timetable-grey";
 
 const help =
   "-mt-1 pb-1.5 pl-9 text-sm leading-5 font-medium text-timetable-grey";

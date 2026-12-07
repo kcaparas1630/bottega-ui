@@ -26,7 +26,7 @@ const mark =
   "grid place-items-center transition-[scale,opacity] duration-(--motion-arrive) ease-(--ease-arrive) data-starting-style:scale-(--motion-arrive-from) data-starting-style:opacity-0 data-ending-style:opacity-0 data-ending-style:duration-(--motion-quick) motion-reduce:transition-none";
 
 const labelText =
-  "text-[17px] leading-snug font-bold group-data-disabled/checkbox:text-timetable-grey";
+  "text-body-large leading-snug font-bold group-data-disabled/checkbox:text-timetable-grey";
 
 const help = "pl-9 text-sm leading-5 font-medium text-timetable-grey";
 

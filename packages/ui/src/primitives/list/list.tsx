@@ -1,3 +1,5 @@
+"use client";
+
 import { mergeClasses } from "bottega-ui/tokens";
 import {
   Children,
@@ -28,7 +30,7 @@ const list =
   "grid border-t-2 border-disabled-fill font-house text-sign-ink has-data-selected:*:pl-10";
 
 const emptyMessage =
-  "border-y-2 border-disabled-fill py-4 text-[17px] leading-snug font-medium text-timetable-grey";
+  "border-y-2 border-disabled-fill py-4 text-body-large leading-snug font-medium text-timetable-grey";
 
 const row =
   "relative flex min-h-16 items-center gap-3 border-b-2 border-disabled-fill px-3 py-3 data-selected:bg-stone-ground";
@@ -38,11 +40,11 @@ const doneMark =
 
 const text = "grid min-w-0 flex-1 gap-0.5";
 
-const title = "text-[17px] leading-snug font-bold break-words";
+const title = "text-body-large leading-snug font-bold break-words";
 
 const detail = "text-sm leading-5 font-medium break-words text-timetable-grey";
 
-const value = "shrink-0 text-[17px] leading-snug font-bold tabular-nums";
+const value = "shrink-0 text-body-large leading-snug font-bold tabular-nums";
 
 const action = "shrink-0";
 

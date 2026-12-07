@@ -22,6 +22,10 @@ const publicEntryPointsInSource = {
     "src/behaviour/index.ts",
   ),
   "bottega-ui/tokens": path.resolve(import.meta.dirname, "src/tokens/index.ts"),
+  "bottega-ui/highlight": path.resolve(
+    import.meta.dirname,
+    "src/behaviour/code-block/highlight/index.ts",
+  ),
 };
 
 const chromiumRunner = {
@@ -54,20 +58,25 @@ export default defineConfig({
       "react/jsx-dev-runtime",
       "react-dom",
       "react-dom/client",
+      "@base-ui/react/accordion",
       "@base-ui/react/button",
       "@base-ui/react/checkbox",
       "@base-ui/react/checkbox-group",
+      "@base-ui/react/combobox",
       "@base-ui/react/field",
       "@base-ui/react/fieldset",
       "@base-ui/react/input",
+      "@base-ui/react/menu",
+      "@base-ui/react/popover",
       "@base-ui/react/radio",
       "@base-ui/react/radio-group",
       "@base-ui/react/select",
       "@base-ui/react/switch",
+      "@base-ui/react/toast",
     ],
   },
   test: {
-    reporters: ["default", "./keyboard-record-reporter.ts"],
+    reporters: ["default", "./tests/harness/keyboard-record-reporter.ts"],
     projects: [
       {
         extends: true,

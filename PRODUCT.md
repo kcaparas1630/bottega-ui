@@ -91,9 +91,9 @@ The first tranche is ten primitives, chosen because together they build the two 
 - List: display rows with optional actions and optional selection. Not a data table.
 - Carousel
 
-The second tranche is the overlay and navigation primitives: dialog, popover, tooltip, tabs, accordion, toast, combobox, menu.
+The second tranche is the overlay, navigation and content primitives: dialog, popover, tooltip, tabs, accordion, toast, combobox, menu, sheet, breadcrumbs, pager, code block and a simple table for showing data. It also lets Button render as a link and adds its link variant.
 
-The third tranche is further primitives from shadcn/ui's list that neither tranche above names: badge, separator, avatar, skeleton, progress, slider, toggle, toggle group, one-time-code input, kbd.
+The third tranche is further primitives from shadcn/ui's list that neither tranche above names: badge, separator, avatar, skeleton, progress, slider, toggle, toggle group, one-time-code input, kbd, date picker.
 
 shadcn/ui's component list is the reference for which primitives the catalogue eventually contains. It is a list of what to build and nothing more: its look, its code and its API are not taken from it.
 

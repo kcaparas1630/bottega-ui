@@ -1,0 +1,220 @@
+import { afterEach, expect, test } from "vitest";
+import { commands, page, userEvent } from "vitest/browser";
+import { render } from "vitest-browser-react";
+import "../../../../tests/harness/test-host.css";
+import { scanRecord } from "../../../../tests/harness/wcag-criteria";
+import { Button } from "../../button";
+import { Field, TextInput } from "../../field";
+import { Dialog, DialogClose } from "../index";
+
+afterEach(async () => {
+  await commands.emulateMotionPreference("no-preference");
+  await page.viewport(414, 896);
+});
+
+function RenameAddress() {
+  return (
+    <Dialog
+      trigger={<Button>Rename</Button>}
+      title="Rename this address"
+      description="The name shows at checkout."
+      actions={
+        <>
+          <DialogClose render={<Button>Cancel</Button>} />
+          <Button variant="primary">Save name</Button>
+        </>
+      }
+    >
+      <Field label="Name">
+        <TextInput defaultValue="Home" />
+      </Field>
+    </Dialog>
+  );
+}
+
+function AboutDelivery() {
+  return (
+    <Dialog trigger={<Button>Delivery</Button>} title="Delivery">
+      <p>Orders placed before noon leave the same day.</p>
+    </Dialog>
+  );
+}
+
+test(
+  "a dialog opens from its trigger, named by its title and described by its description, with focus on its first field",
+  { meta: { criteria: ["2.1.1", "2.4.3"] } },
+  async () => {
+    const screen = await render(<RenameAddress />);
+
+    await userEvent.tab();
+    await userEvent.keyboard("{Enter}");
+
+    const dialog = screen.getByRole("dialog", { name: "Rename this address" });
+
+    await expect.element(dialog).toBeVisible();
+    await expect
+      .element(dialog)
+      .toHaveAccessibleDescription("The name shows at checkout.");
+    await expect
+      .element(dialog.getByRole("textbox", { name: "Name" }))
+      .toHaveFocus();
+  },
+);
+
+test("a dialog with nothing to fill in puts focus on its close button", async () => {
+  const screen = await render(<AboutDelivery />);
+
+  await screen.getByRole("button", { name: "Delivery" }).click();
+
+  await expect
+    .element(screen.getByRole("button", { name: "Close" }))
+    .toHaveFocus();
+});
+
+test(
+  "Escape closes a dialog and returns focus to its trigger",
+  { meta: { criteria: ["2.1.1", "2.1.2", "2.4.3"] } },
+  async () => {
+    const screen = await render(<RenameAddress />);
+
+    await screen.getByRole("button", { name: "Rename" }).click();
+    await expect.element(screen.getByRole("dialog")).toBeVisible();
+    await userEvent.keyboard("{Escape}");
+
+    await expect.element(screen.getByRole("dialog")).not.toBeInTheDocument();
+    await expect
+      .element(screen.getByRole("button", { name: "Rename" }))
+      .toHaveFocus();
+  },
+);
+
+for (const name of ["Close", "Cancel"]) {
+  test(`the ${name} button closes a dialog and returns focus to its trigger`, async () => {
+    const screen = await render(<RenameAddress />);
+
+    await screen.getByRole("button", { name: "Rename" }).click();
+    await screen.getByRole("button", { name, exact: true }).click();
+
+    await expect.element(screen.getByRole("dialog")).not.toBeInTheDocument();
+    await expect
+      .element(screen.getByRole("button", { name: "Rename" }))
+      .toHaveFocus();
+  });
+}
+
+test("pressing outside a dialog closes it and returns focus to its trigger", async () => {
+  const screen = await render(<RenameAddress />);
+
+  await screen.getByRole("button", { name: "Rename" }).click();
+  await expect.element(screen.getByRole("dialog")).toBeVisible();
+  await userEvent.click(document.body, { position: { x: 5, y: 5 } });
+
+  await expect.element(screen.getByRole("dialog")).not.toBeInTheDocument();
+  await expect
+    .element(screen.getByRole("button", { name: "Rename" }))
+    .toHaveFocus();
+});
+
+test(
+  "Tab keeps focus inside an open dialog",
+  { meta: { criteria: ["2.4.3"] } },
+  async () => {
+    const screen = await render(<RenameAddress />);
+
+    await screen.getByRole("button", { name: "Rename" }).click();
+
+    const dialog = screen.getByRole("dialog").element();
+
+    for (let press = 0; press < 6; press += 1) {
+      await userEvent.tab();
+      expect(dialog.contains(document.activeElement)).toBe(true);
+    }
+  },
+);
+
+test("a dialog sits in the middle of the screen", async () => {
+  await page.viewport(1024, 768);
+  await commands.emulateMotionPreference("reduce");
+
+  const screen = await render(<RenameAddress />);
+
+  await screen.getByRole("button", { name: "Rename" }).click();
+
+  const box = screen.getByRole("dialog").element().getBoundingClientRect();
+
+  expect(Math.round(box.left)).toBe(Math.round(window.innerWidth - box.right));
+  expect(Math.abs(box.top - (window.innerHeight - box.bottom))).toBeLessThan(2);
+});
+
+test("on a phone a dialog's actions stack full width, the main action on top", async () => {
+  await page.viewport(390, 844);
+  await commands.emulateMotionPreference("reduce");
+
+  const screen = await render(<RenameAddress />);
+
+  await screen.getByRole("button", { name: "Rename" }).click();
+
+  const save = screen
+    .getByRole("button", { name: "Save name" })
+    .element()
+    .getBoundingClientRect();
+  const cancel = screen
+    .getByRole("button", { name: "Cancel" })
+    .element()
+    .getBoundingClientRect();
+
+  expect(save.bottom).toBeLessThanOrEqual(cancel.top);
+  expect(Math.round(save.width)).toBe(Math.round(cancel.width));
+});
+
+test("with reduced motion a dialog and the dim behind it appear without moving", async () => {
+  await commands.emulateMotionPreference("reduce");
+
+  const screen = await render(<RenameAddress />);
+
+  await screen.getByRole("button", { name: "Rename" }).click();
+
+  const dim = document.querySelector("[data-dialog-dim]");
+
+  expect(
+    getComputedStyle(screen.getByRole("dialog").element()).transitionProperty,
+  ).toBe("none");
+  expect(dim && getComputedStyle(dim).transitionProperty).toBe("none");
+});
+
+test("a dialog speaks the language it is given", async () => {
+  const screen = await render(
+    <Dialog
+      trigger={<Button>Entrega</Button>}
+      title="Entrega"
+      closeName="Cerrar"
+      defaultOpen
+    >
+      <p>Los pedidos salen el mismo día.</p>
+    </Dialog>,
+  );
+
+  await expect
+    .element(screen.getByRole("button", { name: "Cerrar" }))
+    .toBeVisible();
+});
+
+test("an open dialog passes an accessibility scan", async () => {
+  await commands.emulateMotionPreference("reduce");
+
+  const { default: axe } = await import("axe-core");
+  const screen = await render(<RenameAddress />);
+
+  await screen.getByRole("button", { name: "Rename" }).click();
+  await expect
+    .element(screen.getByRole("dialog"))
+    .not.toHaveAttribute("data-starting-style");
+
+  const results = await axe.run(document.body);
+
+  expect(results.violations).toEqual([]);
+
+  await expect(scanRecord(results)).toMatchFileSnapshot(
+    "../../../../accessibility/dialog.json",
+  );
+});

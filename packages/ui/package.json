@@ -51,20 +51,33 @@
       "types": "./dist/tokens/index.d.mts",
       "import": "./dist/tokens/index.mjs"
     },
+    "./highlight": {
+      "types": "./dist/behaviour/code-block/highlight/index.d.mts",
+      "import": "./dist/behaviour/code-block/highlight/index.mjs"
+    },
     "./styles.css": "./dist/styles.css"
   },
   "scripts": {
     "build": "tsdown",
-    "test": "vitest run --project host --project browser",
+    "test": "vitest run --project host && vitest run --project browser",
     "test:screenshots": "vitest run --project screenshots --passWithNoTests",
     "prepublishOnly": "bun run build"
   },
   "peerDependencies": {
     "react": ">=19",
-    "react-dom": ">=19"
+    "react-dom": ">=19",
+    "shiki": ">=4"
   },
   "dependencies": {
     "@base-ui/react": "1.9.0",
     "tailwind-merge": "3.7.1"
+  },
+  "devDependencies": {
+    "shiki": "4.6.0"
+  },
+  "peerDependenciesMeta": {
+    "shiki": {
+      "optional": true
+    }
   }
 }

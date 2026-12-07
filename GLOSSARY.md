@@ -53,7 +53,7 @@ A group of related components that share a purpose, such as the button family.
 _Avoid_: Category, group, set
 
 **Variant**:
-A member of a family that differs in role or emphasis, such as primary, quiet or destructive.
+A member of a family that differs in role or emphasis, such as primary, quiet, destructive or link. A link-variant button is still a button; a button given `render` with a link is a button rendered as a link.
 _Avoid_: Style, type, flavour
 
 **Treatment**:
@@ -102,20 +102,77 @@ _Avoid_: Node, dot, marker, bullet
 
 **Confirmation**:
 What a host app shows once something has happened, such as an order placed: an ink check on a green tile and a sentence saying what happened, announced as a status.
-_Avoid_: Toast, snackbar, success banner, alert
+_Avoid_: Snackbar, success banner, alert
 **Reached**:
 The furthest stop a person has arrived at on a line. After returning to an earlier stop, the stops before the reached one stay done, even those ahead of the current stop, while the line stays travelled only up to the current stop. A done stop ahead of the current one is drawn with its ink check on white, so yellow stays behind the person.
 _Avoid_: Visited, max step, high-water mark
 **Done mark**:
 The ink check that means done or chosen, wherever it appears: a done stop, a corrected field, a checked box, a chosen option.
 _Avoid_: Tick, success icon, valid icon
+**Mark**:
+A small drawing set beside words to say what they do or what state they are in: an arrow, a check, a cross. The done mark is one.
+_Avoid_: Glyph, pictogram
 **Forward action**:
 The one action on a screen that moves a person on to what comes next, drawn as the primary button and allowed to carry the forward arrow. It is never destructive.
 _Avoid_: Call to action, CTA, next button
 
+**Code block**:
+A panel that shows code from a host app, with its language named in a header above it and a Copy button. It can number its lines, mark lines as **highlighted**, and mark lines as **added** or **removed**, with the counts of each in the header. Colouring the code is **highlighting**, done by the highlighter, which is separate from marking a highlighted line.
+_Avoid_: Snippet, code sample, syntax box
+
 **Character limit**:
 The most characters a host wants in a textarea, shown as a count such as "120 of 500" under it. It is advice, not a wall: a person can type past it, the count turns red, and the host's validation decides whether the form accepts it.
 _Avoid_: Max length, counter, character cap
+
+**Sheet**:
+A panel that opens over the page from an edge: from the bottom on a phone, from the start or end side on wider screens. It is a dialog, named by its title, dismissed by its close button, Escape, a press outside or a swipe toward its edge. On a phone it carries a **grip**, the short ink bar at its top that is dragged to close it.
+_Avoid_: Drawer (Base UI's name for the part it is built on), side panel, bottom sheet
+
+**Dialog**:
+A panel in the middle of the screen that asks for a person's attention before they return to the page, such as renaming an address. It is named by its title, takes focus on its first field (or its close button when there is none), and is dismissed by its close button, Escape, a press outside or its own Cancel.
+_Avoid_: Modal, lightbox
+
+**Confirm**:
+The dialog a destructive action opens to ask before it runs, such as "Delete this address?". It has no close button: Cancel or Escape says no, a press outside does nothing, focus starts on Cancel, and the red button names what it destroys. Not to be confused with a **confirmation**, which reports that something has already happened.
+_Avoid_: Alert dialog (Base UI's name for the part it is built on), are-you-sure prompt
+
+**Table**:
+Rows of data named by a caption, under column headers. Below 40rem of its own width a table looks like a list: each row is one item, with its **title** (the first column, which names the row) and its **value** (the last numeric column, the one figure that sums it up) on the first line, and every other cell on its own line beside its column's name. It stays a table to a screen reader; it never scrolls sideways.
+_Avoid_: Grid, data grid, spreadsheet
+
+**Tooltip**:
+A short note behind a **question mark**, the 24px ink circle placed beside the thing it explains: a field label, a table header, a word in a sentence. A click or tap opens it, so it works on a phone; it is not shown on hover. It opens below the question mark (above when there is no room), lined up from its start or end corner with its arrow on the question mark, and closes on a press outside, the question mark again, its close button or Escape.
+_Avoid_: Toggletip, info icon, hint
+
+**Combobox**:
+A field you type into to find one choice in a long list, such as a country. Typing keeps only the rows whose name holds the typed letters anywhere, ignoring capitals and accents, and marks those letters in each row. Only a row can be chosen: letters typed and not chosen are dropped when focus leaves. A ✕ clears the choice. A select is the same choice without typing, for a short list.
+_Avoid_: Autocomplete, typeahead, searchable select
+
+**Menu**:
+A list of actions that opens from a button, such as Duplicate order or Cancel order on an order. Choosing a row does it and closes the menu; nothing is kept, unlike a select, which holds a value for a form. A row can be disabled, destructive (Signal Red) or grouped under a heading, and rows are split by separators.
+_Avoid_: Dropdown, action sheet, context menu
+
+**Popover**:
+A panel that opens from any button the host passes, holding anything: a share form, an account menu, a filter. It looks and lines up like a **tooltip**, from the edge of its button, with an arrow only when asked, and closes on a press outside, its button again or Escape. It has no close button; a host that wants a Cancel button makes one with `PopoverClose`.
+_Avoid_: Dropdown panel, flyout
+
+**Toast**:
+A short message that rises at the bottom of the screen after something happened, such as Address saved: bottom centre on a phone, bottom right on a wide screen. It can be plain or carry a status (success, warning, error), shown by a corner triangle and read out as its name. It leaves by itself after 5 seconds, 10 with an action, while an error stays until closed; resting the pointer on it holds it. At most three show at once, the newest at the bottom, and F6 moves focus to them. The host sets up `ToastProvider` once and raises one with `useToast`.
+_Avoid_: Snackbar, flash message
+
+**Tabs**:
+A row of labels that each show one panel in the same place, such as Details, Sizing and Delivery on a product. The selected tab carries the **rule**, the short ink stroke on the line under it, which travels to the next tab chosen. The arrow keys move between tabs and select as they go.
+_Avoid_: Segmented control, tab bar, pills
+
+**Accordion**:
+A stack of titles that each open a panel under themselves, such as the questions on a help page. One panel is open at a time unless the host allows several. Each title is a heading and a button; its down arrow turns to point up while its panel is open. An item can be disabled. A closed panel stays in the page, so find-in-page reaches its words and opens its item.
+_Avoid_: Collapsible, disclosure, expander
+**Pager**:
+The two links at the foot of a page in a sequence, such as a guide: one to the previous page and one to the next, each showing its direction and that page's title. The first page has no previous link and the last has no next link. It is not a row of page numbers; numbered pagination is a different component and is not this.
+_Avoid_: Pagination, page navigation
+**Breadcrumbs**:
+The trail of links from a host app's first page down to the page a person is on, such as Home, Orders, Order #2041, Delivery address. Each one is a **breadcrumb**; the last is the current page and is not a link. A **separator**, "/", stands between two breadcrumbs and is never read out. Below 40rem of their own width only the way back shows: an arrow and the **parent page**, the breadcrumb just before the current one.
+_Avoid_: Crumb trail, location bar
 
 **Slide**:
 One item in a carousel, such as a photo, shown one slide wide by default and named by its place, such as "2 of 4: Pocket".

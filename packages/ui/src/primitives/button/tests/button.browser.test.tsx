@@ -2,8 +2,8 @@ import { useState } from "react";
 import { afterEach, expect, test, vi } from "vitest";
 import { commands, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import "../../../tokens/tests/test-host.css";
-import { scanRecord } from "../../../tokens/tests/wcag-criteria";
+import "../../../../tests/harness/test-host.css";
+import { scanRecord } from "../../../../tests/harness/wcag-criteria";
 import { Button, buttonVariants } from "../index";
 
 test(
@@ -327,4 +327,101 @@ test("a loading button's mark fades in and out instead of standing still when mo
 
   expect(animations.length).toBeGreaterThan(0);
   expect(new Set(animatedProperties)).toEqual(new Set(["opacity"]));
+});
+
+test(
+  "a button given a link renders as that link, announced as a link and followed with Enter",
+  { meta: { criteria: ["2.1.1"] } },
+  async () => {
+    const consoleError = vi.spyOn(console, "error");
+    const screen = await render(
+      <Button variant="primary" render={<a href="#placed" />}>
+        Get started
+      </Button>,
+    );
+
+    const link = screen.getByRole("link", { name: "Get started" });
+
+    await expect.element(link).toBeVisible();
+    await expect.element(link).toHaveAttribute("href", "#placed");
+    await expect.element(link).not.toHaveAttribute("type");
+    expect(getComputedStyle(link.element()).textDecorationLine).toBe("none");
+    expect(screen.container.querySelector("button")).toBeNull();
+    expect(consoleError).not.toHaveBeenCalled();
+    consoleError.mockRestore();
+
+    await userEvent.tab();
+    await expect.element(link).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+
+    expect(window.location.hash).toBe("#placed");
+  },
+);
+
+test("a button rendered as a link carries the forward arrow, which assistive technology does not read", async () => {
+  const screen = await render(
+    <Button variant="primary" forward render={<a href="#placed" />}>
+      Get started
+    </Button>,
+  );
+
+  const link = screen.getByRole("link", { name: "Get started" });
+
+  expect(
+    link
+      .element()
+      .querySelector("[data-forward-arrow]")
+      ?.getAttribute("aria-hidden"),
+  ).toBe("true");
+});
+
+test("a link-style button sits at the height of its text, so it reads inside a sentence", async () => {
+  const screen = await render(
+    <p>
+      Didn&apos;t get it? <Button variant="link">Resend code</Button>
+    </p>,
+  );
+
+  const height = screen
+    .getByRole("button", { name: "Resend code" })
+    .element()
+    .getBoundingClientRect().height;
+
+  expect(height).toBeGreaterThanOrEqual(24);
+  expect(height).toBeLessThan(32);
+});
+
+test("a loading link-style button draws its loading mark in place of its underline", async () => {
+  const screen = await render(
+    <Button variant="link" loading>
+      Sending code
+    </Button>,
+  );
+
+  const button = screen.getByRole("button", { name: "Sending code" }).element();
+  const style = getComputedStyle(button);
+  const textWidth =
+    button.getBoundingClientRect().width -
+    Number.parseFloat(style.paddingLeft) -
+    Number.parseFloat(style.paddingRight);
+
+  expect(style.textDecorationLine).toBe("none");
+  expect(loadingMarkOf(button)?.getBoundingClientRect().width).toBeCloseTo(
+    textWidth,
+    0,
+  );
+});
+
+test("a disabled link-style button loses its underline", async () => {
+  const screen = await render(
+    <Button variant="link" disabled>
+      Show more
+    </Button>,
+  );
+
+  expect(
+    getComputedStyle(
+      screen.getByRole("button", { name: "Show more" }).element(),
+    ).textDecorationLine,
+  ).toBe("none");
 });
