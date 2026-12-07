@@ -1,6 +1,8 @@
 import {
   Accordion,
   AccordionItem,
+  Breadcrumb,
+  Breadcrumbs,
   Button,
   Carousel,
   CarouselSlide,
@@ -17,6 +19,7 @@ import {
   MenuGroup,
   MenuItem,
   MenuSeparator,
+  Pager,
   Popover,
   PopoverClose,
   ListRow,
@@ -45,6 +48,11 @@ export default async function Page() {
   return (
     <ToastProvider>
       <main>
+        <Breadcrumbs>
+          <Breadcrumb href="/">Home</Breadcrumb>
+          <Breadcrumb render={<a href="/orders" />}>Orders</Breadcrumb>
+          <Breadcrumb current>Order #2041</Breadcrumb>
+        </Breadcrumbs>
         <Button>Save</Button>
         <Button variant="link">Resend code</Button>
         <Button render={<a href="/orders" />}>Your orders</Button>
@@ -136,6 +144,10 @@ export default async function Page() {
           <MenuSeparator />
           <MenuItem destructive>Cancel order</MenuItem>
         </Menu>
+        <Pager
+          previous={{ title: "Getting started", href: "/start" }}
+          next={{ title: "Button", render: <a href="/button" /> }}
+        />
       </main>
     </ToastProvider>
   );

@@ -5,6 +5,12 @@ export {
   type AccordionProperties,
 } from "./primitives/accordion";
 export {
+  Breadcrumb,
+  Breadcrumbs,
+  type BreadcrumbProperties,
+  type BreadcrumbsProperties,
+} from "./primitives/breadcrumbs";
+export {
   Button,
   buttonVariants,
   type ButtonProperties,
@@ -53,6 +59,11 @@ export {
   type ListProperties,
   type ListRowProperties,
 } from "./primitives/list";
+export {
+  Pager,
+  type PagerPage,
+  type PagerProperties,
+} from "./primitives/pager";
 export {
   Radio,
   RadioGroup,
