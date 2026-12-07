@@ -58,6 +58,7 @@ export default defineConfig({
       "react/jsx-dev-runtime",
       "react-dom",
       "react-dom/client",
+      "@base-ui/react/accordion",
       "@base-ui/react/button",
       "@base-ui/react/checkbox",
       "@base-ui/react/checkbox-group",

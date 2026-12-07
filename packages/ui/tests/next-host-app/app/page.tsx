@@ -1,4 +1,6 @@
 import {
+  Accordion,
+  AccordionItem,
   Button,
   Carousel,
   CarouselSlide,
@@ -94,6 +96,11 @@ export default async function Page() {
           label="About"
           tabs={[{ value: "a", label: "A", panel: <p>A</p> }]}
         />
+        <Accordion>
+          <AccordionItem value="delivery" title="Delivery">
+            Two to four working days.
+          </AccordionItem>
+        </Accordion>
         <CodeBlock
           code={code}
           language="typescript"
