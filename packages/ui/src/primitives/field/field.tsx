@@ -12,7 +12,7 @@ export type FieldProperties = Omit<
 const root =
   "group/field grid content-start gap-2 not-last:pb-(--field-stack-space) font-house text-sign-ink";
 
-const label = "text-[15px] leading-tight font-bold";
+const label = "text-label leading-tight font-bold";
 
 const helpRow =
   "flex min-h-5 items-start gap-1.5 text-sm leading-5 font-medium text-timetable-grey";

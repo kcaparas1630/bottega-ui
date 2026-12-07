@@ -8,12 +8,11 @@ export const roomForClose = "pe-12";
 export const arrow =
   "-ml-0.5 size-4 rotate-45 border-2 border-sign-ink bg-panel-white data-[side=bottom]:-top-[9px] data-[side=bottom]:border-r-0 data-[side=bottom]:border-b-0 data-[side=top]:-bottom-[9px] data-[side=top]:border-t-0 data-[side=top]:border-l-0";
 
-export const title = "block text-[17px] leading-snug font-extrabold";
+export const title = "block text-body-large leading-snug font-extrabold";
 
 export const close =
   "absolute end-2 top-2 grid size-9 cursor-pointer place-items-center rounded-control text-sign-ink hover:bg-stone-ground focus-visible:focus-ring";
 
-export const description =
-  "mt-1 text-[15px] leading-normal text-timetable-grey";
+export const description = "mt-1 text-label leading-normal text-timetable-grey";
 
 export const body = "grid gap-3 [&:not(:first-child)]:mt-3";

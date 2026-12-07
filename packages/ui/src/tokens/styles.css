@@ -49,6 +49,15 @@
   --color-code-added: #e3f2e9;
   --color-code-removed: #fbe7e5;
 
+  --text-code: 14px;
+  --text-label: 15px;
+  --text-body-large: 17px;
+  --text-panel-title: 22px;
+
+  --spacing-mark: 18px;
+
+  --opacity-dim: 55%;
+
   --radius-control: 4px;
 
   --field-clearance: 0px;

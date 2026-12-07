@@ -26,7 +26,7 @@ const body = "mt-6 grid content-start gap-4";
 function CloseMark() {
   return (
     <svg
-      className="size-[18px]"
+      className="size-mark"
       viewBox="0 0 18 18"
       fill="none"
       aria-hidden="true"

@@ -16,7 +16,7 @@ export type CheckboxGroupProperties = Omit<
 
 const root = "grid content-start gap-0.5 font-house text-sign-ink";
 
-const legend = "mb-1 text-[15px] leading-tight font-bold";
+const legend = "mb-1 text-label leading-tight font-bold";
 
 const help = "mt-1 text-sm leading-5 font-medium text-timetable-grey";
 

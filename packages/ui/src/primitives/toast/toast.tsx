@@ -29,10 +29,10 @@ const title = "text-base leading-snug font-extrabold";
 
 const typeName = "sr-only";
 
-const description = "text-[15px] leading-normal text-timetable-grey";
+const description = "text-label leading-normal text-timetable-grey";
 
 const action =
-  "mt-1.5 justify-self-start cursor-pointer rounded-control text-[15px] font-extrabold underline underline-offset-3 focus-visible:focus-ring";
+  "mt-1.5 justify-self-start cursor-pointer rounded-control text-label font-extrabold underline underline-offset-3 focus-visible:focus-ring";
 
 const close =
   "grid size-8 shrink-0 cursor-pointer place-items-center rounded-control text-sign-ink hover:bg-stone-ground focus-visible:focus-ring";
