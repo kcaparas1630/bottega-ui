@@ -5,9 +5,9 @@
     "paths": {
       "bottega-ui/behaviour": ["./src/behaviour/index.ts"],
       "bottega-ui/tokens": ["./src/tokens/index.ts"],
-      "bottega-ui/highlight": ["./src/highlight/index.ts"]
+      "bottega-ui/highlight": ["./src/behaviour/code-block/highlight/index.ts"]
     }
   },
   "include": ["src", "tests", "*.ts"],
-  "exclude": ["dist", "node_modules"]
+  "exclude": ["dist", "node_modules", "tests/next-host-app"]
 }

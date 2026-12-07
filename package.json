@@ -7,7 +7,8 @@
     "node": "22.x"
   },
   "workspaces": [
-    "packages/*"
+    "packages/*",
+    "packages/ui/tests/next-host-app"
   ],
   "scripts": {
     "build": "bun run --filter \"*\" build",
@@ -15,7 +16,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "bun run --cwd packages/eslint-config build && eslint --max-warnings=0 .",
-    "typecheck": "tsc -p tsconfig.json && tsc -p scripts && tsc -p packages/eslint-config && tsc -p packages/ui && tsc -p packages/server-page",
+    "typecheck": "tsc -p tsconfig.json && tsc -p scripts && tsc -p packages/eslint-config && tsc -p packages/ui && tsc -p packages/ui/tests/next-host-app",
     "boundaries": "depcruise --config dependency-cruiser.config.mjs .",
     "prose": "bun scripts/check-prose.ts",
     "folder-names": "bun scripts/check-folder-names.ts",
@@ -24,10 +25,10 @@
     "test:package": "bun run --cwd packages/ui test",
     "test:screenshots": "bun scripts/run-screenshots.ts",
     "changeset": "changeset",
-    "check": "bun run format:check && bun run build && bun run server-page && bun run lint && bun run typecheck && bun run boundaries && bun run prose && bun run folder-names && bun run test",
+    "check": "bun run format:check && bun run build && bun run next-host-app && bun run lint && bun run typecheck && bun run boundaries && bun run prose && bun run folder-names && bun run test",
     "check:clean": "bun scripts/check-clean.ts",
     "prepare": "husky && bun run --cwd packages/eslint-config build",
-    "server-page": "bun run --cwd packages/server-page server-page"
+    "next-host-app": "bun run --cwd packages/ui/tests/next-host-app next-host-app"
   },
   "devDependencies": {
     "@changesets/cli": "3.1.0",

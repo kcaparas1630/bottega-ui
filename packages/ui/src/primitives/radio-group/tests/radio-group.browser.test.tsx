@@ -2,8 +2,8 @@ import { useState } from "react";
 import { afterEach, expect, test } from "vitest";
 import { commands, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import "../../../tokens/tests/test-host.css";
-import { scanRecord } from "../../../tokens/tests/wcag-criteria";
+import "../../../../tests/harness/test-host.css";
+import { scanRecord } from "../../../../tests/harness/wcag-criteria";
 import { Radio, RadioGroup } from "../index";
 
 afterEach(async () => {

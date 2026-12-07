@@ -4,7 +4,7 @@ import {
   type CodeLanguage,
   type HighlightedLine,
   plainLines,
-} from "bottega-ui/behaviour";
+} from "../code-language";
 import { useEffect, useState } from "react";
 import { highlightCode } from "./highlight-code";
 

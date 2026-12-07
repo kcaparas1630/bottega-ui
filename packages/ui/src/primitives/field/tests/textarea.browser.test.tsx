@@ -2,8 +2,8 @@ import { createRef } from "react";
 import { expect, test, vi } from "vitest";
 import { userEvent } from "vitest/browser";
 import { render, type RenderResult } from "vitest-browser-react";
-import "../../../tokens/tests/test-host.css";
-import { scanRecord } from "../../../tokens/tests/wcag-criteria";
+import "../../../../tests/harness/test-host.css";
+import { scanRecord } from "../../../../tests/harness/wcag-criteria";
 import { Field, Textarea } from "../index";
 
 test("a textarea in a field is named by the field's label and described by its help", async () => {

@@ -52,8 +52,8 @@
       "import": "./dist/tokens/index.mjs"
     },
     "./highlight": {
-      "types": "./dist/highlight/index.d.mts",
-      "import": "./dist/highlight/index.mjs"
+      "types": "./dist/behaviour/code-block/highlight/index.d.mts",
+      "import": "./dist/behaviour/code-block/highlight/index.mjs"
     },
     "./styles.css": "./dist/styles.css"
   },
