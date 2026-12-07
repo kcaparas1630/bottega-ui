@@ -24,7 +24,7 @@ const item = "border-disabled-fill not-first:border-t-2";
 const titleHeading = "m-0 flex";
 
 const title =
-  "relative flex min-h-14 w-full cursor-pointer items-center justify-between gap-4 px-1 py-3.5 text-start text-[17px] leading-snug font-bold text-sign-ink transition-[background-color,color] duration-(--motion-quick) ease-(--ease-settle) not-data-disabled:hover:bg-stone-ground not-data-disabled:active:bg-sign-ink not-data-disabled:active:text-panel-white not-data-disabled:active:duration-(--motion-depart) focus-visible:z-10 focus-visible:rounded-control focus-visible:focus-ring data-disabled:cursor-not-allowed data-disabled:text-disabled-border motion-reduce:transition-none";
+  "relative flex min-h-14 w-full cursor-pointer items-center justify-between gap-4 px-1 py-3.5 text-start text-[17px] leading-snug font-bold text-sign-ink transition-[background-color,color] duration-(--motion-quick) ease-(--ease-settle) not-data-disabled:hover:bg-stone-ground not-data-disabled:active:bg-disabled-fill not-data-disabled:active:duration-(--motion-depart) focus-visible:z-10 focus-visible:rounded-control focus-visible:focus-ring data-disabled:cursor-not-allowed data-disabled:text-disabled-border motion-reduce:transition-none";
 
 const titleText =
   "min-w-0 flex-1 break-words in-data-disabled:line-through in-data-disabled:decoration-2";
