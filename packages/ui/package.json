@@ -61,6 +61,7 @@
     "build": "tsdown",
     "test": "vitest run --project host && vitest run --project browser",
     "test:screenshots": "vitest run --project screenshots --passWithNoTests",
+    "prepack": "bun -e \"await Bun.write('README.md', Bun.file('../../README.md'))\"",
     "prepublishOnly": "bun run build"
   },
   "peerDependencies": {
