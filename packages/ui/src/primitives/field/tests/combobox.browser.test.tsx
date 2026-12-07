@@ -5,6 +5,8 @@ import "../../../tokens/tests/test-host.css";
 import { scanRecord } from "../../../tokens/tests/wcag-criteria";
 import { Combobox, Field } from "../index";
 
+const coteDIvoire = "Côte d’Ivoire".normalize("NFD");
+
 const countries = [
   { value: "es", label: "Spain" },
   { value: "pl", label: "Poland" },
@@ -13,6 +15,7 @@ const countries = [
   { value: "ie", label: "Ireland" },
   { value: "bv", label: "Bouvet Island (Norway)" },
   { value: "cw", label: "Curaçao" },
+  { value: "ci", label: coteDIvoire },
 ];
 
 function CountryField({
@@ -40,12 +43,22 @@ function CountryField({
           options={countries}
           defaultValue={defaultValue}
           onValueChange={onChoose}
-          noMatches="No country matches"
+          noMatches='No country matches "{query}"'
         />
       </Field>
       <button type="button">Continue</button>
     </form>
   );
+}
+
+function showAll() {
+  const button = document.querySelector('[aria-label="Show all"]');
+
+  if (button === null) {
+    throw new Error("The combobox has no Show all button.");
+  }
+
+  return button;
 }
 
 function optionNames() {
@@ -81,6 +94,22 @@ test("typing without accents finds a name with them, and the typed letters are m
       .element()
       .querySelector("span span")?.textContent,
   ).toBe("Curaç");
+});
+
+test("a name with an accent before the typed letters marks exactly those letters", async () => {
+  const screen = await render(<CountryField />);
+
+  await screen.getByRole("combobox", { name: "Country" }).fill("ivo");
+
+  await expect
+    .element(screen.getByRole("option", { name: coteDIvoire }))
+    .toBeVisible();
+  expect(
+    screen
+      .getByRole("option", { name: coteDIvoire })
+      .element()
+      .querySelector("span span")?.textContent,
+  ).toBe("Ivo");
 });
 
 test("typed brackets and dots are matched as plain letters", async () => {
@@ -154,6 +183,46 @@ test("typed letters with nothing chosen leave an empty input when focus leaves",
   await expect.element(input).toHaveValue("");
 });
 
+test("reopening a combobox that holds a choice shows every row, with the chosen one marked", async () => {
+  const screen = await render(<CountryField defaultValue="pt" />);
+
+  await userEvent.click(showAll());
+
+  await expect.poll(optionNames).toHaveLength(countries.length);
+  await expect
+    .element(screen.getByRole("option", { name: "Portugal" }))
+    .toHaveAttribute("aria-selected", "true");
+  await expect
+    .element(screen.getByRole("option", { name: "Portugal" }))
+    .toHaveAttribute("data-chosen");
+});
+
+test("the clear button shows only once something is chosen", async () => {
+  const screen = await render(<CountryField />);
+
+  await expect
+    .element(screen.getByRole("button", { name: "Clear" }))
+    .not.toBeInTheDocument();
+});
+
+test("a required combobox is marked required and a form will not send it empty", async () => {
+  const screen = await render(
+    <form data-testid="required-form">
+      <Field label="Country">
+        <Combobox name="country" options={countries} required />
+      </Field>
+    </form>,
+  );
+  const form = screen.getByTestId("required-form").element();
+
+  await expect
+    .element(screen.getByRole("combobox", { name: "Country" }))
+    .toBeRequired();
+  expect(form instanceof HTMLFormElement ? form.checkValidity() : true).toBe(
+    false,
+  );
+});
+
 test("the clear button empties the choice and puts focus back in the input", async () => {
   const chosen: (string | null)[] = [];
   const screen = await render(
@@ -172,7 +241,7 @@ test("the clear button empties the choice and puts focus back in the input", asy
 });
 
 test(
-  "the down arrow opens the list, the arrows move through rows, and Escape closes it, then clears what was typed",
+  "the down arrow opens the list, the arrows move through rows, and Escape closes it, dropping what was typed",
   { meta: { criteria: ["2.1.1", "2.1.2"] } },
   async () => {
     const screen = await render(<CountryField />);
@@ -194,8 +263,9 @@ test(
     await expect.element(input).toHaveFocus();
 
     await userEvent.keyboard("sp");
+    await expect.element(screen.getByRole("listbox")).toBeVisible();
     await userEvent.keyboard("{Escape}");
-    await userEvent.keyboard("{Escape}");
+    await expect.element(screen.getByRole("listbox")).not.toBeInTheDocument();
     await expect.element(input).toHaveValue("");
   },
 );

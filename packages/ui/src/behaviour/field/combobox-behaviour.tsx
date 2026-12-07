@@ -25,7 +25,7 @@ export type ComboboxClassNames = {
   status?: string | undefined;
 };
 
-export type ComboboxMatchNames = {
+export type ComboboxMatchCount = {
   one: string;
   other: string;
 };
@@ -39,20 +39,52 @@ export type ComboboxBehaviourProperties = {
   name?: string | undefined;
   required?: boolean | undefined;
   noMatches?: string | undefined;
-  matchNames?: ComboboxMatchNames | undefined;
+  matchCount?: ComboboxMatchCount | undefined;
   clearName?: string | undefined;
-  openName?: string | undefined;
+  showAllName?: string | undefined;
   classNames?: ComboboxClassNames | undefined;
   arrowMark?: ReactNode;
   clearMark?: ReactNode;
   doneMark?: ReactNode;
 };
 
-function plain(text: string) {
+function foldForMatching(text: string) {
   return text
     .normalize("NFD")
     .replaceAll(/\p{Diacritic}/gu, "")
     .toLocaleLowerCase();
+}
+
+function lettersOf(text: string) {
+  return Array.from(new Intl.Segmenter().segment(text), (part) => part.segment);
+}
+
+function findTyped(label: string, query: string) {
+  const characters = lettersOf(label);
+  const origins: number[] = [];
+  let folded = "";
+
+  for (const [index, character] of characters.entries()) {
+    const foldedCharacter = foldForMatching(character);
+
+    folded += foldedCharacter;
+    origins.push(...Array.from(foldedCharacter, () => index));
+  }
+
+  const typed = foldForMatching(query);
+  const start = folded.indexOf(typed);
+
+  if (typed === "" || start === -1) {
+    return undefined;
+  }
+
+  const end = origins[start + typed.length] ?? characters.length;
+
+  return {
+    before: characters.slice(0, origins[start]).join(""),
+    typed: characters.slice(origins[start], end).join(""),
+    after: characters.slice(end).join(""),
+  };
 }
 
 function Marked({
@@ -64,20 +96,25 @@ function Marked({
   query: string;
   className: string | undefined;
 }) {
-  const start = plain(label).indexOf(plain(query));
+  const found = findTyped(label, query);
 
-  if (query === "" || start === -1) {
+  if (found === undefined) {
     return label;
   }
 
-  const end = start + query.length;
-
   return (
     <>
-      {label.slice(0, start)}
-      <span className={className}>{label.slice(start, end)}</span>
-      {label.slice(end)}
+      {found.before}
+      <span className={className}>{found.typed}</span>
+      {found.after}
     </>
+  );
+}
+
+function fill(template: string, values: Record<string, string>) {
+  return template.replaceAll(
+    /\{(\w+)\}/g,
+    (whole, key: string) => values[key] ?? whole,
   );
 }
 
@@ -89,10 +126,10 @@ export function ComboboxBehaviour({
   onValueChange,
   name,
   required,
-  noMatches = "Nothing matches",
-  matchNames = { one: "match", other: "matches" },
+  noMatches = 'Nothing matches "{query}"',
+  matchCount = { one: "{count} match", other: "{count} matches" },
   clearName = "Clear",
-  openName = "Show all",
+  showAllName = "Show all",
   classNames = {},
   arrowMark,
   clearMark,
@@ -100,10 +137,10 @@ export function ComboboxBehaviour({
 }: ComboboxBehaviourProperties) {
   const { invalid, disabled } = useFieldCondition();
   const [query, setQuery] = useState("");
-  const labels = new Map(options.map((option) => [option.value, option.label]));
   const matching = options.filter((option) =>
-    plain(option.label).includes(plain(query)),
+    foldForMatching(option.label).includes(foldForMatching(query)),
   );
+  const nothingMatches = fill(noMatches, { query });
   const findValue = (chosen: string | null | undefined) =>
     chosen === undefined
       ? undefined
@@ -121,7 +158,7 @@ export function ComboboxBehaviour({
       onInputValueChange={(typed, details) => {
         setQuery(details.reason === "input-change" ? typed : "");
       }}
-      itemToStringLabel={(option) => labels.get(option.value) ?? ""}
+      itemToStringLabel={(option) => option.label}
       itemToStringValue={(option) => option.value}
       isItemEqualToValue={(option, chosen) => option.value === chosen.value}
       autoHighlight
@@ -149,7 +186,14 @@ export function ComboboxBehaviour({
         )}
         <BaseCombobox.Trigger
           className={classNames.arrow}
-          aria-label={openName}
+          aria-label={showAllName}
+          render={(triggerProperties, state) => (
+            <button
+              {...triggerProperties}
+              type="button"
+              data-open={state.open ? "" : undefined}
+            />
+          )}
         >
           {arrowMark}
         </BaseCombobox.Trigger>
@@ -163,11 +207,14 @@ export function ComboboxBehaviour({
           <BaseCombobox.Popup className={classNames.popup}>
             <BaseCombobox.Status className={classNames.status}>
               {matching.length === 0
-                ? `${noMatches} "${query}"`
-                : `${String(matching.length)} ${matching.length === 1 ? matchNames.one : matchNames.other}`}
+                ? nothingMatches
+                : fill(
+                    matching.length === 1 ? matchCount.one : matchCount.other,
+                    { count: String(matching.length) },
+                  )}
             </BaseCombobox.Status>
             <BaseCombobox.Empty className={classNames.empty}>
-              {`${noMatches} "${query}"`}
+              {nothingMatches}
             </BaseCombobox.Empty>
             <BaseCombobox.List>
               {(option: ComboboxOption) => (
@@ -176,6 +223,14 @@ export function ComboboxBehaviour({
                   value={option}
                   disabled={option.disabled}
                   className={classNames.option}
+                  render={(optionProperties, state) => (
+                    <div
+                      {...optionProperties}
+                      data-highlighted={state.highlighted ? "" : undefined}
+                      data-chosen={state.selected ? "" : undefined}
+                      data-disabled={state.disabled ? "" : undefined}
+                    />
+                  )}
                 >
                   <BaseCombobox.ItemIndicator className={classNames.optionMark}>
                     {doneMark}
