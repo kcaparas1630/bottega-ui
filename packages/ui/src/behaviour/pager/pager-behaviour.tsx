@@ -1,11 +1,10 @@
 import { useRender } from "@base-ui/react/use-render";
 import type { ComponentProps, ReactElement, ReactNode } from "react";
 
-export type PagerPage = {
-  label: string;
-  href: string;
-  render?: ReactElement | undefined;
-};
+export type PagerPage = { title: string } & (
+  | { href: string; render?: undefined }
+  | { render: ReactElement; href?: undefined }
+);
 
 export type PagerClassNames = {
   root?: string | undefined;
@@ -36,12 +35,32 @@ function HostLink({
 
 function PagerLink({
   page,
-  ...properties
-}: ComponentProps<"a"> & { page: PagerPage }) {
+  rel,
+  direction,
+  className,
+  classNames,
+}: {
+  page: PagerPage;
+  rel: "prev" | "next";
+  direction: ReactNode;
+  className: string | undefined;
+  classNames: PagerClassNames;
+}) {
+  const words = (
+    <>
+      <span className={classNames.direction}>{direction}</span>{" "}
+      <span className={classNames.title}>{page.title}</span>
+    </>
+  );
+
   return page.render === undefined ? (
-    <a {...properties} href={page.href} />
+    <a href={page.href} rel={rel} className={className}>
+      {words}
+    </a>
   ) : (
-    <HostLink {...properties} href={page.href} render={page.render} />
+    <HostLink render={page.render} rel={rel} className={className}>
+      {words}
+    </HostLink>
   );
 }
 
@@ -63,22 +82,32 @@ export function PagerBehaviour({
     <nav aria-label={name} className={classNames.root}>
       <div className={classNames.links}>
         {previous !== undefined && (
-          <PagerLink page={previous} rel="prev" className={classNames.previous}>
-            <span className={classNames.direction}>
-              {previousMark}
-              {previousName}
-            </span>
-            <span className={classNames.title}>{previous.label}</span>
-          </PagerLink>
+          <PagerLink
+            page={previous}
+            rel="prev"
+            className={classNames.previous}
+            classNames={classNames}
+            direction={
+              <>
+                {previousMark}
+                {previousName}
+              </>
+            }
+          />
         )}
         {next !== undefined && (
-          <PagerLink page={next} rel="next" className={classNames.next}>
-            <span className={classNames.direction}>
-              {nextName}
-              {nextMark}
-            </span>
-            <span className={classNames.title}>{next.label}</span>
-          </PagerLink>
+          <PagerLink
+            page={next}
+            rel="next"
+            className={classNames.next}
+            classNames={classNames}
+            direction={
+              <>
+                {nextName}
+                {nextMark}
+              </>
+            }
+          />
         )}
       </div>
     </nav>
