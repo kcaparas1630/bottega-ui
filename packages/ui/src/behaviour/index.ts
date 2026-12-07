@@ -38,10 +38,15 @@ export {
   type DialogClassNames,
 } from "./dialog";
 export {
+  ComboboxBehaviour,
   FieldBehaviour,
   SelectBehaviour,
   TextareaBehaviour,
   TextInputBehaviour,
+  type ComboboxBehaviourProperties,
+  type ComboboxClassNames,
+  type ComboboxMatchCount,
+  type ComboboxOption,
   type FieldBehaviourProperties,
   type SelectBehaviourProperties,
   type SelectClassNames,
