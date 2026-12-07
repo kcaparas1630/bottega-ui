@@ -20,6 +20,6 @@ export {
   ComboboxBehaviour,
   type ComboboxBehaviourProperties,
   type ComboboxClassNames,
-  type ComboboxMatchNames,
+  type ComboboxMatchCount,
   type ComboboxOption,
 } from "./combobox-behaviour";

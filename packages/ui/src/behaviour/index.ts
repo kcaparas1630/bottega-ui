@@ -45,7 +45,7 @@ export {
   TextInputBehaviour,
   type ComboboxBehaviourProperties,
   type ComboboxClassNames,
-  type ComboboxMatchNames,
+  type ComboboxMatchCount,
   type ComboboxOption,
   type FieldBehaviourProperties,
   type SelectBehaviourProperties,

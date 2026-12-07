@@ -29,7 +29,7 @@ const iconButton =
 
 const arrow = mergeClasses(
   iconButton,
-  "[&>svg]:transition-[rotate] [&>svg]:duration-(--motion-quick) [&>svg]:ease-(--ease-settle) data-popup-open:[&>svg]:rotate-180 motion-reduce:[&>svg]:transition-none",
+  "[&>svg]:transition-[rotate] [&>svg]:duration-(--motion-quick) [&>svg]:ease-(--ease-settle) data-open:[&>svg]:rotate-180 motion-reduce:[&>svg]:transition-none",
 );
 
 const positioner = "z-50 outline-none";
