@@ -34,8 +34,7 @@ const destructiveItem =
 
 const separator = "mx-1 my-1.5 h-0.5 bg-disabled-fill";
 
-const groupLabel =
-  "px-3 pt-2 pb-1 text-xs font-extrabold tracking-wider text-timetable-grey uppercase";
+const groupLabel = "px-3 pt-2 pb-1 text-sm font-bold text-timetable-grey";
 
 export function Menu({
   className,
