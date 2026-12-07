@@ -109,6 +109,9 @@ _Avoid_: Visited, max step, high-water mark
 **Done mark**:
 The ink check that means done or chosen, wherever it appears: a done stop, a corrected field, a checked box, a chosen option.
 _Avoid_: Tick, success icon, valid icon
+**Mark**:
+A small drawing set beside words to say what they do or what state they are in: an arrow, a check, a cross. The done mark is one.
+_Avoid_: Glyph, pictogram
 **Forward action**:
 The one action on a screen that moves a person on to what comes next, drawn as the primary button and allowed to carry the forward arrow. It is never destructive.
 _Avoid_: Call to action, CTA, next button
