@@ -10,3 +10,4 @@ test-results/
 playwright-report/
 .vitest/
 .claude/worktrees/
+packages/ui/README.md
