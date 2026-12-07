@@ -35,6 +35,11 @@ const states = [
     width: 800,
     trail: <DeliveryAddress />,
   },
+  {
+    name: "a link focused in a trail that wraps",
+    width: 800,
+    trail: <LongTrail />,
+  },
   { name: "on a phone", width: 390, trail: <DeliveryAddress /> },
   {
     name: "on a phone with its link focused from the keyboard",
@@ -52,6 +57,17 @@ const states = [
     trail: (
       <Breadcrumbs>
         <Breadcrumb current>Home</Breadcrumb>
+      </Breadcrumbs>
+    ),
+  },
+  {
+    name: "on a phone with no current page",
+    width: 390,
+    trail: (
+      <Breadcrumbs>
+        <Breadcrumb href="/">Home</Breadcrumb>
+        <Breadcrumb href="/orders">Orders</Breadcrumb>
+        <Breadcrumb href="/orders/2041">Order #2041</Breadcrumb>
       </Breadcrumbs>
     ),
   },
@@ -88,6 +104,13 @@ for (const state of states) {
     }
 
     if (state.name === "a link focused from the keyboard") {
+      await userEvent.tab();
+      await userEvent.tab();
+    }
+
+    if (state.name === "a link focused in a trail that wraps") {
+      await userEvent.tab();
+      await userEvent.tab();
       await userEvent.tab();
       await userEvent.tab();
     }
