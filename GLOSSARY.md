@@ -161,6 +161,10 @@ _Avoid_: Snackbar, flash message
 A row of labels that each show one panel in the same place, such as Details, Sizing and Delivery on a product. The selected tab carries the **rule**, the short ink stroke on the line under it, which travels to the next tab chosen. The arrow keys move between tabs and select as they go.
 _Avoid_: Segmented control, tab bar, pills
 
+**Accordion**:
+A stack of titles that each open a panel under themselves, such as the questions on a help page. One panel is open at a time unless the host allows several. Each title is a heading and a button; its down arrow turns to point up while its panel is open. An item can be disabled.
+_Avoid_: Collapsible, disclosure, expander
+
 **Slide**:
 One item in a carousel, such as a photo, shown one slide wide by default and named by its place, such as "2 of 4: Pocket".
 _Avoid_: Card, carousel item

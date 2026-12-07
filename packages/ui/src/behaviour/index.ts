@@ -1,3 +1,11 @@
+export {
+  AccordionBehaviour,
+  AccordionItemBehaviour,
+  type AccordionBehaviourProperties,
+  type AccordionHeadingLevel,
+  type AccordionItemBehaviourProperties,
+  type AccordionItemClassNames,
+} from "./accordion";
 export { ButtonBehaviour, type ButtonBehaviourProperties } from "./button";
 export {
   CarouselBehaviour,
