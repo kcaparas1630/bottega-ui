@@ -7,6 +7,7 @@ import { Accordion, AccordionItem, type AccordionProperties } from "../index";
 
 afterEach(async () => {
   await commands.emulateMotionPreference("no-preference");
+  history.replaceState(null, "", location.pathname + location.search);
 });
 
 const arrival = "Orders placed before 14:00 leave the same day.";
@@ -26,7 +27,10 @@ function Deliveries(properties: Omit<AccordionProperties, "children">) {
         Not available.
       </AccordionItem>
       <AccordionItem value="returns" title="How do returns work?">
-        Send it back within 30 days.
+        Send it back within 30 days.{" "}
+        <a id="returns-form" href="/returns">
+          Returns form
+        </a>
       </AccordionItem>
     </Accordion>
   );
@@ -44,7 +48,7 @@ test("pressing a title opens its panel and closes the one that was open", async 
     .getByRole("button", { name: "Can I change my address?" })
     .click();
   await expect.element(screen.getByText(address)).toBeVisible();
-  await expect.element(screen.getByText(arrival)).not.toBeInTheDocument();
+  await expect.element(screen.getByText(arrival)).not.toBeVisible();
 });
 
 test("an accordion that allows several keeps the first panel open when a second opens", async () => {
@@ -76,7 +80,7 @@ test(
     await userEvent.keyboard("{Enter}");
     await expect.element(screen.getByText(arrival)).toBeVisible();
     await userEvent.keyboard("{Enter}");
-    await expect.element(screen.getByText(arrival)).not.toBeInTheDocument();
+    await expect.element(screen.getByText(arrival)).not.toBeVisible();
 
     await userEvent.tab();
     await expect
@@ -85,7 +89,7 @@ test(
     await userEvent.keyboard(" ");
     await expect.element(screen.getByText(address)).toBeVisible();
     await userEvent.keyboard(" ");
-    await expect.element(screen.getByText(address)).not.toBeInTheDocument();
+    await expect.element(screen.getByText(address)).not.toBeVisible();
 
     await userEvent.tab();
     await expect
@@ -109,7 +113,8 @@ test("a title says whether its panel is open, and its open panel is a region nam
     .element(screen.getByRole("region", { name: "When will my order arrive?" }))
     .toHaveTextContent(arrival);
   expect(title.element().getAttribute("aria-controls")).toBe(
-    screen.getByRole("region").element().id,
+    screen.getByRole("region", { name: "When will my order arrive?" }).element()
+      .id,
   );
 });
 
@@ -140,9 +145,7 @@ test("a disabled item cannot be opened by pressing its title", async () => {
   await title.click({ force: true });
 
   await expect.element(title).toHaveAttribute("aria-expanded", "false");
-  await expect
-    .element(screen.getByText("Not available."))
-    .not.toBeInTheDocument();
+  await expect.element(screen.getByText("Not available.")).not.toBeVisible();
 });
 
 test("an accordion opens the items its host names at the start and reports which are open after each press", async () => {
@@ -167,23 +170,77 @@ test("an accordion whose host holds the open items shows the host's choice", asy
     .click();
 
   await expect
-    .element(screen.getByText("Send it back within 30 days."))
+    .element(screen.getByRole("region", { name: "How do returns work?" }))
     .toBeVisible();
-  await expect.element(screen.getByText(arrival)).not.toBeInTheDocument();
+  await expect.element(screen.getByText(arrival)).not.toBeVisible();
 });
 
-test("with reduced motion a panel opens at once and the arrow turns without travelling", async () => {
+test("with reduced motion a panel is at its full height as soon as it opens, and the arrow turns without travelling", async () => {
   await commands.emulateMotionPreference("reduce");
 
-  const screen = await render(<Deliveries defaultValue={["arrival"]} />);
-  const panel = screen.getByRole("region").element();
-  const arrow = screen
-    .getByRole("button", { name: "When will my order arrive?" })
-    .element()
-    .querySelector("svg");
+  const screen = await render(<Deliveries />);
+  const title = screen.getByRole("button", {
+    name: "When will my order arrive?",
+  });
+  const panel = screen
+    .getByRole("region", { name: "When will my order arrive?" })
+    .element();
 
+  await title.click();
+  await expect.element(title).toHaveAttribute("aria-expanded", "true");
+
+  expect(panel.scrollHeight).toBeGreaterThan(0);
+  expect(panel.getBoundingClientRect().height).toBe(panel.scrollHeight);
+  expect(panel.getAnimations({ subtree: true })).toEqual([]);
   expect(getComputedStyle(panel).transitionProperty).toBe("none");
-  expect(arrow && getComputedStyle(arrow).transitionProperty).toBe("none");
+  expect(
+    title
+      .element()
+      .getAnimations({ subtree: true })
+      .filter((animation) => animation.playState === "running"),
+  ).toEqual([]);
+});
+
+test("with motion on a panel grows to the height of its content and then rests", async () => {
+  const screen = await render(<Deliveries />);
+  const region = screen.getByRole("region", {
+    name: "When will my order arrive?",
+  });
+  const panel = region.element();
+
+  await screen
+    .getByRole("button", { name: "When will my order arrive?" })
+    .click();
+  await expect.element(region).toBeVisible();
+  await expect
+    .poll(
+      () =>
+        document
+          .getAnimations()
+          .filter((animation) => animation.playState === "running").length,
+    )
+    .toBe(0);
+
+  await expect.element(region).not.toHaveAttribute("data-opening");
+  await expect.element(region).not.toHaveAttribute("data-closing");
+  expect(getComputedStyle(panel).transitionProperty).toBe("height");
+  expect(panel.scrollHeight).toBeGreaterThan(0);
+  await expect
+    .poll(() => panel.getBoundingClientRect().height)
+    .toBe(panel.scrollHeight);
+});
+
+test("an item open from the start is at its full height at once, without growing", async () => {
+  const screen = await render(<Deliveries defaultValue={["arrival"]} />);
+  const region = screen.getByRole("region", {
+    name: "When will my order arrive?",
+  });
+  const panel = region.element();
+
+  expect(panel.hasAttribute("data-opening")).toBe(false);
+  expect(panel.getAnimations({ subtree: true })).toEqual([]);
+  expect(panel.scrollHeight).toBeGreaterThan(0);
+  expect(panel.getBoundingClientRect().height).toBe(panel.scrollHeight);
 });
 
 test("every state of the accordion passes an accessibility scan, open, closed and disabled", async () => {
@@ -220,4 +277,61 @@ test("every state of the accordion passes an accessibility scan, open, closed an
   await expect(scanRecord(closed, open)).toMatchFileSnapshot(
     "../../../../accessibility/accordion.json",
   );
+});
+
+test("a closed panel stays in the page, out of sight, so its words can be found", async () => {
+  const screen = await render(<Deliveries />);
+
+  await expect.element(screen.getByText(arrival)).toBeInTheDocument();
+  await expect.element(screen.getByText(arrival)).not.toBeVisible();
+});
+
+test(
+  "Tab skips a link inside a closed panel",
+  { meta: { criteria: ["2.1.1", "2.4.3"] } },
+  async () => {
+    const screen = await render(
+      <>
+        <Deliveries />
+        <button type="button">Contact us</button>
+      </>,
+    );
+
+    await screen.getByRole("button", { name: "How do returns work?" }).click();
+    await expect
+      .element(screen.getByRole("link", { name: "Returns form" }))
+      .toBeVisible();
+    await screen.getByRole("button", { name: "How do returns work?" }).click();
+    await expect
+      .element(screen.getByRole("region", { name: "How do returns work?" }))
+      .not.toBeVisible();
+
+    await userEvent.tab();
+
+    await expect
+      .element(screen.getByRole("button", { name: "Contact us" }))
+      .toHaveFocus();
+  },
+);
+
+test("following a link to something inside a closed panel, as find-in-page does, opens its item at full height and reports it", async () => {
+  const opened = vi.fn<(value: string[]) => void>();
+  const screen = await render(<Deliveries onValueChange={opened} />);
+  const region = screen.getByRole("region", { name: "How do returns work?" });
+  const panel = region.element();
+
+  location.hash = "#returns-form";
+
+  expect(panel.scrollHeight).toBeGreaterThan(0);
+  expect(panel.getBoundingClientRect().height).toBe(panel.scrollHeight);
+
+  await expect
+    .element(screen.getByRole("button", { name: "How do returns work?" }))
+    .toHaveAttribute("aria-expanded", "true");
+  await expect
+    .element(screen.getByRole("link", { name: "Returns form" }))
+    .toBeVisible();
+  expect(opened.mock.calls.map(([value]) => value)).toEqual([["returns"]]);
+  await expect.element(region).not.toHaveAttribute("data-opening");
+  expect(panel.getBoundingClientRect().height).toBe(panel.scrollHeight);
 });

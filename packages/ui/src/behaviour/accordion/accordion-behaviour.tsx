@@ -17,8 +17,10 @@ export type AccordionBehaviourProperties = {
 
 export type AccordionItemClassNames = {
   item?: string | undefined;
-  heading?: string | undefined;
-  trigger?: string | undefined;
+  titleHeading?: string | undefined;
+  title?: string | undefined;
+  titleText?: string | undefined;
+  arrow?: string | undefined;
   panel?: string | undefined;
   content?: string | undefined;
 };
@@ -50,6 +52,7 @@ export function AccordionBehaviour({
       <Accordion.Root<string>
         className={className}
         multiple={multiple}
+        hiddenUntilFound
         value={value}
         defaultValue={defaultValue}
         onValueChange={(open) => {
@@ -86,11 +89,11 @@ export function AccordionItemBehaviour({
       )}
     >
       <Accordion.Header
-        className={classNames.heading}
+        className={classNames.titleHeading}
         render={(headingProperties) => <Heading {...headingProperties} />}
       >
         <Accordion.Trigger
-          className={classNames.trigger}
+          className={classNames.title}
           render={(triggerProperties, state) => (
             <button
               {...triggerProperties}
@@ -99,8 +102,8 @@ export function AccordionItemBehaviour({
             />
           )}
         >
-          {title}
-          {arrowMark}
+          <span className={classNames.titleText}>{title}</span>
+          <span className={classNames.arrow}>{arrowMark}</span>
         </Accordion.Trigger>
       </Accordion.Header>
       <Accordion.Panel

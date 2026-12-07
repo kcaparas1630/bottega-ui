@@ -1,7 +1,11 @@
 {
   "keyboardCriteria": {
     "2.1.1": [
-      "Tab reaches each title that is not disabled, and Enter and Space open and close its panel"
+      "Tab reaches each title that is not disabled, and Enter and Space open and close its panel",
+      "Tab skips a link inside a closed panel"
+    ],
+    "2.4.3": [
+      "Tab skips a link inside a closed panel"
     ]
   }
 }

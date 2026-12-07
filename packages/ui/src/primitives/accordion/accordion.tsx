@@ -21,10 +21,13 @@ const accordion = "border-y-2 border-sign-ink font-house text-sign-ink";
 
 const item = "border-disabled-fill not-first:border-t-2";
 
-const heading = "m-0 flex";
+const titleHeading = "m-0 flex";
 
-const trigger =
-  "relative flex min-h-14 w-full cursor-pointer items-center justify-between gap-4 px-1 py-3.5 text-left text-[17px] leading-snug font-bold break-words text-sign-ink transition-[background-color] duration-(--motion-quick) ease-(--ease-settle) not-data-disabled:hover:bg-stone-ground focus-visible:z-10 focus-visible:rounded-control focus-visible:focus-ring data-disabled:cursor-not-allowed data-disabled:text-disabled-border motion-reduce:transition-none";
+const title =
+  "relative flex min-h-14 w-full cursor-pointer items-center justify-between gap-4 px-1 py-3.5 text-start text-[17px] leading-snug font-bold text-sign-ink transition-[background-color,color] duration-(--motion-quick) ease-(--ease-settle) not-data-disabled:hover:bg-stone-ground not-data-disabled:active:bg-sign-ink not-data-disabled:active:text-panel-white not-data-disabled:active:duration-(--motion-depart) focus-visible:z-10 focus-visible:rounded-control focus-visible:focus-ring data-disabled:cursor-not-allowed data-disabled:text-disabled-border motion-reduce:transition-none";
+
+const titleText =
+  "min-w-0 flex-1 break-words in-data-disabled:line-through in-data-disabled:decoration-2";
 
 const arrow =
   "size-[18px] shrink-0 transition-transform duration-(--motion-quick) ease-(--ease-settle) in-data-open:rotate-180 motion-reduce:transition-none";
@@ -37,7 +40,12 @@ const content =
 
 function ArrowMark() {
   return (
-    <svg className={arrow} viewBox="0 0 16 16" fill="none" aria-hidden="true">
+    <svg
+      className="size-full"
+      viewBox="0 0 16 16"
+      fill="none"
+      aria-hidden="true"
+    >
       <path
         d="M3.5 6 8 10.5 12.5 6"
         stroke="currentColor"
@@ -69,8 +77,10 @@ export function AccordionItem({
       arrowMark={<ArrowMark />}
       classNames={{
         item: mergeClasses(item, className, classNames.item),
-        heading: mergeClasses(heading, classNames.heading),
-        trigger: mergeClasses(trigger, classNames.trigger),
+        titleHeading: mergeClasses(titleHeading, classNames.titleHeading),
+        title: mergeClasses(title, classNames.title),
+        titleText: mergeClasses(titleText, classNames.titleText),
+        arrow: mergeClasses(arrow, classNames.arrow),
         panel: mergeClasses(panel, classNames.panel),
         content: mergeClasses(content, classNames.content),
       }}
