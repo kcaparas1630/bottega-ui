@@ -161,6 +161,9 @@ _Avoid_: Snackbar, flash message
 A row of labels that each show one panel in the same place, such as Details, Sizing and Delivery on a product. The selected tab carries the **rule**, the short ink stroke on the line under it, which travels to the next tab chosen. The arrow keys move between tabs and select as they go.
 _Avoid_: Segmented control, tab bar, pills
 
+**Accordion**:
+A stack of titles that each open a panel under themselves, such as the questions on a help page. One panel is open at a time unless the host allows several. Each title is a heading and a button; its down arrow turns to point up while its panel is open. An item can be disabled. A closed panel stays in the page, so find-in-page reaches its words and opens its item.
+_Avoid_: Collapsible, disclosure, expander
 **Pager**:
 The two links at the foot of a page in a sequence, such as a guide: one to the previous page and one to the next, each showing its direction and that page's title. The first page has no previous link and the last has no next link. It is not a row of page numbers; numbered pagination is a different component and is not this.
 _Avoid_: Pagination, page navigation

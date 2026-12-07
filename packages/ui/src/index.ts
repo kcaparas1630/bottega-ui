@@ -1,4 +1,10 @@
 export {
+  Accordion,
+  AccordionItem,
+  type AccordionItemProperties,
+  type AccordionProperties,
+} from "./primitives/accordion";
+export {
   Breadcrumb,
   Breadcrumbs,
   type BreadcrumbProperties,
