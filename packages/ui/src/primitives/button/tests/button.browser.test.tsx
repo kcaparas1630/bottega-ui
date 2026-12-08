@@ -387,26 +387,34 @@ test("a loading button's mark spans the button and keeps its place and size when
   );
 });
 
+function propertiesAnimatedIn(mark: Element) {
+  return new Set(
+    mark
+      .getAnimations({ subtree: true })
+      .flatMap((animation) =>
+        animation.effect instanceof KeyframeEffect
+          ? animation.effect
+              .getKeyframes()
+              .flatMap((keyframe) =>
+                Object.keys(keyframe).filter(
+                  (key) =>
+                    ![
+                      "offset",
+                      "easing",
+                      "composite",
+                      "computedOffset",
+                    ].includes(key),
+                ),
+              )
+          : [],
+      ),
+  );
+}
+
 test("a loading button's mark fades in and out instead of standing still when motion is reduced", async () => {
   const { mark } = await renderLoadingWithReducedMotion();
-  const animations = mark.getAnimations({ subtree: true });
-  const animatedProperties = animations.flatMap((animation) =>
-    animation.effect instanceof KeyframeEffect
-      ? animation.effect
-          .getKeyframes()
-          .flatMap((keyframe) =>
-            Object.keys(keyframe).filter(
-              (key) =>
-                !["offset", "easing", "composite", "computedOffset"].includes(
-                  key,
-                ),
-            ),
-          )
-      : [],
-  );
 
-  expect(animations.length).toBeGreaterThan(0);
-  expect(new Set(animatedProperties)).toEqual(new Set(["opacity"]));
+  expect(propertiesAnimatedIn(mark)).toEqual(new Set(["opacity"]));
 });
 
 test(

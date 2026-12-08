@@ -1,7 +1,10 @@
 import { afterEach, expect, test } from "vitest";
 import { commands, page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import { setTokenOnRoot } from "../../../../tests/harness/host-token";
+import {
+  setThemeOnRoot,
+  setTokenOnRoot,
+} from "../../../../tests/harness/host-token";
 import "../../../../tests/harness/test-host.css";
 import { scanRecord } from "../../../../tests/harness/wcag-criteria";
 import { Button } from "../../button";
@@ -260,5 +263,75 @@ test("an open dialog passes an accessibility scan", async () => {
 
   await expect(scanRecord(results)).toMatchFileSnapshot(
     "../../../../accessibility/dialog.json",
+  );
+});
+
+function RenameAddressBesideAField() {
+  return (
+    <>
+      <Field label="Postcode">
+        <TextInput />
+      </Field>
+      <Dialog
+        trigger={<Button variant="primary">Rename</Button>}
+        title="Rename this address"
+      >
+        <p>The name shows at checkout.</p>
+      </Dialog>
+    </>
+  );
+}
+
+test("a dark Theme set on the root reaches a button, a field and an open dialog, which is drawn outside the page", async () => {
+  await commands.emulateMotionPreference("reduce");
+
+  const screen = await render(<RenameAddressBesideAField />);
+
+  setThemeOnRoot({
+    text: { colour: "#f2f2ee" },
+    background: { page: "#101214", panel: "#1b1e21" },
+    border: { colour: "#8899aa", radius: 8 },
+    colours: { primary: "#1d4ed8" },
+  });
+
+  const button = screen.getByRole("button", { name: "Rename" });
+  const input = screen.getByRole("textbox", { name: "Postcode" }).element();
+
+  await expect
+    .poll(() => getComputedStyle(button.element()).backgroundColor)
+    .toBe("rgb(29, 78, 216)");
+  expect(getComputedStyle(button.element()).color).toBe("rgb(242, 242, 238)");
+  expect(getComputedStyle(button.element()).borderTopColor).toBe(
+    "rgb(136, 153, 170)",
+  );
+  expect(getComputedStyle(button.element()).borderTopLeftRadius).toBe("8px");
+  expect(getComputedStyle(input).backgroundColor).toBe("rgb(27, 30, 33)");
+  expect(getComputedStyle(input).color).toBe("rgb(242, 242, 238)");
+
+  await button.click();
+  await expect.element(screen.getByRole("dialog")).toBeVisible();
+
+  const dialog = getComputedStyle(screen.getByRole("dialog").element());
+  const dim = document.querySelector("[data-dialog-dim]");
+
+  expect(dialog.backgroundColor).toBe("rgb(27, 30, 33)");
+  expect(dialog.color).toBe("rgb(242, 242, 238)");
+  expect(dialog.borderTopColor).toBe("rgb(136, 153, 170)");
+  expect(dialog.borderTopLeftRadius).toBe("12px");
+  expect(dim && getComputedStyle(dim).backgroundColor).toMatch(/^oklab\(0\.1/);
+});
+
+test("a Theme with reduced motion set on the root slows a button's answer to the pointer, for a person who has not asked for less motion", async () => {
+  await commands.emulateMotionPreference("no-preference");
+
+  const screen = await render(<RenameAddressBesideAField />);
+  const button = screen.getByRole("button", { name: "Rename" }).element();
+  const houseDuration = getComputedStyle(button).transitionDuration;
+
+  setThemeOnRoot({ motion: "reduced" });
+
+  expect(houseDuration).toMatch(/^0\.15s(, 0\.15s)*$/);
+  expect(getComputedStyle(button).transitionDuration).toMatch(
+    /^0\.2s(, 0\.2s)*$/,
   );
 });
