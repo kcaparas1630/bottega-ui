@@ -402,7 +402,7 @@ test("a loading button's groove is drawn the same when motion is reduced as when
 
   await commands.emulateMotionPreference("no-preference");
 
-  expect(underReducedMotion).not.toBe("rgba(0, 0, 0, 0)");
+  expect(underReducedMotion).toMatch(/\/ 0\.25\)$/);
   expect(getComputedStyle(mark).backgroundColor).toBe(underReducedMotion);
 });
 
