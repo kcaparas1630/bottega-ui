@@ -35,14 +35,22 @@ const variantClasses: Record<ButtonVariant, string> = {
   link: "-mx-1 min-h-6 justify-start transition-[text-decoration-thickness,color,translate] overflow-visible border-0 bg-transparent px-1 py-1 text-left align-baseline [&>[data-loading-mark]]:inset-x-1 [&>[data-loading-mark]]:bottom-0.5 text-sign-ink underline decoration-2 underline-offset-[5px] not-data-disabled:hover:decoration-4 not-data-disabled:active:decoration-4 data-loading:no-underline data-disabled:not-data-loading:bg-transparent data-disabled:no-underline",
 };
 
+const heldInTheMiddleOnWholePixels =
+  "motion-reduce:mx-auto motion-reduce:ml-[round(33.333%,1px)] motion-reduce:w-[round(33.333%,1px)]";
+
 function LoadingMark() {
   return (
     <span
       data-loading-mark=""
-      className="absolute inset-x-3 bottom-1.5 h-[3px] overflow-hidden rounded-full motion-safe:bg-current/25"
+      className="absolute inset-x-3 bottom-1.5 h-[3px] overflow-hidden rounded-full bg-current/25"
       aria-hidden="true"
     >
-      <span className="block h-full w-1/3 rounded-full bg-current motion-safe:animate-loading-travel motion-reduce:w-full motion-reduce:animate-loading-fade" />
+      <span
+        className={mergeClasses(
+          "block h-full w-1/3 rounded-full bg-current motion-safe:animate-loading-travel motion-reduce:animate-loading-fade",
+          heldInTheMiddleOnWholePixels,
+        )}
+      />
     </span>
   );
 }

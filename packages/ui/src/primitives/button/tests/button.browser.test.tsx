@@ -346,7 +346,7 @@ function loadingMarkOf(button: Element) {
   return button.querySelector("[data-loading-mark]");
 }
 
-test("a loading primary keeps its resting fill and shows a mark travelling along its bottom", async () => {
+test("a loading primary keeps its resting fill and shows a mark segment along its bottom", async () => {
   const screen = await render(
     <div className="flex gap-3">
       <Button variant="primary">Continue to payment</Button>
@@ -389,24 +389,43 @@ async function renderLoadingWithReducedMotion() {
   const mark = loadingMarkOf(
     screen.getByRole("button", { name: "Placing order" }).element(),
   );
-  const travelling = mark?.firstElementChild;
-  if (!mark || !travelling) {
+  const segment = mark?.firstElementChild;
+  if (!mark || !segment) {
     throw new Error("The loading button has no mark.");
   }
 
-  return { mark, travelling };
+  return { mark, segment };
 }
 
-test("a loading button's mark spans the button and keeps its place and size when motion is reduced", async () => {
-  const { mark, travelling } = await renderLoadingWithReducedMotion();
-  const atFirst = placeAndSizeOf(travelling);
+function isWithinAPixel(one: number, other: number) {
+  return Math.abs(one - other) <= 1;
+}
+
+test("a loading button's mark is a third of its groove, held in the middle, and keeps its place and size when motion is reduced", async () => {
+  const { mark, segment } = await renderLoadingWithReducedMotion();
+  const groove = placeAndSizeOf(mark);
+  const atFirst = placeAndSizeOf(segment);
 
   await new Promise((resolve) => setTimeout(resolve, 500));
 
-  expect(placeAndSizeOf(travelling)).toEqual(atFirst);
-  expect(travelling.getBoundingClientRect().width).toBe(
-    mark.getBoundingClientRect().width,
-  );
+  expect(placeAndSizeOf(segment)).toEqual(atFirst);
+  expect(isWithinAPixel(atFirst.width, groove.width / 3)).toBe(true);
+  expect(
+    isWithinAPixel(
+      atFirst.left + atFirst.width / 2,
+      groove.left + groove.width / 2,
+    ),
+  ).toBe(true);
+});
+
+test("a loading button's groove is drawn the same when motion is reduced as when the mark travels", async () => {
+  const { mark } = await renderLoadingWithReducedMotion();
+  const underReducedMotion = getComputedStyle(mark).backgroundColor;
+
+  await commands.emulateMotionPreference("no-preference");
+
+  expect(underReducedMotion).toMatch(/\/ 0\.25\)$/);
+  expect(getComputedStyle(mark).backgroundColor).toBe(underReducedMotion);
 });
 
 function propertiesAnimatedIn(mark: Element) {
@@ -433,10 +452,11 @@ function propertiesAnimatedIn(mark: Element) {
   );
 }
 
-test("a loading button's mark fades in and out instead of standing still when motion is reduced", async () => {
+test("a loading button's mark fades in and out while its groove does not when motion is reduced", async () => {
   const { mark } = await renderLoadingWithReducedMotion();
 
   expect(propertiesAnimatedIn(mark)).toEqual(new Set(["opacity"]));
+  expect(mark.getAnimations()).toEqual([]);
 });
 
 test(
@@ -520,6 +540,37 @@ test("a loading link-style button draws its loading mark in place of its underli
     textWidth,
     0,
   );
+});
+
+test("a loading link-style button's mark is a third as wide as its underline was when motion is reduced", async () => {
+  await commands.emulateMotionPreference("reduce");
+
+  const screen = await render(
+    <>
+      <Button variant="link">Send code</Button>
+      <Button variant="link" loading>
+        Send code
+      </Button>
+    </>,
+  );
+  const [atRest, loading] = screen
+    .getByRole("button", { name: "Send code" })
+    .elements();
+
+  if (!atRest || !loading) {
+    throw new Error("The two link buttons were not drawn.");
+  }
+
+  const style = getComputedStyle(atRest);
+  const underlineWidth =
+    atRest.getBoundingClientRect().width -
+    Number.parseFloat(style.paddingLeft) -
+    Number.parseFloat(style.paddingRight);
+  const segmentWidth =
+    loadingMarkOf(loading)?.firstElementChild?.getBoundingClientRect().width ??
+    Number.NaN;
+
+  expect(isWithinAPixel(segmentWidth, underlineWidth / 3)).toBe(true);
 });
 
 test("a disabled link-style button loses its underline", async () => {
