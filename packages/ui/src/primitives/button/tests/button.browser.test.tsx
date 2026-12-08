@@ -375,16 +375,27 @@ async function renderLoadingWithReducedMotion() {
   return { mark, travelling };
 }
 
-test("a loading button's mark spans the button and keeps its place and size when motion is reduced", async () => {
+test("a loading button's mark is a third of its groove, held in the middle, and keeps its place and size when motion is reduced", async () => {
   const { mark, travelling } = await renderLoadingWithReducedMotion();
+  const groove = mark.getBoundingClientRect();
   const atFirst = placeAndSizeOf(travelling);
 
   await new Promise((resolve) => setTimeout(resolve, 500));
 
   expect(placeAndSizeOf(travelling)).toEqual(atFirst);
-  expect(travelling.getBoundingClientRect().width).toBe(
-    mark.getBoundingClientRect().width,
-  );
+  expect(atFirst.width).toBeCloseTo(groove.width / 3, 0);
+  expect(
+    Math.abs(
+      atFirst.left + atFirst.width / 2 - (groove.left + groove.width / 2),
+    ),
+  ).toBeLessThanOrEqual(1);
+});
+
+test("a loading button's groove is drawn when motion is reduced, as it is when the mark travels", async () => {
+  const { mark } = await renderLoadingWithReducedMotion();
+
+  expect(getComputedStyle(mark).backgroundColor).not.toBe("rgba(0, 0, 0, 0)");
+  expect(mark.getAnimations()).toEqual([]);
 });
 
 function propertiesAnimatedIn(mark: Element) {
@@ -496,6 +507,28 @@ test("a loading link-style button draws its loading mark in place of its underli
   expect(style.textDecorationLine).toBe("none");
   expect(loadingMarkOf(button)?.getBoundingClientRect().width).toBeCloseTo(
     textWidth,
+    0,
+  );
+});
+
+test("a loading link-style button's mark is narrower than its underline was when motion is reduced", async () => {
+  await commands.emulateMotionPreference("reduce");
+
+  const screen = await render(
+    <Button variant="link" loading>
+      Sending code
+    </Button>,
+  );
+  const button = screen.getByRole("button", { name: "Sending code" }).element();
+  const style = getComputedStyle(button);
+  const underlineWidth =
+    button.getBoundingClientRect().width -
+    Number.parseFloat(style.paddingLeft) -
+    Number.parseFloat(style.paddingRight);
+  const segment = loadingMarkOf(button)?.firstElementChild;
+
+  expect(segment?.getBoundingClientRect().width).toBeCloseTo(
+    underlineWidth / 3,
     0,
   );
 });

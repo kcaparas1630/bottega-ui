@@ -39,10 +39,10 @@ function LoadingMark() {
   return (
     <span
       data-loading-mark=""
-      className="absolute inset-x-3 bottom-1.5 h-[3px] overflow-hidden rounded-full motion-safe:bg-current/25"
+      className="absolute inset-x-3 bottom-1.5 h-[3px] overflow-hidden rounded-full bg-current/25"
       aria-hidden="true"
     >
-      <span className="block h-full w-1/3 rounded-full bg-current motion-safe:animate-loading-travel motion-reduce:w-full motion-reduce:animate-loading-fade" />
+      <span className="block h-full w-1/3 rounded-full bg-current motion-safe:animate-loading-travel motion-reduce:mx-auto motion-reduce:ml-[round(33.333%,1px)] motion-reduce:w-[round(33.333%,1px)] motion-reduce:animate-loading-fade" />
     </span>
   );
 }
