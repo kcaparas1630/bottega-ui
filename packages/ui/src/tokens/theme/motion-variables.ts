@@ -29,24 +29,6 @@ const variablesByMotion: Record<Motion, Variable[]> = {
     ["--ease-arrive", "cubic-bezier(0.22, 1, 0.36, 1)"],
     ...workedOutFromMotionTokens,
   ],
-  off: [
-    ["--motion-depart", "0ms"],
-    ["--motion-quick", "0ms"],
-    ["--motion-travel", "0ms"],
-    ["--motion-arrive", "0ms"],
-    ["--motion-return", "0ms"],
-    ["--motion-shake", "0ms"],
-    ["--motion-arrive-from", "1"],
-    ["--motion-arrow-depart", "0px"],
-    ["--motion-shake-reach", "0px"],
-    ["--motion-shake-settle", "0px"],
-    ["--motion-rise", "0px"],
-    [
-      "--animate-loading-travel",
-      "loading-fade-across var(--motion-loading-fade) ease-in-out infinite",
-    ],
-    ...workedOutFromMotionTokens,
-  ],
 };
 
 export function motionVariables(motion: Motion) {

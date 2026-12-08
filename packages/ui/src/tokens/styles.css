@@ -159,18 +159,6 @@
   }
 }
 
-@keyframes loading-fade-across {
-  from,
-  to {
-    width: 100%;
-  }
-
-  50% {
-    width: 100%;
-    opacity: 0.3;
-  }
-}
-
 @utility focus-ring {
   outline: none;
   box-shadow:

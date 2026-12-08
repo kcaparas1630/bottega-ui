@@ -70,7 +70,7 @@ test("every refused field of a Theme is named, not only the first", () => {
     refusedFields({
       colours: { primary: "blue", error: "#b01e14" },
       border: { radius: 40 },
-      motion: "off",
+      motion: "reduced",
     }),
   ).toEqual(["colours.primary", "border.radius"]);
 });
@@ -356,46 +356,33 @@ test("reduced motion makes every duration it sets longer than the house's, and a
   );
 });
 
-test("with motion off every duration in the stylesheet is zero, no distance is travelled and the loading mark fades in place", () => {
-  const variables = variablesOf({ motion: "off" });
-  const houseDurations = [...houseTokens].filter(
-    ([token, value]) =>
-      /^\d+ms$/.test(value) && !token.startsWith("--motion-loading"),
+test("a Theme cannot turn motion off: only default and reduced are motions", () => {
+  expect(refusedFields({ motion: "off" })).toEqual(["motion"]);
+  expect(JSON.stringify(themeSchema())).toContain(
+    '"enum":["default","reduced"]',
   );
-  const houseDistances = [...houseTokens].filter(
-    ([token, value]) => token.startsWith("--motion") && /^\d+px$/.test(value),
-  );
-
-  for (const [token] of houseDurations) {
-    expect([token, variables[token]]).toEqual([token, "0ms"]);
-  }
-
-  for (const [token] of houseDistances) {
-    expect([token, variables[token]]).toEqual([token, "0px"]);
-  }
-
-  expect(variables["--animate-loading-travel"]).toBe(
-    "loading-fade-across var(--motion-loading-fade) ease-in-out infinite",
-  );
-  expect(variables["--animate-loading-fade"]).toBeUndefined();
-  expect(stylesheet).toMatch(/@keyframes loading-fade-across/);
 });
 
-test.each(["reduced", "off"])(
-  "%s motion sends again the tokens the stylesheet works out from the ones it changed, unchanged",
-  (motion) => {
-    const variables = variablesOf({ motion });
+test("reduced motion leaves the loading mark as the stylesheet has it", () => {
+  const variables = variablesOf({ motion: "reduced" });
 
-    for (const token of [
-      "--motion-arrive-delay",
-      "--animate-stop-arrive",
-      "--animate-mark-arrive",
-      "--animate-field-shake",
-    ]) {
-      expect([token, variables[token]]).toEqual([token, houseValueOf(token)]);
-    }
-  },
-);
+  expect(
+    Object.keys(variables).filter((token) => token.includes("loading")),
+  ).toEqual([]);
+});
+
+test("reduced motion sends again the tokens the stylesheet works out from the ones it changed, unchanged", () => {
+  const variables = variablesOf({ motion: "reduced" });
+
+  for (const token of [
+    "--motion-arrive-delay",
+    "--animate-stop-arrive",
+    "--animate-mark-arrive",
+    "--animate-field-shake",
+  ]) {
+    expect([token, variables[token]]).toEqual([token, houseValueOf(token)]);
+  }
+});
 
 const everyField = {
   text: { colour: "#101820", mutedColour: "#4a5560", fontFamily: "serif" },
@@ -404,7 +391,7 @@ const everyField = {
   colours: { primary: "#1d4ed8", error: "#a01010" },
 };
 
-test.each(["default", "reduced", "off"])(
+test.each(["default", "reduced"])(
   "every token a Theme with %s motion sets is one the stylesheet declares",
   (motion) => {
     const variables = variablesOf(

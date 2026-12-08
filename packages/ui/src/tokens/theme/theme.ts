@@ -1,4 +1,4 @@
-export const motions = ["default", "reduced", "off"] as const;
+export const motions = ["default", "reduced"] as const;
 
 export type Motion = (typeof motions)[number];
 
@@ -111,4 +111,4 @@ export const themeParts: ThemeParts = {
 };
 
 export const motionDescription =
-  "How much the components move. default keeps every animation. reduced keeps them but slower and with no overshoot. off makes every change instant. A visitor's own reduced-motion setting is respected whichever is chosen.";
+  "How much the components move. default keeps every animation. reduced keeps them but slower and with no overshoot. A visitor's own reduced-motion setting is respected whichever is chosen.";

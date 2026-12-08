@@ -321,16 +321,17 @@ test("a dark Theme set on the root reaches a button, a field and an open dialog,
   expect(dim && getComputedStyle(dim).backgroundColor).toMatch(/^oklab\(0\.1/);
 });
 
-test("a Theme with motion off set on the root makes a dialog open with no transition, for a person who has not asked for less motion", async () => {
+test("a Theme with reduced motion set on the root slows a button's answer to the pointer, for a person who has not asked for less motion", async () => {
   await commands.emulateMotionPreference("no-preference");
 
   const screen = await render(<RenameAddressBesideAField />);
+  const button = screen.getByRole("button", { name: "Rename" }).element();
+  const houseDuration = getComputedStyle(button).transitionDuration;
 
-  setThemeOnRoot({ motion: "off" });
-  await screen.getByRole("button", { name: "Rename" }).click();
-  await expect.element(screen.getByRole("dialog")).toBeVisible();
+  setThemeOnRoot({ motion: "reduced" });
 
-  expect(
-    getComputedStyle(screen.getByRole("dialog").element()).transitionDuration,
-  ).toMatch(/^0s(, 0s)*$/);
+  expect(houseDuration).toMatch(/^0\.15s(, 0\.15s)*$/);
+  expect(getComputedStyle(button).transitionDuration).toMatch(
+    /^0\.2s(, 0\.2s)*$/,
+  );
 });
