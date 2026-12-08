@@ -1,8 +1,10 @@
-import { themeVariables } from "bottega-ui/tokens";
 import { afterEach, expect, test } from "vitest";
 import { commands, page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import { setTokenOnRoot } from "../../../../tests/harness/host-token";
+import {
+  setThemeOnRoot,
+  setTokenOnRoot,
+} from "../../../../tests/harness/host-token";
 import "../../../../tests/harness/test-host.css";
 import { scanRecord } from "../../../../tests/harness/wcag-criteria";
 import { Button } from "../../button";
@@ -264,18 +266,6 @@ test("an open dialog passes an accessibility scan", async () => {
   );
 });
 
-function setThemeOnRoot(theme: unknown) {
-  const result = themeVariables(theme);
-
-  if (!result.accepted) {
-    throw new Error("The Theme was refused.");
-  }
-
-  for (const [token, value] of Object.entries(result.variables)) {
-    setTokenOnRoot(token, value);
-  }
-}
-
 function RenameAddressBesideAField() {
   return (
     <>
@@ -331,7 +321,9 @@ test("a dark Theme set on the root reaches a button, a field and an open dialog,
   expect(dim && getComputedStyle(dim).backgroundColor).toMatch(/^oklab\(0\.1/);
 });
 
-test("a Theme with motion off set on the root makes a dialog open with no transition", async () => {
+test("a Theme with motion off set on the root makes a dialog open with no transition, for a person who has not asked for less motion", async () => {
+  await commands.emulateMotionPreference("no-preference");
+
   const screen = await render(<RenameAddressBesideAField />);
 
   setThemeOnRoot({ motion: "off" });

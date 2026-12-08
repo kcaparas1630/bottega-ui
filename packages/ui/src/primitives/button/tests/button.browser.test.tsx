@@ -2,7 +2,10 @@ import { useState } from "react";
 import { afterEach, expect, test, vi } from "vitest";
 import { commands, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import { setTokenOnRoot } from "../../../../tests/harness/host-token";
+import {
+  setThemeOnRoot,
+  setTokenOnRoot,
+} from "../../../../tests/harness/host-token";
 import "../../../../tests/harness/test-host.css";
 import { scanRecord } from "../../../../tests/harness/wcag-criteria";
 import { Button, buttonVariants } from "../index";
@@ -385,6 +388,36 @@ test("a loading button's mark spans the button and keeps its place and size when
   expect(travelling.getBoundingClientRect().width).toBe(
     mark.getBoundingClientRect().width,
   );
+});
+
+test("under a Theme with motion off a loading button's mark spans the button and stands still, for a person who has not asked for less motion", async () => {
+  await commands.emulateMotionPreference("no-preference");
+  setThemeOnRoot({ motion: "off" });
+
+  const screen = await render(
+    <Button variant="primary" loading>
+      Placing order
+    </Button>,
+  );
+  const mark = loadingMarkOf(
+    screen.getByRole("button", { name: "Placing order" }).element(),
+  );
+  const travelling = mark?.firstElementChild;
+
+  if (!mark || !travelling) {
+    throw new Error("The loading button has no mark.");
+  }
+
+  await expect
+    .poll(() => travelling.getBoundingClientRect().width)
+    .toBe(mark.getBoundingClientRect().width);
+
+  const atFirst = placeAndSizeOf(travelling);
+
+  await new Promise((resolve) => setTimeout(resolve, 500));
+
+  expect(placeAndSizeOf(travelling)).toEqual(atFirst);
+  expect(getComputedStyle(travelling).opacity).toBe("1");
 });
 
 test("a loading button's mark fades in and out instead of standing still when motion is reduced", async () => {

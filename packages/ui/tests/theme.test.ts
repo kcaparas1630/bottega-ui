@@ -19,7 +19,7 @@ function refusedFields(
 
 test.each([
   ["a key no Theme has", { shadow: "#000000" }, "shadow"],
-  ["a field its group does not have", { text: { size: 20 } }, "text.size"],
+  ["a field its part does not have", { text: { size: 20 } }, "text.size"],
   ["a colour by name", { colours: { primary: "red" } }, "colours.primary"],
   ["a colour in short form", { text: { colour: "#fff" } }, "text.colour"],
   [
@@ -32,7 +32,7 @@ test.each([
   ["a radius that is not whole", { border: { radius: 4.5 } }, "border.radius"],
   ["a radius written as text", { border: { radius: "4" } }, "border.radius"],
   ["a motion no Theme has", { motion: "fast" }, "motion"],
-  ["a group that is not an object", { text: "#000000" }, "text"],
+  ["a part that is not an object", { text: "#000000" }, "text"],
   [
     "a font family when the host offers none",
     { text: { fontFamily: "serif" } },
@@ -167,7 +167,7 @@ function contrastBetween(one: string, other: string) {
   return (lighter + 0.05) / (darker + 0.05);
 }
 
-function colourOf(variables: Record<string, string>, token: string) {
+function tokenValue(variables: Record<string, string>, token: string) {
   const colour = variables[token];
 
   if (colour === undefined) {
@@ -192,8 +192,8 @@ test.each([
   "%s gets a hover shade a person can tell from it, and words that reach 4.5:1 on both",
   (_, primary) => {
     const variables = variablesOf({ colours: { primary } });
-    const hover = colourOf(variables, "--color-yellow-deep");
-    const words = colourOf(variables, "--color-on-yellow");
+    const hover = tokenValue(variables, "--color-yellow-deep");
+    const words = tokenValue(variables, "--color-on-yellow");
 
     expect(contrastBetween(hover, primary)).toBeGreaterThanOrEqual(1.1);
     expect(contrastBetween(words, primary)).toBeGreaterThanOrEqual(4.5);
@@ -203,8 +203,8 @@ test.each([
 
 test("a changed error colour gets its own hover shade and readable words", () => {
   const variables = variablesOf({ colours: { error: "#ffb4ab" } });
-  const hover = colourOf(variables, "--color-signal-red-deep");
-  const words = colourOf(variables, "--color-on-red");
+  const hover = tokenValue(variables, "--color-signal-red-deep");
+  const words = tokenValue(variables, "--color-on-red");
 
   expect(hover).not.toBe("#ffb4ab");
   expect(contrastBetween(words, "#ffb4ab")).toBeGreaterThanOrEqual(4.5);
@@ -218,8 +218,8 @@ test("the words on a fill are the Theme's own text or panel colour, never a thir
     colours: { primary: "#1d4ed8", error: "#ffb4ab" },
   });
 
-  expect(colourOf(variables, "--color-on-yellow")).toBe("#fffdf8");
-  expect(colourOf(variables, "--color-on-red")).toBe("#101820");
+  expect(tokenValue(variables, "--color-on-yellow")).toBe("#fffdf8");
+  expect(tokenValue(variables, "--color-on-red")).toBe("#101820");
 });
 
 test("a hover shade is darker than its colour on a light page and lighter on a dark one", () => {
@@ -232,12 +232,12 @@ test("a hover shade is darker than its colour on a light page and lighter on a d
     colours: { primary: "#1d4ed8" },
   });
 
-  expect(luminanceOf(colourOf(onLight, "--color-yellow-deep"))).toBeLessThan(
+  expect(luminanceOf(tokenValue(onLight, "--color-yellow-deep"))).toBeLessThan(
     luminanceOf("#1d4ed8"),
   );
-  expect(luminanceOf(colourOf(onDark, "--color-yellow-deep"))).toBeGreaterThan(
-    luminanceOf("#1d4ed8"),
-  );
+  expect(
+    luminanceOf(tokenValue(onDark, "--color-yellow-deep")),
+  ).toBeGreaterThan(luminanceOf("#1d4ed8"));
 });
 
 const darkTheme = {
@@ -246,14 +246,10 @@ const darkTheme = {
   colours: { primary: "#f2b90c", error: "#ff8a80" },
 };
 
-test("under a dark Theme the dim behind a dialog is the page colour, so it still darkens the page", () => {
-  expect(colourOf(variablesOf(darkTheme), "--color-dim")).toBe("#101214");
-});
-
 test("under a light Theme the dim is the text colour", () => {
   const variables = variablesOf({ text: { colour: "#101820" } });
 
-  expect(colourOf(variables, "--color-dim")).toBe("#101820");
+  expect(tokenValue(variables, "--color-dim")).toBe("#101820");
 });
 
 test.each([
@@ -269,15 +265,15 @@ test.each([
     const variables = variablesOf(theme);
 
     expect(
-      contrastBetween(colourOf(variables, "--color-ahead-grey"), page),
+      contrastBetween(tokenValue(variables, "--color-ahead-grey"), page),
     ).toBeGreaterThanOrEqual(3);
     expect(
-      contrastBetween(colourOf(variables, "--color-disabled-fill"), page),
+      contrastBetween(tokenValue(variables, "--color-disabled-fill"), page),
     ).toBeLessThan(1.5);
     expect(
-      contrastBetween(colourOf(variables, "--color-disabled-border"), page),
+      contrastBetween(tokenValue(variables, "--color-disabled-border"), page),
     ).toBeGreaterThan(
-      contrastBetween(colourOf(variables, "--color-disabled-fill"), page),
+      contrastBetween(tokenValue(variables, "--color-disabled-fill"), page),
     );
   },
 );
@@ -314,7 +310,7 @@ const stylesheet = readFileSync(
 );
 
 function readHouseTokens() {
-  const declarations = stylesheet.matchAll(/^ {2}(--[a-z-]+):\s*([^;]+);/gm);
+  const declarations = stylesheet.matchAll(/^ {2}(--[a-z0-9-]+):\s*([^;]+);/gm);
 
   return new Map(
     [...declarations].map(([, name = "", value = ""]) => [
@@ -355,7 +351,7 @@ test("reduced motion makes every duration it sets longer than the house's, and a
     );
   }
 
-  expect(colourOf(variables, "--ease-arrive")).toBe(
+  expect(tokenValue(variables, "--ease-arrive")).toBe(
     houseValueOf("--ease-settle"),
   );
 });
@@ -378,7 +374,10 @@ test("with motion off every duration in the stylesheet is zero, no distance is t
     expect([token, variables[token]]).toEqual([token, "0px"]);
   }
 
-  expect(variables["--animate-loading-travel"]).toBe("none");
+  expect(variables["--animate-loading-travel"]).toBe(
+    "loading-still 1s linear infinite",
+  );
+  expect(stylesheet).toMatch(/@keyframes loading-still/);
   expect(variables["--animate-loading-fade"]).toBe("none");
 });
 
@@ -419,32 +418,6 @@ test.each(["default", "reduced", "off"])(
   },
 );
 
-test("leaving a colour out gives the same worked-out colours as setting it to its value in the stylesheet", () => {
-  const onlyText = variablesOf({ text: { colour: "#101820" } });
-  const onlyPrimary = variablesOf({ colours: { primary: "#1d4ed8" } });
-  const houseSpelledOut = {
-    text: { colour: houseValueOf("--color-sign-ink") },
-    background: {
-      page: houseValueOf("--color-stone-ground"),
-      panel: houseValueOf("--color-panel-white"),
-    },
-    colours: {
-      primary: houseValueOf("--color-line-yellow"),
-      error: houseValueOf("--color-signal-red"),
-    },
-  };
-
-  expect(
-    variablesOf({ ...houseSpelledOut, text: { colour: "#101820" } }),
-  ).toMatchObject(onlyText);
-  expect(
-    variablesOf({
-      ...houseSpelledOut,
-      colours: { ...houseSpelledOut.colours, primary: "#1d4ed8" },
-    }),
-  ).toMatchObject(onlyPrimary);
-});
-
 const offeredFontFamilies = { serif: "Georgia, serif", system: "system-ui" };
 
 function schemaAccepts(input: unknown) {
@@ -456,7 +429,7 @@ function schemaAccepts(input: unknown) {
 
 const refusedThemes: [string, unknown][] = [
   ["a key no Theme has", { shadow: "#000000" }],
-  ["a field its group does not have", { text: { size: 20 } }],
+  ["a field its part does not have", { text: { size: 20 } }],
   ["a colour by name", { colours: { primary: "red" } }],
   ["a colour in short form", { text: { colour: "#fff" } }],
   [
@@ -468,8 +441,8 @@ const refusedThemes: [string, unknown][] = [
   ["a radius that is not whole", { border: { radius: 4.5 } }],
   ["a radius written as text", { border: { radius: "4" } }],
   ["a motion no Theme has", { motion: "fast" }],
-  ["a group that is not an object", { text: "#000000" }],
-  ["a group that is a list", { colours: [] }],
+  ["a part that is not an object", { text: "#000000" }],
+  ["a part that is a list", { colours: [] }],
   ["a font family the host does not offer", { text: { fontFamily: "mono" } }],
   ["a list", []],
   ["nothing", null],
@@ -477,7 +450,7 @@ const refusedThemes: [string, unknown][] = [
 
 const acceptedThemes: [string, unknown][] = [
   ["nothing set", {}],
-  ["an empty group", { text: {} }],
+  ["an empty part", { text: {} }],
   ["every field set", { ...everyField, motion: "reduced" }],
   ["colours in capitals", { colours: { primary: "#1D4ED8" } }],
   ["the squarest and roundest corners", { border: { radius: 0 } }],
@@ -525,7 +498,7 @@ function descriptionsMissingIn(schema: unknown, at = "Theme"): string[] {
   ];
 }
 
-test("the schema describes the Theme, each of its groups and each of the ten fields", () => {
+test("the schema describes the Theme, each of its parts and each of the ten fields", () => {
   const schema = themeSchema({ fontFamilies: offeredFontFamilies });
 
   expect(descriptionsMissingIn(schema)).toEqual([]);
@@ -544,3 +517,130 @@ test("the schema is plain data that survives being sent as JSON", () => {
 
   expect(JSON.parse(JSON.stringify(schema))).toEqual(schema);
 });
+
+function inheriting(values: object): unknown {
+  return Object.create(values);
+}
+
+test.each([
+  ["a value its object inherits", { text: inheriting({ colour: "red;x:y" }) }],
+  [
+    "a value behind a hidden property",
+    { text: Object.defineProperty({}, "colour", { value: "red;x:y" }) },
+  ],
+  [
+    "a radius its object inherits",
+    { border: inheriting({ radius: "1px;x:y" }) },
+  ],
+  ["a motion it inherits", inheriting({ motion: "fast" })],
+])("a Theme with %s sets nothing from it", (_, input) => {
+  expect(themeVariables(input)).toEqual({ accepted: true, variables: {} });
+});
+
+test("a value that changes between being checked and being read is read as it was checked", () => {
+  const colours = ["#1d4ed8", "red;x:y", "red;x:y", "red;x:y"];
+  const text = {
+    get colour() {
+      return colours.shift();
+    },
+  };
+
+  expect(variablesOf({ text })["--color-sign-ink"]).toBe("#1d4ed8");
+});
+
+test("a Theme with thousands of wrong keys names only the first few, each cut short", () => {
+  const input = Object.fromEntries(
+    Array.from({ length: 5000 }, (_, index) => [
+      `${"x".repeat(500)}${String(index)}`,
+      1,
+    ]),
+  );
+  const result = themeVariables(input);
+  const refusals = result.accepted ? [] : result.refusals;
+
+  expect(refusals.length).toBeGreaterThan(0);
+  expect(refusals.length).toBeLessThanOrEqual(20);
+  expect(
+    Math.max(...refusals.map(({ field }) => field.length)),
+  ).toBeLessThanOrEqual(64);
+});
+
+test.each([["#3b82f6"], ["#e8590c"], ["#ff00ff"]])(
+  "a mid-tone primary of %s that reads at 4.5:1 keeps reading at 4.5:1 when hovered",
+  (primary) => {
+    const variables = variablesOf({ colours: { primary } });
+    const words = tokenValue(variables, "--color-on-yellow");
+
+    expect(contrastBetween(words, primary)).toBeGreaterThanOrEqual(4.5);
+    expect(
+      contrastBetween(words, tokenValue(variables, "--color-yellow-deep")),
+    ).toBeGreaterThanOrEqual(4.5);
+  },
+);
+
+test("under a dark Theme the dim is darker than the page, so the page itself darkens behind a dialog", () => {
+  expect(
+    luminanceOf(tokenValue(variablesOf(darkTheme), "--color-dim")),
+  ).toBeLessThan(luminanceOf("#101214"));
+});
+
+test("a light page colour leaves the house hover shades as the stylesheet has them", () => {
+  const variables = variablesOf({ background: { page: "#f4f1ea" } });
+
+  expect(variables["--color-yellow-deep"]).toBeUndefined();
+  expect(variables["--color-signal-red-deep"]).toBeUndefined();
+});
+
+const nothingLeftAtTheHouseValue = {
+  text: { colour: "#f2f2ee" },
+  background: { page: "#101214", panel: "#1b1e21" },
+  colours: { primary: "#0b1f4b", error: "#3b0a06" },
+};
+
+test.each([
+  [
+    "the text colour",
+    "--color-sign-ink",
+    { text: {} },
+    (colour: string) => ({ text: { colour } }),
+  ],
+  [
+    "the page colour",
+    "--color-stone-ground",
+    { background: { panel: "#1b1e21" } },
+    (colour: string) => ({ background: { page: colour, panel: "#1b1e21" } }),
+  ],
+  [
+    "the panel colour",
+    "--color-panel-white",
+    { background: { page: "#101214" } },
+    (colour: string) => ({ background: { page: "#101214", panel: colour } }),
+  ],
+  [
+    "the primary colour",
+    "--color-line-yellow",
+    { colours: { error: "#3b0a06" } },
+    (colour: string) => ({ colours: { primary: colour, error: "#3b0a06" } }),
+  ],
+  [
+    "the error colour",
+    "--color-signal-red",
+    { colours: { primary: "#0b1f4b" } },
+    (colour: string) => ({ colours: { primary: "#0b1f4b", error: colour } }),
+  ],
+])(
+  "leaving out %s gives the same worked-out colours as setting it to its value in the stylesheet",
+  (_, token, leftOut, spelledOut) => {
+    const withoutIt = variablesOf({
+      ...nothingLeftAtTheHouseValue,
+      ...leftOut,
+    });
+    const withIt = variablesOf({
+      ...nothingLeftAtTheHouseValue,
+      ...spelledOut(houseValueOf(token)),
+    });
+
+    expect(Object.keys(withoutIt).length).toBeGreaterThan(5);
+    expect(withIt).toMatchObject(withoutIt);
+  },
+);

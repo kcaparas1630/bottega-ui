@@ -14,31 +14,35 @@ export type FontFamilies = Readonly<Record<string, string>>;
 
 export type ThemeOptions = { fontFamilies?: FontFamilies };
 
-export type ThemeField =
-  | { kind: "colour"; description: string }
-  | { kind: "fontFamily"; description: string }
-  | { kind: "radius"; description: string };
+export type ThemeRefusal = { field: string; reason: string };
 
-type FieldFor<Value> = Extract<
-  ThemeField,
-  { kind: Value extends number ? "radius" : "colour" | "fontFamily" }
->;
+export type Variable = [name: `--${string}`, value: string | undefined];
 
-type ThemeGroups = {
-  [Group in keyof Omit<Theme, "motion">]-?: {
+export type FieldKind = "colour" | "fontFamily" | "radius";
+
+export type ThemeField = { kind: FieldKind; description: string };
+
+type PartName = keyof Omit<Theme, "motion">;
+
+type KindFor<Value> = Value extends number ? "radius" : "colour" | "fontFamily";
+
+type ThemeParts = {
+  [Part in PartName]: {
     description: string;
     fields: {
-      [Field in keyof Required<Theme>[Group]]-?: FieldFor<
-        Required<Required<Theme>[Group]>[Field]
-      >;
+      [Field in keyof Required<Theme>[Part]]-?: {
+        kind: KindFor<Required<Required<Theme>[Part]>[Field]>;
+        description: string;
+      };
     };
   };
 };
 
-export const smallestRadius = 0;
-export const largestRadius = 12;
+export type FieldPath = {
+  [Part in PartName]: `${Part}.${keyof Required<Theme>[Part] & string}`;
+}[PartName];
 
-export const themeGroups: ThemeGroups = {
+export const themeParts: ThemeParts = {
   text: {
     description: "The words on the page and the typeface they are set in.",
     fields: {
@@ -95,7 +99,7 @@ export const themeGroups: ThemeGroups = {
       primary: {
         kind: "colour",
         description:
-          "The colour of the one main action on a screen and of progress already made. It is always drawn with a border, so it needs no contrast with the backgrounds. The words on it are chosen for you.",
+          "The colour of the one main action on a screen and of progress already made. Buttons and progress lines in this colour are drawn with a border, so it needs no contrast with the backgrounds. The words on it are chosen for you.",
       },
       error: {
         kind: "colour",

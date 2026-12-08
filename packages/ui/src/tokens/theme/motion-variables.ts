@@ -1,7 +1,6 @@
-import type { Variable } from "./colour-variables";
-import type { Motion } from "./theme";
+import type { Motion, Variable } from "./theme";
 
-const workedOutFromTheTokensAbove: Variable[] = [
+const workedOutFromMotionTokens: Variable[] = [
   ["--motion-arrive-delay", "calc(var(--motion-travel) * 0.78)"],
   [
     "--animate-stop-arrive",
@@ -28,7 +27,7 @@ const variablesByMotion: Record<Motion, Variable[]> = {
     ["--motion-shake-reach", "3px"],
     ["--motion-shake-settle", "2px"],
     ["--ease-arrive", "cubic-bezier(0.22, 1, 0.36, 1)"],
-    ...workedOutFromTheTokensAbove,
+    ...workedOutFromMotionTokens,
   ],
   off: [
     ["--motion-depart", "0ms"],
@@ -42,12 +41,12 @@ const variablesByMotion: Record<Motion, Variable[]> = {
     ["--motion-shake-reach", "0px"],
     ["--motion-shake-settle", "0px"],
     ["--motion-rise", "0px"],
-    ["--animate-loading-travel", "none"],
+    ["--animate-loading-travel", "loading-still 1s linear infinite"],
     ["--animate-loading-fade", "none"],
-    ...workedOutFromTheTokensAbove,
+    ...workedOutFromMotionTokens,
   ],
 };
 
-export function motionVariables(motion: Motion = "default") {
+export function motionVariables(motion: Motion) {
   return variablesByMotion[motion];
 }

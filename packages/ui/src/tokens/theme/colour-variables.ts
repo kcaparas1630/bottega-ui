@@ -1,13 +1,13 @@
 import {
-  darkerOf,
+  darkened,
+  fillWithHover,
+  isDark,
+  isDarkerThan,
   mix,
   mixUntilContrast,
-  mostReadableOn,
-  shadeAwayFrom,
 } from "./colour";
-import type { Theme } from "./theme";
-
-export type Variable = [name: `--${string}`, value: string];
+import type { CheckedValues } from "./read-theme";
+import type { FieldPath, Variable } from "./theme";
 
 const house = {
   text: "#171715",
@@ -19,63 +19,77 @@ const house = {
 
 const contrastAGraphicNeeds = 3;
 
-function inLowerCase(colour: string | undefined) {
-  return colour?.toLowerCase();
+function colourAt(values: CheckedValues, path: FieldPath) {
+  const colour = values.get(path);
+
+  return typeof colour === "string" ? colour : undefined;
 }
 
 function isSet(...colours: (string | undefined)[]) {
   return colours.some((colour) => colour !== undefined);
 }
 
-export function colourVariables(theme: Theme): Variable[] {
+function when(sent: boolean, colour: string) {
+  return sent ? colour : undefined;
+}
+
+export function colourVariables(values: CheckedValues): Variable[] {
   const set = {
-    text: inLowerCase(theme.text?.colour),
-    mutedText: inLowerCase(theme.text?.mutedColour),
-    page: inLowerCase(theme.background?.page),
-    panel: inLowerCase(theme.background?.panel),
-    edge: inLowerCase(theme.border?.colour),
-    primary: inLowerCase(theme.colours?.primary),
-    error: inLowerCase(theme.colours?.error),
+    text: colourAt(values, "text.colour"),
+    page: colourAt(values, "background.page"),
+    panel: colourAt(values, "background.panel"),
+    edge: colourAt(values, "border.colour"),
+    primary: colourAt(values, "colours.primary"),
+    error: colourAt(values, "colours.error"),
   };
   const text = set.text ?? house.text;
   const page = set.page ?? house.page;
   const panel = set.panel ?? house.panel;
-  const primary = set.primary ?? house.primary;
-  const error = set.error ?? house.error;
-  const primaryHover = shadeAwayFrom(page, primary);
-  const errorHover = shadeAwayFrom(page, error);
-  const fromPageAndText = isSet(set.page, set.text);
-  const variables: [...Variable, sent: boolean][] = [
-    ["--color-sign-ink", text, isSet(set.text)],
-    ["--color-timetable-grey", set.mutedText ?? "", isSet(set.mutedText)],
-    ["--color-stone-ground", page, isSet(set.page)],
-    ["--color-panel-white", panel, isSet(set.panel)],
-    ["--color-ink-edge", set.edge ?? text, isSet(set.edge, set.text)],
-    ["--color-line-yellow", primary, isSet(set.primary)],
-    ["--color-yellow-deep", primaryHover, isSet(set.primary, set.page)],
+  const primary = fillWithHover(set.primary ?? house.primary, page, [
+    text,
+    panel,
+  ]);
+  const error = fillWithHover(set.error ?? house.error, page, [text, panel]);
+  const hoverTurns = set.page !== undefined && isDark(set.page);
+  const wordsChange = isSet(set.text, set.panel) || hoverTurns;
+  const pageOrTextSet = isSet(set.page, set.text);
+
+  return [
+    ["--color-sign-ink", set.text],
+    ["--color-timetable-grey", colourAt(values, "text.mutedColour")],
+    ["--color-stone-ground", set.page],
+    ["--color-panel-white", set.panel],
+    ["--color-ink-edge", set.edge ?? set.text],
+    ["--color-line-yellow", set.primary],
+    [
+      "--color-yellow-deep",
+      when(isSet(set.primary) || hoverTurns, primary.hover),
+    ],
     [
       "--color-on-yellow",
-      mostReadableOn([primary, primaryHover], text, panel),
-      isSet(set.primary, set.page, set.text, set.panel),
+      when(isSet(set.primary) || wordsChange, primary.label),
     ],
-    ["--color-signal-red", error, isSet(set.error)],
-    ["--color-signal-red-deep", errorHover, isSet(set.error, set.page)],
+    ["--color-signal-red", set.error],
     [
-      "--color-on-red",
-      mostReadableOn([error, errorHover], text, panel),
-      isSet(set.error, set.page, set.text, set.panel),
+      "--color-signal-red-deep",
+      when(isSet(set.error) || hoverTurns, error.hover),
     ],
-    ["--color-dim", darkerOf(text, page), fromPageAndText],
-    ["--color-disabled-fill", mix(page, text, 0.09), fromPageAndText],
-    ["--color-disabled-border", mix(page, text, 0.46), fromPageAndText],
+    ["--color-on-red", when(isSet(set.error) || wordsChange, error.label)],
+    [
+      "--color-dim",
+      when(
+        pageOrTextSet,
+        isDarkerThan(text, page) ? text : darkened(page, 0.5),
+      ),
+    ],
+    ["--color-disabled-fill", when(pageOrTextSet, mix(page, text, 0.09))],
+    ["--color-disabled-border", when(pageOrTextSet, mix(page, text, 0.46))],
     [
       "--color-ahead-grey",
-      mixUntilContrast(page, text, 0.48, contrastAGraphicNeeds),
-      fromPageAndText,
+      when(
+        pageOrTextSet,
+        mixUntilContrast(page, text, 0.48, contrastAGraphicNeeds),
+      ),
     ],
   ];
-
-  return variables.flatMap(([name, value, sent]) =>
-    sent ? [[name, value]] : [],
-  );
 }

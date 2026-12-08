@@ -1,7 +1,13 @@
-import { colourVariables, type Variable } from "./colour-variables";
-import { findRefusals, isAccepted, type ThemeRefusal } from "./find-refusals";
+import { colourVariables } from "./colour-variables";
 import { motionVariables } from "./motion-variables";
-import type { FontFamilies, ThemeOptions } from "./theme";
+import { type CheckedValues, readTheme } from "./read-theme";
+import {
+  type FontFamilies,
+  motions,
+  type ThemeOptions,
+  type ThemeRefusal,
+  type Variable,
+} from "./theme";
 
 export type ThemeVariables =
   | { accepted: true; variables: Record<`--${string}`, string> }
@@ -10,8 +16,10 @@ export type ThemeVariables =
 const panelCornerShare = 1.5;
 const tagCornerShare = 0.75;
 
-function cornerVariables(radius: number | undefined): Variable[] {
-  if (radius === undefined) {
+function cornerVariables(values: CheckedValues): Variable[] {
+  const radius = values.get("border.radius");
+
+  if (typeof radius !== "number") {
     return [];
   }
 
@@ -23,12 +31,19 @@ function cornerVariables(radius: number | undefined): Variable[] {
 }
 
 function fontVariables(
-  fontFamily: string | undefined,
+  values: CheckedValues,
   fontFamilies: FontFamilies,
 ): Variable[] {
-  const stack = fontFamily === undefined ? undefined : fontFamilies[fontFamily];
+  const fontFamily = values.get("text.fontFamily");
 
-  return stack === undefined ? [] : [["--font-house", stack]];
+  return typeof fontFamily === "string" &&
+    Object.hasOwn(fontFamilies, fontFamily)
+    ? [["--font-house", fontFamilies[fontFamily]]]
+    : [];
+}
+
+function motionOf(values: CheckedValues) {
+  return motions.find((motion) => motion === values.get("motion")) ?? "default";
 }
 
 export function themeVariables(
@@ -36,19 +51,25 @@ export function themeVariables(
   options: ThemeOptions = {},
 ): ThemeVariables {
   const fontFamilies = options.fontFamilies ?? {};
-  const refusals = findRefusals(input, fontFamilies);
+  const { values, refusals } = readTheme(input, fontFamilies);
 
-  if (!isAccepted(input, refusals)) {
+  if (refusals.length > 0) {
     return { accepted: false, refusals };
   }
 
+  const variables = [
+    ...colourVariables(values),
+    ...fontVariables(values, fontFamilies),
+    ...cornerVariables(values),
+    ...motionVariables(motionOf(values)),
+  ];
+
   return {
     accepted: true,
-    variables: Object.fromEntries([
-      ...colourVariables(input),
-      ...fontVariables(input.text?.fontFamily, fontFamilies),
-      ...cornerVariables(input.border?.radius),
-      ...motionVariables(input.motion),
-    ]),
+    variables: Object.fromEntries(
+      variables.flatMap(([name, value]) =>
+        value === undefined ? [] : [[name, value]],
+      ),
+    ),
   };
 }

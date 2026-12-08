@@ -1,57 +1,22 @@
+import { fieldKinds } from "./field-kinds";
 import {
   type FontFamilies,
-  largestRadius,
   motionDescription,
   motions,
-  smallestRadius,
   type ThemeField,
-  themeGroups,
   type ThemeOptions,
+  themeParts,
 } from "./theme";
-
-export type ThemeSchema = { [keyword: string]: unknown };
-
-function schemaOfField(
-  field: ThemeField,
-  fontFamilies: FontFamilies,
-): ThemeSchema {
-  switch (field.kind) {
-    case "colour": {
-      return {
-        type: "string",
-        pattern: "^#[0-9a-fA-F]{6}$",
-        description: field.description,
-      };
-    }
-
-    case "radius": {
-      return {
-        type: "integer",
-        minimum: smallestRadius,
-        maximum: largestRadius,
-        description: field.description,
-      };
-    }
-
-    case "fontFamily": {
-      return {
-        type: "string",
-        enum: Object.keys(fontFamilies),
-        description: field.description,
-      };
-    }
-  }
-}
 
 function isOffered(field: ThemeField, fontFamilies: FontFamilies) {
   return field.kind !== "fontFamily" || Object.keys(fontFamilies).length > 0;
 }
 
-function schemaOfGroup(
+function schemaOfPart(
   description: string,
   fields: Readonly<Record<string, ThemeField>>,
   fontFamilies: FontFamilies,
-): ThemeSchema {
+) {
   return {
     type: "object",
     description,
@@ -59,12 +24,20 @@ function schemaOfGroup(
     properties: Object.fromEntries(
       Object.entries(fields)
         .filter(([, field]) => isOffered(field, fontFamilies))
-        .map(([name, field]) => [name, schemaOfField(field, fontFamilies)]),
+        .map(([name, field]) => [
+          name,
+          {
+            ...fieldKinds[field.kind].schema(fontFamilies),
+            description: field.description,
+          },
+        ]),
     ),
   };
 }
 
-export function themeSchema(options: ThemeOptions = {}): ThemeSchema {
+export function themeSchema(
+  options: ThemeOptions = {},
+): Record<string, unknown> {
   const fontFamilies = options.fontFamilies ?? {};
 
   return {
@@ -76,9 +49,9 @@ export function themeSchema(options: ThemeOptions = {}): ThemeSchema {
     additionalProperties: false,
     properties: {
       ...Object.fromEntries(
-        Object.entries(themeGroups).map(([name, { description, fields }]) => [
+        Object.entries(themeParts).map(([name, { description, fields }]) => [
           name,
-          schemaOfGroup(description, fields, fontFamilies),
+          schemaOfPart(description, fields, fontFamilies),
         ]),
       ),
       motion: {

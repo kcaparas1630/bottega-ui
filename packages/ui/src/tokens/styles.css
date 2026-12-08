@@ -159,6 +159,13 @@
   }
 }
 
+@keyframes loading-still {
+  from,
+  to {
+    width: 100%;
+  }
+}
+
 @utility focus-ring {
   outline: none;
   box-shadow:
