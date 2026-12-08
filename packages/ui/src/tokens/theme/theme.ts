@@ -16,6 +16,8 @@ export type ThemeOptions = { fontFamilies?: FontFamilies };
 
 export type ThemeRefusal = { field: string; reason: string };
 
+export type ThemeFix = { field: string; from: string; to: string };
+
 export type Variable = [name: `--${string}`, value: string | undefined];
 
 export type FieldKind = "colour" | "fontFamily" | "radius";

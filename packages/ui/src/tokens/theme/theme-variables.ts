@@ -1,17 +1,24 @@
 import { colourVariables } from "./colour-variables";
+import { fixContrast } from "./fix-contrast";
 import { motionVariables } from "./motion-variables";
 import { type CheckedValues, readTheme } from "./read-theme";
 import {
   type FontFamilies,
   motions,
+  type ThemeFix,
   type ThemeOptions,
   type ThemeRefusal,
   type Variable,
 } from "./theme";
 
 export type ThemeVariables =
-  | { accepted: true; variables: Record<`--${string}`, string> }
-  | { accepted: false; refusals: ThemeRefusal[] };
+  | {
+      accepted: true;
+      outcome: "passed" | "fixed";
+      variables: Record<`--${string}`, string>;
+      fixes: ThemeFix[];
+    }
+  | { accepted: false; outcome: "refused"; refusals: ThemeRefusal[] };
 
 const panelCornerShare = 1.5;
 const tagCornerShare = 0.75;
@@ -51,10 +58,16 @@ export function themeVariables(
   options: ThemeOptions = {},
 ): ThemeVariables {
   const fontFamilies = options.fontFamilies ?? {};
-  const { values, refusals } = readTheme(input, fontFamilies);
+  const read = readTheme(input, fontFamilies);
+
+  if (read.refusals.length > 0) {
+    return { accepted: false, outcome: "refused", refusals: read.refusals };
+  }
+
+  const { values, fixes, refusals } = fixContrast(read.values);
 
   if (refusals.length > 0) {
-    return { accepted: false, refusals };
+    return { accepted: false, outcome: "refused", refusals };
   }
 
   const variables = [
@@ -66,6 +79,8 @@ export function themeVariables(
 
   return {
     accepted: true,
+    outcome: fixes.length > 0 ? "fixed" : "passed",
+    fixes,
     variables: Object.fromEntries(
       variables.flatMap(([name, value]) =>
         value === undefined ? [] : [[name, value]],

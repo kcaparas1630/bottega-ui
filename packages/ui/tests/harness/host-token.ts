@@ -12,7 +12,9 @@ export function setThemeOnRoot(theme: unknown) {
   const result = themeVariables(theme);
 
   if (!result.accepted) {
-    throw new Error("The Theme was refused.");
+    throw new Error(
+      `The Theme was refused: ${JSON.stringify(result.refusals)}`,
+    );
   }
 
   for (const [token, value] of Object.entries(result.variables)) {

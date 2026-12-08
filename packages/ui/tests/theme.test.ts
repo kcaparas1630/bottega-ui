@@ -5,7 +5,12 @@ import { expect, test } from "vitest";
 import { themeSchema, themeVariables } from "../src/tokens";
 
 test("an empty Theme is accepted and changes nothing", () => {
-  expect(themeVariables({})).toEqual({ accepted: true, variables: {} });
+  expect(themeVariables({})).toEqual({
+    accepted: true,
+    outcome: "passed",
+    variables: {},
+    fixes: [],
+  });
 });
 
 function refusedFields(
@@ -201,8 +206,17 @@ test.each([
   },
 );
 
+const darkTheme = {
+  text: { colour: "#f2f2ee", mutedColour: "#b4b4ac" },
+  background: { page: "#101214", panel: "#1b1e21" },
+  colours: { primary: "#f2b90c", error: "#ff8a80" },
+};
+
 test("a changed error colour gets its own hover shade and readable words", () => {
-  const variables = variablesOf({ colours: { error: "#ffb4ab" } });
+  const variables = variablesOf({
+    ...darkTheme,
+    colours: { error: "#ffb4ab" },
+  });
   const hover = tokenValue(variables, "--color-signal-red-deep");
   const words = tokenValue(variables, "--color-on-red");
 
@@ -213,13 +227,12 @@ test("a changed error colour gets its own hover shade and readable words", () =>
 
 test("the words on a fill are the Theme's own text or panel colour, never a third colour", () => {
   const variables = variablesOf({
-    text: { colour: "#101820" },
-    background: { panel: "#fffdf8" },
+    ...darkTheme,
     colours: { primary: "#1d4ed8", error: "#ffb4ab" },
   });
 
-  expect(tokenValue(variables, "--color-on-yellow")).toBe("#fffdf8");
-  expect(tokenValue(variables, "--color-on-red")).toBe("#101820");
+  expect(tokenValue(variables, "--color-on-yellow")).toBe("#f2f2ee");
+  expect(tokenValue(variables, "--color-on-red")).toBe("#1b1e21");
 });
 
 test("a hover shade is darker than its colour on a light page and lighter on a dark one", () => {
@@ -228,8 +241,8 @@ test("a hover shade is darker than its colour on a light page and lighter on a d
     colours: { primary: "#1d4ed8" },
   });
   const onDark = variablesOf({
-    background: { page: "#101214" },
-    colours: { primary: "#1d4ed8" },
+    ...darkTheme,
+    colours: { ...darkTheme.colours, primary: "#1d4ed8" },
   });
 
   expect(luminanceOf(tokenValue(onLight, "--color-yellow-deep"))).toBeLessThan(
@@ -239,12 +252,6 @@ test("a hover shade is darker than its colour on a light page and lighter on a d
     luminanceOf(tokenValue(onDark, "--color-yellow-deep")),
   ).toBeGreaterThan(luminanceOf("#1d4ed8"));
 });
-
-const darkTheme = {
-  text: { colour: "#f2f2ee", mutedColour: "#b4b4ac" },
-  background: { page: "#101214", panel: "#1b1e21" },
-  colours: { primary: "#f2b90c", error: "#ff8a80" },
-};
 
 test("under a light Theme the dim is the text colour", () => {
   const variables = variablesOf({ text: { colour: "#101820" } });
@@ -521,18 +528,23 @@ test.each([
   ],
   ["a motion it inherits", inheriting({ motion: "fast" })],
 ])("a Theme with %s sets nothing from it", (_, input) => {
-  expect(themeVariables(input)).toEqual({ accepted: true, variables: {} });
+  expect(themeVariables(input)).toEqual({
+    accepted: true,
+    outcome: "passed",
+    variables: {},
+    fixes: [],
+  });
 });
 
 test("a value that changes between being checked and being read is read as it was checked", () => {
-  const colours = ["#1d4ed8", "red;x:y", "red;x:y", "red;x:y"];
+  const colours = ["#101820", "red;x:y", "red;x:y", "red;x:y"];
   const text = {
     get colour() {
       return colours.shift();
     },
   };
 
-  expect(variablesOf({ text })["--color-sign-ink"]).toBe("#1d4ed8");
+  expect(variablesOf({ text })["--color-sign-ink"]).toBe("#101820");
 });
 
 test("a Theme with thousands of wrong keys names only the first few, each cut short", () => {
@@ -577,10 +589,7 @@ test.each([["#8899aa"], ["#cccccc"]])(
 );
 
 test("with no border colour set the ink edge is the text colour, and the words on it take the panel colour", () => {
-  const variables = variablesOf({
-    text: { colour: "#f2f2ee" },
-    background: { panel: "#1b1e21" },
-  });
+  const variables = variablesOf(darkTheme);
 
   expect(tokenValue(variables, "--color-on-ink-edge")).toBe("#1b1e21");
 });
@@ -615,41 +624,47 @@ test("a light page colour leaves the house hover shades as the stylesheet has th
 });
 
 const nothingLeftAtTheHouseValue = {
-  text: { colour: "#f2f2ee" },
-  background: { page: "#101214", panel: "#1b1e21" },
-  colours: { primary: "#0b1f4b", error: "#3b0a06" },
+  text: { colour: "#101820", mutedColour: "#4a5560" },
+  background: { page: "#f4f1ea", panel: "#fffdf8" },
+  colours: { primary: "#1d4ed8", error: "#a01010" },
 };
 
 test.each([
   [
     "the text colour",
     "--color-sign-ink",
-    { text: {} },
-    (colour: string) => ({ text: { colour } }),
+    { text: { mutedColour: "#4a5560" } },
+    (colour: string) => ({ text: { colour, mutedColour: "#4a5560" } }),
+  ],
+  [
+    "the muted colour",
+    "--color-timetable-grey",
+    { text: { colour: "#101820" } },
+    (colour: string) => ({ text: { colour: "#101820", mutedColour: colour } }),
   ],
   [
     "the page colour",
     "--color-stone-ground",
-    { background: { panel: "#1b1e21" } },
-    (colour: string) => ({ background: { page: colour, panel: "#1b1e21" } }),
+    { background: { panel: "#fffdf8" } },
+    (colour: string) => ({ background: { page: colour, panel: "#fffdf8" } }),
   ],
   [
     "the panel colour",
     "--color-panel-white",
-    { background: { page: "#101214" } },
-    (colour: string) => ({ background: { page: "#101214", panel: colour } }),
+    { background: { page: "#f4f1ea" } },
+    (colour: string) => ({ background: { page: "#f4f1ea", panel: colour } }),
   ],
   [
     "the primary colour",
     "--color-line-yellow",
-    { colours: { error: "#3b0a06" } },
-    (colour: string) => ({ colours: { primary: colour, error: "#3b0a06" } }),
+    { colours: { error: "#a01010" } },
+    (colour: string) => ({ colours: { primary: colour, error: "#a01010" } }),
   ],
   [
     "the error colour",
     "--color-signal-red",
-    { colours: { primary: "#0b1f4b" } },
-    (colour: string) => ({ colours: { primary: "#0b1f4b", error: colour } }),
+    { colours: { primary: "#1d4ed8" } },
+    (colour: string) => ({ colours: { primary: "#1d4ed8", error: colour } }),
   ],
 ])(
   "leaving out %s gives the same worked-out colours as setting it to its value in the stylesheet",
@@ -667,3 +682,134 @@ test.each([
     expect(withIt).toMatchObject(withoutIt);
   },
 );
+
+test("a Theme whose words all read at 4.5:1 or better on what they sit on passes, with nothing fixed", () => {
+  const result = themeVariables(
+    { ...everyField, motion: "reduced" },
+    { fontFamilies: { serif: "Georgia, serif" } },
+  );
+
+  expect(result).toMatchObject({
+    accepted: true,
+    outcome: "passed",
+    fixes: [],
+  });
+});
+
+test("a muted colour just short of 4.5:1 on the page is moved toward black until it reads, and the fix is reported", () => {
+  expect(themeVariables({ text: { mutedColour: "#777777" } })).toEqual({
+    accepted: true,
+    outcome: "fixed",
+    variables: { "--color-timetable-grey": "#696969" },
+    fixes: [{ field: "text.mutedColour", from: "#777777", to: "#696969" }],
+  });
+});
+
+test("a muted colour too far from 4.5:1 for a fix is refused, naming each colour it sits on and the contrast it reaches there", () => {
+  expect(themeVariables({ text: { mutedColour: "#aaaaaa" } })).toEqual({
+    accepted: false,
+    outcome: "refused",
+    refusals: [
+      {
+        field: "text.mutedColour",
+        reason:
+          "text.mutedColour #aaaaaa reads at 1.95:1 on background.page #ecece6, and words need 4.5:1",
+      },
+      {
+        field: "text.mutedColour",
+        reason:
+          "text.mutedColour #aaaaaa reads at 2.32:1 on background.panel #ffffff, and words need 4.5:1",
+      },
+    ],
+  });
+});
+
+test("under a dark Theme a muted colour just short of 4.5:1 on the panel is moved toward white, 4.23:1 to 4.53:1", () => {
+  const result = themeVariables({
+    ...darkTheme,
+    text: { ...darkTheme.text, mutedColour: "#808080" },
+  });
+
+  expect(result).toMatchObject({
+    outcome: "fixed",
+    variables: { "--color-timetable-grey": "#858585" },
+    fixes: [{ field: "text.mutedColour", from: "#808080", to: "#858585" }],
+  });
+});
+
+test("a border colour whose words read at 4.47:1 on it is moved toward black until they read at 4.60:1", () => {
+  expect(themeVariables({ border: { colour: "#777777" } })).toEqual({
+    accepted: true,
+    outcome: "fixed",
+    variables: {
+      "--color-ink-edge": "#757575",
+      "--color-on-ink-edge": "#ffffff",
+    },
+    fixes: [{ field: "border.colour", from: "#777777", to: "#757575" }],
+  });
+});
+
+test("a fix moves a colour at most a fifth of the way toward black or white: #858585 is fixed, #868686 is refused", () => {
+  expect(themeVariables({ text: { mutedColour: "#858585" } })).toMatchObject({
+    outcome: "fixed",
+    fixes: [{ field: "text.mutedColour", from: "#858585", to: "#6a6a6a" }],
+  });
+  expect(themeVariables({ text: { mutedColour: "#868686" } })).toMatchObject({
+    outcome: "refused",
+  });
+});
+
+test("a primary colour whose words read at 4.29:1 on it is moved toward black until they read at 4.60:1 on it and 5.74:1 on its hover shade", () => {
+  expect(themeVariables({ colours: { primary: "#7a7a7a" } })).toEqual({
+    accepted: true,
+    outcome: "fixed",
+    variables: {
+      "--color-line-yellow": "#757575",
+      "--color-yellow-deep": "#666666",
+      "--color-on-yellow": "#ffffff",
+    },
+    fixes: [{ field: "colours.primary", from: "#7a7a7a", to: "#757575" }],
+  });
+});
+
+test("an error colour that reads at 3.80:1 as a message on the page is moved toward black until it reads at 4.53:1", () => {
+  expect(themeVariables({ colours: { error: "#e03131" } })).toMatchObject({
+    outcome: "fixed",
+    variables: { "--color-signal-red": "#ca2c2c" },
+    fixes: [{ field: "colours.error", from: "#e03131", to: "#ca2c2c" }],
+  });
+});
+
+test("every colour a Theme needs fixed is reported, each with its own fix", () => {
+  expect(
+    themeVariables({
+      text: { mutedColour: "#777777" },
+      colours: { error: "#e03131" },
+    }),
+  ).toMatchObject({
+    outcome: "fixed",
+    fixes: [
+      { field: "text.mutedColour", from: "#777777", to: "#696969" },
+      { field: "colours.error", from: "#e03131", to: "#ca2c2c" },
+    ],
+  });
+});
+
+test("a text colour that leaves no words readable on the house primary colour is refused, naming the primary and its hover shade", () => {
+  expect(themeVariables({ text: { colour: "#666666" } })).toEqual({
+    accepted: false,
+    outcome: "refused",
+    refusals: [
+      {
+        field: "colours.primary",
+        reason:
+          "text.colour #666666 reads at 3.20:1 on colours.primary #f2b90c, and words need 4.5:1",
+      },
+      {
+        field: "colours.primary",
+        reason:
+          "text.colour #666666 reads at 2.45:1 on the hover shade of colours.primary #d4a20b, and words need 4.5:1",
+      },
+    ],
+  });
+});

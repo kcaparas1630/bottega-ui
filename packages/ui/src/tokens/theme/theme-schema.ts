@@ -45,7 +45,7 @@ export function themeSchema(
     title: "Theme",
     type: "object",
     description:
-      "The values that restyle every bottega-ui component. Every field is optional: one left out keeps the house value. Colours are written as #rrggbb.",
+      "The values that restyle every bottega-ui component. Every field is optional: one left out keeps the house value. Colours are written as #rrggbb. Words must read at 4.5:1 or better on whatever they sit on: a colour a little short of that is moved toward black or white and reported as a fix, and a Theme that needs more is refused.",
     additionalProperties: false,
     properties: {
       ...Object.fromEntries(
