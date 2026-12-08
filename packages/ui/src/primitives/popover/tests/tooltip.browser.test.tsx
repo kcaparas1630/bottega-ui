@@ -1,6 +1,7 @@
 import { afterEach, expect, test } from "vitest";
 import { commands, page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
+import { setTokenOnRoot } from "../../../../tests/harness/host-token";
 import "../../../../tests/harness/test-host.css";
 import { scanRecord } from "../../../../tests/harness/wcag-criteria";
 import { Tooltip } from "../index";
@@ -72,6 +73,24 @@ test(
     await expect.element(trigger).toHaveFocus();
   },
 );
+
+test("a host that sets only the words on the ink edge changes an open tooltip's question mark and nothing else", async () => {
+  const { trigger, tooltip } = await openTooltip();
+  const edge = getComputedStyle(trigger.element()).borderTopColor;
+  const wordsAtRest = getComputedStyle(tooltip.element()).color;
+
+  await expect
+    .poll(() => getComputedStyle(trigger.element()).backgroundColor)
+    .toBe(edge);
+
+  setTokenOnRoot("--color-on-ink-edge", "rgb(0, 0, 255)");
+
+  await expect
+    .poll(() => getComputedStyle(trigger.element()).color)
+    .toBe("rgb(0, 0, 255)");
+  expect(getComputedStyle(trigger.element()).backgroundColor).toBe(edge);
+  expect(getComputedStyle(tooltip.element()).color).toBe(wordsAtRest);
+});
 
 test("the close button closes a tooltip and returns focus to its question mark", async () => {
   const { screen, trigger, tooltip } = await openTooltip();

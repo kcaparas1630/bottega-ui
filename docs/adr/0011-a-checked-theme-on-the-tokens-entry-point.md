@@ -11,7 +11,7 @@ The package works out the tokens a Theme does not name: hover shades, the words 
 - **The contract only, with the host turning it into tokens.** Rejected: the host would hold the package's token names and sums, which is the copy the catalogue site has today.
 - **A Theme that names every token, as shadcn/ui does.** Rejected: about twenty colours an AI would have to get right in pairs. Every system we read with an input this small works the rest out (Ant Design, MUI, Mantine, Material); every system that names each value has thirty or more.
 - **Separate functions to check a Theme and to turn it into variables.** Rejected: a host could pass unchecked input to the second.
-- **Reporting contrast, or refusing a Theme that fails it.** Rejected for now: the first host fixes or rejects by its own rules. The package only chooses, for the words on a primary or error fill, the more readable of the text and panel colours.
+- **Reporting contrast, or refusing a Theme that fails it.** Rejected for now: the first host fixes or rejects by its own rules. The package only chooses, for the words on a primary, error or ink edge fill, the more readable of the text and panel colours.
 - **A provider that hands the Theme to components.** Rejected: overlays are drawn on `document.body`, and components would stop working as Server Components. Variables on `<html>` reach everything.
 - **Tokens worked out in CSS, with `color-mix()`.** Rejected: CSS cannot choose the more readable of two colours, and a sum in the stylesheet would change other tokens when a host overrides one.
 - **A separate entry point.** Rejected: the code has no dependency and no React, and a host that never calls it does not bundle it.

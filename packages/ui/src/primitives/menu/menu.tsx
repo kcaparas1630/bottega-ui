@@ -27,7 +27,7 @@ const popup =
   "max-h-(--available-height) min-w-56 max-w-[calc(100vw-32px)] overflow-y-auto rounded-panel border-2 border-ink-edge bg-panel-white p-1.5 font-house text-sign-ink outline-none transition-opacity duration-(--motion-quick) ease-(--ease-settle) data-starting-style:opacity-0 data-ending-style:opacity-0 motion-reduce:transition-none";
 
 const item =
-  "flex min-h-11 cursor-pointer items-center gap-2.5 rounded-control px-3 text-base font-semibold outline-none select-none data-highlighted:bg-ink-edge data-highlighted:text-panel-white data-disabled:cursor-default data-disabled:text-disabled-border data-disabled:data-highlighted:bg-disabled-fill data-disabled:data-highlighted:text-sign-ink";
+  "flex min-h-11 cursor-pointer items-center gap-2.5 rounded-control px-3 text-base font-semibold outline-none select-none data-highlighted:bg-ink-edge data-highlighted:text-on-ink-edge data-disabled:cursor-default data-disabled:text-disabled-border data-disabled:data-highlighted:bg-disabled-fill data-disabled:data-highlighted:text-sign-ink";
 
 const destructiveItem =
   "text-signal-red data-highlighted:bg-signal-red data-highlighted:text-on-red";

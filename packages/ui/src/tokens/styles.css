@@ -34,6 +34,7 @@
   --color-panel-white: #ffffff;
   --color-sign-ink: #171715;
   --color-ink-edge: var(--color-sign-ink);
+  --color-on-ink-edge: var(--color-panel-white);
   --color-on-yellow: var(--color-sign-ink);
   --color-on-red: var(--color-panel-white);
   --color-dim: var(--color-sign-ink);

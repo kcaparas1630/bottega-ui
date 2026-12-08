@@ -31,7 +31,7 @@ const slide = "min-w-0 shrink-0 basis-full snap-start";
 const controls = "flex items-center gap-4";
 
 const moveButton =
-  "grid size-11 shrink-0 cursor-pointer place-items-center rounded-control border-2 border-ink-edge bg-panel-white text-sign-ink transition-[background-color,color] duration-(--motion-quick) ease-(--ease-settle) hover:not-disabled:bg-stone-ground focus-visible:focus-ring active:not-disabled:bg-ink-edge active:not-disabled:text-panel-white active:not-disabled:duration-(--motion-depart) disabled:cursor-not-allowed disabled:border-disabled-border disabled:bg-disabled-fill disabled:text-timetable-grey motion-reduce:transition-none";
+  "grid size-11 shrink-0 cursor-pointer place-items-center rounded-control border-2 border-ink-edge bg-panel-white text-sign-ink transition-[background-color,color] duration-(--motion-quick) ease-(--ease-settle) hover:not-disabled:bg-stone-ground focus-visible:focus-ring active:not-disabled:bg-ink-edge active:not-disabled:text-on-ink-edge active:not-disabled:duration-(--motion-depart) disabled:cursor-not-allowed disabled:border-disabled-border disabled:bg-disabled-fill disabled:text-timetable-grey motion-reduce:transition-none";
 
 const position = "grid min-w-0 flex-1 justify-items-center gap-2";
 
