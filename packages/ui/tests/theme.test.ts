@@ -356,7 +356,7 @@ test("reduced motion makes every duration it sets longer than the house's, and a
   );
 });
 
-test("with motion off every duration in the stylesheet is zero, no distance is travelled and the loading mark is still", () => {
+test("with motion off every duration in the stylesheet is zero, no distance is travelled and the loading mark fades in place", () => {
   const variables = variablesOf({ motion: "off" });
   const houseDurations = [...houseTokens].filter(
     ([token, value]) =>
@@ -375,10 +375,10 @@ test("with motion off every duration in the stylesheet is zero, no distance is t
   }
 
   expect(variables["--animate-loading-travel"]).toBe(
-    "loading-still 1s linear infinite",
+    "loading-fade-across var(--motion-loading-fade) ease-in-out infinite",
   );
-  expect(stylesheet).toMatch(/@keyframes loading-still/);
-  expect(variables["--animate-loading-fade"]).toBe("none");
+  expect(variables["--animate-loading-fade"]).toBeUndefined();
+  expect(stylesheet).toMatch(/@keyframes loading-fade-across/);
 });
 
 test.each(["reduced", "off"])(

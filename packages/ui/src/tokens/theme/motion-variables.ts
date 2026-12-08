@@ -41,8 +41,10 @@ const variablesByMotion: Record<Motion, Variable[]> = {
     ["--motion-shake-reach", "0px"],
     ["--motion-shake-settle", "0px"],
     ["--motion-rise", "0px"],
-    ["--animate-loading-travel", "loading-still 1s linear infinite"],
-    ["--animate-loading-fade", "none"],
+    [
+      "--animate-loading-travel",
+      "loading-fade-across var(--motion-loading-fade) ease-in-out infinite",
+    ],
     ...workedOutFromMotionTokens,
   ],
 };

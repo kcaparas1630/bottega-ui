@@ -390,7 +390,37 @@ test("a loading button's mark spans the button and keeps its place and size when
   );
 });
 
-test("under a Theme with motion off a loading button's mark spans the button and stands still, for a person who has not asked for less motion", async () => {
+function propertiesAnimatedIn(mark: Element) {
+  return new Set(
+    mark
+      .getAnimations({ subtree: true })
+      .flatMap((animation) =>
+        animation.effect instanceof KeyframeEffect
+          ? animation.effect
+              .getKeyframes()
+              .flatMap((keyframe) =>
+                Object.keys(keyframe).filter(
+                  (key) =>
+                    ![
+                      "offset",
+                      "easing",
+                      "composite",
+                      "computedOffset",
+                    ].includes(key),
+                ),
+              )
+          : [],
+      ),
+  );
+}
+
+test("a loading button's mark fades in and out instead of standing still when motion is reduced", async () => {
+  const { mark } = await renderLoadingWithReducedMotion();
+
+  expect(propertiesAnimatedIn(mark)).toEqual(new Set(["opacity"]));
+});
+
+test("under a Theme with motion off a loading button's mark spans the button, keeps its place and fades in and out, for a person who has not asked for less motion", async () => {
   await commands.emulateMotionPreference("no-preference");
   setThemeOnRoot({ motion: "off" });
 
@@ -417,29 +447,16 @@ test("under a Theme with motion off a loading button's mark spans the button and
   await new Promise((resolve) => setTimeout(resolve, 500));
 
   expect(placeAndSizeOf(travelling)).toEqual(atFirst);
-  expect(getComputedStyle(travelling).opacity).toBe("1");
+  expect(propertiesAnimatedIn(mark)).toEqual(new Set(["opacity", "width"]));
+  expect(Number(getComputedStyle(travelling).opacity)).toBeLessThan(1);
 });
 
-test("a loading button's mark fades in and out instead of standing still when motion is reduced", async () => {
-  const { mark } = await renderLoadingWithReducedMotion();
-  const animations = mark.getAnimations({ subtree: true });
-  const animatedProperties = animations.flatMap((animation) =>
-    animation.effect instanceof KeyframeEffect
-      ? animation.effect
-          .getKeyframes()
-          .flatMap((keyframe) =>
-            Object.keys(keyframe).filter(
-              (key) =>
-                !["offset", "easing", "composite", "computedOffset"].includes(
-                  key,
-                ),
-            ),
-          )
-      : [],
-  );
+test("a Theme with motion off leaves the fading mark to a person who has asked for less motion", async () => {
+  setThemeOnRoot({ motion: "off" });
 
-  expect(animations.length).toBeGreaterThan(0);
-  expect(new Set(animatedProperties)).toEqual(new Set(["opacity"]));
+  const { mark } = await renderLoadingWithReducedMotion();
+
+  expect(propertiesAnimatedIn(mark)).toEqual(new Set(["opacity"]));
 });
 
 test(
