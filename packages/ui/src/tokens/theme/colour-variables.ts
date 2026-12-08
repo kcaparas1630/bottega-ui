@@ -5,6 +5,7 @@ import {
   isDarkerThan,
   mix,
   mixUntilContrast,
+  mostReadableOn,
 } from "./colour";
 import type { CheckedValues } from "./read-theme";
 import type { FieldPath, Variable } from "./theme";
@@ -53,6 +54,7 @@ export function colourVariables(values: CheckedValues): Variable[] {
   const hoverTurns = set.page !== undefined && isDark(set.page);
   const wordsChange = isSet(set.text, set.panel) || hoverTurns;
   const pageOrTextSet = isSet(set.page, set.text);
+  const edge = set.edge ?? text;
 
   return [
     ["--color-sign-ink", set.text],
@@ -60,6 +62,13 @@ export function colourVariables(values: CheckedValues): Variable[] {
     ["--color-stone-ground", set.page],
     ["--color-panel-white", set.panel],
     ["--color-ink-edge", set.edge ?? set.text],
+    [
+      "--color-on-ink-edge",
+      when(
+        isSet(set.edge, set.text, set.panel),
+        mostReadableOn([edge], [text, panel]),
+      ),
+    ],
     ["--color-line-yellow", set.primary],
     [
       "--color-yellow-deep",

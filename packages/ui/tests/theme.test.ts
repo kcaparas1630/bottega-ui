@@ -565,6 +565,42 @@ test.each([["#3b82f6"], ["#e8590c"], ["#ff00ff"]])(
   },
 );
 
+test.each([["#8899aa"], ["#cccccc"]])(
+  "with a border colour of %s the words on the ink edge read at 4.5:1",
+  (colour) => {
+    const variables = variablesOf({ border: { colour } });
+
+    expect(
+      contrastBetween(tokenValue(variables, "--color-on-ink-edge"), colour),
+    ).toBeGreaterThanOrEqual(4.5);
+  },
+);
+
+test("the words on the ink edge follow the text colour when no border colour is set", () => {
+  const variables = variablesOf({
+    text: { colour: "#f2f2ee" },
+    background: { panel: "#1b1e21" },
+  });
+
+  expect(tokenValue(variables, "--color-on-ink-edge")).toBe("#1b1e21");
+});
+
+test("a Theme that sets no border, text or panel colour leaves the words on the ink edge to the stylesheet", () => {
+  expect(
+    variablesOf({
+      text: { mutedColour: "#55554e" },
+      background: { page: "#f4f1ea" },
+      colours: { primary: "#1d4ed8", error: "#a01010" },
+      border: { radius: 8 },
+      motion: "reduced",
+    })["--color-on-ink-edge"],
+  ).toBeUndefined();
+});
+
+test("in the house design the words on the ink edge are Panel White", () => {
+  expect(houseValueOf("--color-on-ink-edge")).toBe("var(--color-panel-white)");
+});
+
 test("under a dark Theme the dim is darker than the page, so the page itself darkens behind a dialog", () => {
   expect(
     luminanceOf(tokenValue(variablesOf(darkTheme), "--color-dim")),

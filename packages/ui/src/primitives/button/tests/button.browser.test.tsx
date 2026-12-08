@@ -203,6 +203,28 @@ test("a host that sets only the label on yellow changes the primary button's wor
   expect(getComputedStyle(quiet).color).toBe(quietWordsAtRest);
 });
 
+test("a host that sets only the words on the ink edge changes a pressed button's words and nothing else", async () => {
+  const screen = await render(<Button>Back to cart</Button>);
+  const button = screen.getByRole("button", { name: "Back to cart" }).element();
+  const wordsAtRest = getComputedStyle(button).color;
+  const edge = getComputedStyle(button).borderTopColor;
+
+  setTokenOnRoot("--color-on-ink-edge", "rgb(0, 0, 255)");
+
+  expect(getComputedStyle(button).color).toBe(wordsAtRest);
+
+  await userEvent.tab();
+  await userEvent.keyboard("[Space>]");
+
+  await expect
+    .poll(() => getComputedStyle(button).color)
+    .toBe("rgb(0, 0, 255)");
+  expect(getComputedStyle(button).backgroundColor).toBe(edge);
+  expect(getComputedStyle(button).borderTopColor).toBe(edge);
+
+  await userEvent.keyboard("[/Space]");
+});
+
 test("a host that sets only the label on red changes the destructive button's words and nothing else", async () => {
   const screen = await render(
     <>

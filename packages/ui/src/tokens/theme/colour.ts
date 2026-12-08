@@ -51,7 +51,10 @@ export function darkened(colour: string, share: number) {
   return mix(colour, black, share);
 }
 
-function mostReadableOn(fills: readonly string[], words: readonly string[]) {
+export function mostReadableOn(
+  fills: readonly string[],
+  words: readonly string[],
+) {
   const lowestContrastOf = (colour: string) =>
     Math.min(...fills.map((fill) => contrastBetween(colour, fill)));
   const [first = black, ...others] = words;
