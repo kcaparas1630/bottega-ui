@@ -64,6 +64,10 @@ _Avoid_: Effect, showpiece, fancy variant
 The single visual and motion character every styled component shares.
 _Avoid_: Theme (that is what a host app sets through tokens), world, look
 
+**Theme**:
+The small set of values a host app sets to restyle every styled component at once: its colours, typeface, corners and motion. A field left out keeps the house value.
+_Avoid_: Skin, colour scheme
+
 **AI slop**:
 A look, words or page structure made of defaults nobody chose. The test: could it appear unchanged on another product's page?
 _Avoid_: Generic, templated, boring

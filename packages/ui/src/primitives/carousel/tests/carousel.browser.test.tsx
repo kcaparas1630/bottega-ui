@@ -1,6 +1,7 @@
 import { afterEach, expect, test } from "vitest";
 import { commands, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
+import { setTokenOnRoot } from "../../../../tests/harness/host-token";
 import "../../../../tests/harness/test-host.css";
 import { scanRecord } from "../../../../tests/harness/wcag-criteria";
 import { Carousel, CarouselSlide } from "../index";
@@ -54,6 +55,25 @@ test("Next and Previous move one slide at a time and say where the carousel is",
   await expect.poll(() => positionOf(screen)).toBe("Slide 2 of 3");
   await screen.getByRole("button", { name: "Previous slide" }).click();
   await expect.poll(() => positionOf(screen)).toBe("Slide 1 of 3");
+});
+
+test("a host that sets only the words on the ink edge changes a pressed arrow's mark and nothing else", async () => {
+  const screen = await render(<Photos />);
+  const next = screen.getByRole("button", { name: "Next slide" }).element();
+  const markAtRest = getComputedStyle(next).color;
+  const edge = getComputedStyle(next).borderTopColor;
+
+  setTokenOnRoot("--color-on-ink-edge", "rgb(0, 0, 255)");
+
+  expect(getComputedStyle(next).color).toBe(markAtRest);
+
+  next.focus();
+  await userEvent.keyboard("[Space>]");
+
+  await expect.poll(() => getComputedStyle(next).color).toBe("rgb(0, 0, 255)");
+  expect(getComputedStyle(next).backgroundColor).toBe(edge);
+
+  await userEvent.keyboard("[/Space]");
 });
 
 test("a carousel stops at its first and last slides instead of looping", async () => {
@@ -218,4 +238,16 @@ test("moving to the next slide sends the current stop arriving", async () => {
   await expect
     .poll(() => currentStop?.getAnimations().length ?? 0)
     .toBeGreaterThan(0);
+});
+
+test("a host that sets only the label on yellow changes the done mark on a carousel's done stop", async () => {
+  const screen = await render(<Photos />);
+
+  await screen.getByRole("button", { name: "Next slide" }).click();
+  await expect.poll(() => positionOf(screen)).toBe("Slide 2 of 3");
+  setTokenOnRoot("--color-on-yellow", "rgb(0, 0, 255)");
+
+  const doneStop = screen.container.querySelector("[data-state='done']");
+
+  expect(doneStop && getComputedStyle(doneStop).color).toBe("rgb(0, 0, 255)");
 });

@@ -27,7 +27,7 @@ export type TablePartProperties = { children?: ReactNode };
 export type TableRowProperties = { cells: TableCells };
 
 const root =
-  "@container/table min-w-0 overflow-hidden rounded-panel border-2 border-sign-ink bg-panel-white font-house text-sign-ink";
+  "@container/table min-w-0 overflow-hidden rounded-panel border-2 border-ink-edge bg-panel-white font-house text-sign-ink";
 
 const table =
   "w-full border-collapse text-base leading-snug @max-[40rem]/table:block";
@@ -40,13 +40,13 @@ const description = "mt-1 block text-sm font-medium text-timetable-grey";
 const head = "@max-[40rem]/table:hidden";
 
 const column =
-  "border-y-2 border-sign-ink bg-stone-ground px-4 py-2.5 text-start text-sm font-bold whitespace-nowrap data-numeric:text-end";
+  "border-y-2 border-ink-edge bg-stone-ground px-4 py-2.5 text-start text-sm font-bold whitespace-nowrap data-numeric:text-end";
 
 const body =
-  "@max-[40rem]/table:block @max-[40rem]/table:border-t-2 @max-[40rem]/table:border-sign-ink";
+  "@max-[40rem]/table:block @max-[40rem]/table:border-t-2 @max-[40rem]/table:border-ink-edge";
 
 const foot =
-  "border-t-2 border-sign-ink font-extrabold @max-[40rem]/table:block";
+  "border-t-2 border-ink-edge font-extrabold @max-[40rem]/table:block";
 
 const row =
   "border-b-2 border-disabled-fill last:border-b-0 @max-[40rem]/table:grid @max-[40rem]/table:grid-cols-[minmax(0,1fr)_auto] @max-[40rem]/table:gap-x-3 @max-[40rem]/table:gap-y-1.5 @max-[40rem]/table:px-4 @max-[40rem]/table:py-3.5";

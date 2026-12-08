@@ -14,17 +14,17 @@ export type PagerProperties = Omit<
 };
 
 const root =
-  "@container/pager w-full border-t-2 border-sign-ink pt-8 font-house text-sign-ink";
+  "@container/pager w-full border-t-2 border-ink-edge pt-8 font-house text-sign-ink";
 
 const links = "grid gap-4 @min-[40rem]/pager:grid-cols-2";
 
 const link =
-  "group/pager-link grid min-h-24 min-w-0 content-center gap-1.5 rounded-panel border-2 border-sign-ink bg-panel-white px-5 py-4 transition-[background-color] duration-(--motion-quick) ease-(--ease-settle) hover:bg-stone-ground focus-visible:focus-ring active:bg-sign-ink active:text-panel-white active:duration-(--motion-depart) motion-reduce:transition-none";
+  "group/pager-link grid min-h-24 min-w-0 content-center gap-1.5 rounded-panel border-2 border-ink-edge bg-panel-white px-5 py-4 transition-[background-color] duration-(--motion-quick) ease-(--ease-settle) hover:bg-stone-ground focus-visible:focus-ring active:bg-ink-edge active:text-on-ink-edge active:duration-(--motion-depart) motion-reduce:transition-none";
 
 const nextLink = "justify-items-end text-end @min-[40rem]/pager:col-start-2";
 
 const direction =
-  "flex items-center gap-2 text-label leading-tight font-bold text-timetable-grey group-active/pager-link:text-panel-white";
+  "flex items-center gap-2 text-label leading-tight font-bold text-timetable-grey group-active/pager-link:text-on-ink-edge";
 
 const title =
   "min-w-0 text-2xl font-extrabold tracking-[-0.02em] wrap-anywhere";

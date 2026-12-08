@@ -1,6 +1,7 @@
 import { afterEach, expect, test } from "vitest";
 import { commands, page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
+import { setTokenOnRoot } from "../../../../tests/harness/host-token";
 import "../../../../tests/harness/test-host.css";
 import { scanRecord } from "../../../../tests/harness/wcag-criteria";
 import { Button } from "../../button";
@@ -37,6 +38,27 @@ function highlighted() {
   return document.querySelector("[role='menuitem'][data-highlighted]")
     ?.textContent;
 }
+
+test("a host that sets only the words on the ink edge changes the highlighted row's words and nothing else", async () => {
+  const screen = await render(<OrderActions />);
+
+  await userEvent.tab();
+  await userEvent.keyboard("{Enter}");
+  await expect.poll(highlighted).toBe("Edit address");
+
+  const row = screen.getByRole("menuitem", { name: "Edit address" }).element();
+  const other = screen
+    .getByRole("menuitem", { name: "Duplicate order" })
+    .element();
+  const fillAtRest = getComputedStyle(row).backgroundColor;
+  const otherWordsAtRest = getComputedStyle(other).color;
+
+  setTokenOnRoot("--color-on-ink-edge", "rgb(0, 0, 255)");
+
+  await expect.poll(() => getComputedStyle(row).color).toBe("rgb(0, 0, 255)");
+  expect(getComputedStyle(row).backgroundColor).toBe(fillAtRest);
+  expect(getComputedStyle(other).color).toBe(otherWordsAtRest);
+});
 
 test(
   "a menu opens from its button with the first row highlighted, and from the up arrow with the last",

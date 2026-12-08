@@ -2,6 +2,7 @@ import { useState } from "react";
 import { afterEach, expect, test } from "vitest";
 import { commands, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
+import { setTokenOnRoot } from "../../../../tests/harness/host-token";
 import "../../../../tests/harness/test-host.css";
 import { scanRecord } from "../../../../tests/harness/wcag-criteria";
 import { Stepper } from "../index";
@@ -694,4 +695,24 @@ test("a done stop ahead of the current one is outlined, so yellow stays behind t
   expect(fillOf(2)).not.toBe(fillOf(0));
   expect(fillOf(2)).toBe(fillOf(3));
   expect(marks[2]?.querySelector("svg")).not.toBeNull();
+});
+
+function doneMarkColours(container: Element) {
+  return [...container.querySelectorAll("li[data-state='done'] svg")].map(
+    (doneMark) => getComputedStyle(doneMark).color,
+  );
+}
+
+test("a host that sets only the label on yellow changes the done mark on a yellow stop, and leaves the one on a white stop ahead of the current step in ink", async () => {
+  const screen = await render(
+    <Stepper steps={checkout} current={1} reached={3} />,
+  );
+  const [, inkAtRest] = doneMarkColours(screen.container);
+
+  setTokenOnRoot("--color-on-yellow", "rgb(0, 0, 255)");
+
+  expect(doneMarkColours(screen.container)).toEqual([
+    "rgb(0, 0, 255)",
+    inkAtRest,
+  ]);
 });

@@ -2,12 +2,49 @@ import { useState } from "react";
 import { afterEach, expect, test } from "vitest";
 import { commands, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
+import { setTokenOnRoot } from "../../../../tests/harness/host-token";
 import "../../../../tests/harness/test-host.css";
 import { scanRecord } from "../../../../tests/harness/wcag-criteria";
 import { Checkbox, CheckboxGroup } from "../index";
 
 afterEach(async () => {
   await commands.emulateMotionPreference("no-preference");
+});
+
+test("a host that sets only the ink edge changes a checked box's fill and leaves its label's words alone", async () => {
+  const screen = await render(
+    <Checkbox label="Leave with a neighbour" defaultChecked />,
+  );
+  const box = screen
+    .getByRole("checkbox", { name: "Leave with a neighbour" })
+    .element();
+  const words = screen.getByText("Leave with a neighbour").element();
+  const wordsAtRest = getComputedStyle(words).color;
+
+  setTokenOnRoot("--color-ink-edge", "rgb(0, 0, 255)");
+
+  await expect
+    .poll(() => getComputedStyle(box).backgroundColor)
+    .toBe("rgb(0, 0, 255)");
+  expect(getComputedStyle(words).color).toBe(wordsAtRest);
+});
+
+test("a host that sets only the words on the ink edge changes a checked box's mark and nothing else", async () => {
+  const screen = await render(
+    <Checkbox label="Leave with a neighbour" defaultChecked />,
+  );
+  const box = screen
+    .getByRole("checkbox", { name: "Leave with a neighbour" })
+    .element();
+  const words = screen.getByText("Leave with a neighbour").element();
+  const fillAtRest = getComputedStyle(box).backgroundColor;
+  const wordsAtRest = getComputedStyle(words).color;
+
+  setTokenOnRoot("--color-on-ink-edge", "rgb(0, 0, 255)");
+
+  await expect.poll(() => getComputedStyle(box).color).toBe("rgb(0, 0, 255)");
+  expect(getComputedStyle(box).backgroundColor).toBe(fillAtRest);
+  expect(getComputedStyle(words).color).toBe(wordsAtRest);
 });
 
 test(

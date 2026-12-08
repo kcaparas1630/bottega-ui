@@ -27,15 +27,15 @@ const stop =
 const lineToNextStop = "absolute top-4 left-[22px] h-3 w-full bg-ahead-grey";
 
 const travelledLine =
-  "absolute inset-0 border-y-2 border-sign-ink bg-line-yellow [clip-path:inset(-2px_100%_-2px_0)] transition-[clip-path] duration-(--motion-travel) ease-(--ease-travel) data-travelled:[clip-path:inset(-2px_0_-2px_0)] group-data-[direction=back]/stepper:duration-(--motion-return) group-data-[direction=back]/stepper:ease-(--ease-settle) motion-reduce:transition-none";
+  "absolute inset-0 border-y-2 border-ink-edge bg-line-yellow [clip-path:inset(-2px_100%_-2px_0)] transition-[clip-path] duration-(--motion-travel) ease-(--ease-travel) data-travelled:[clip-path:inset(-2px_0_-2px_0)] group-data-[direction=back]/stepper:duration-(--motion-return) group-data-[direction=back]/stepper:ease-(--ease-settle) motion-reduce:transition-none";
 
 const markAtRest =
   "relative z-10 grid size-11 shrink-0 place-items-center rounded-full bg-panel-white text-base leading-none font-extrabold tabular-nums transition-[background-color] duration-(--motion-quick) ease-(--ease-settle) motion-reduce:transition-none";
 
 const markByState: Record<Stop["state"], string> = {
-  done: "border-2 border-sign-ink bg-line-yellow text-sign-ink group-hover/stop:bg-yellow-deep",
+  done: "border-2 border-ink-edge bg-line-yellow text-on-yellow group-hover/stop:bg-yellow-deep",
   current:
-    "border-[6px] border-line-yellow text-sign-ink shadow-[inset_0_0_0_2px_var(--color-sign-ink),0_0_0_3px_var(--color-sign-ink)]",
+    "border-[6px] border-line-yellow text-sign-ink shadow-[inset_0_0_0_2px_var(--color-ink-edge),0_0_0_3px_var(--color-ink-edge)]",
   ahead: "border-[6px] border-ahead-grey text-timetable-grey",
 };
 
@@ -45,7 +45,8 @@ const arrivalByDirection: Record<TravelDirection, string> = {
   back: "",
 };
 
-const doneAfterCurrent = "bg-panel-white group-hover/stop:bg-stone-ground";
+const doneAfterCurrent =
+  "bg-panel-white text-sign-ink group-hover/stop:bg-stone-ground";
 
 function markClassName(stop: Stop, arriving: TravelDirection | undefined) {
   return mergeClasses(

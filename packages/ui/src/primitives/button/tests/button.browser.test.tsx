@@ -2,6 +2,7 @@ import { useState } from "react";
 import { afterEach, expect, test, vi } from "vitest";
 import { commands, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
+import { setTokenOnRoot } from "../../../../tests/harness/host-token";
 import "../../../../tests/harness/test-host.css";
 import { scanRecord } from "../../../../tests/harness/wcag-criteria";
 import { Button, buttonVariants } from "../index";
@@ -148,6 +149,107 @@ afterEach(async () => {
   await commands.emulateMotionPreference("no-preference");
 });
 
+test("a host that sets only the ink edge changes a button's border and focus ring and leaves its words alone", async () => {
+  const screen = await render(<Button>Back to cart</Button>);
+  const button = screen.getByRole("button", { name: "Back to cart" }).element();
+  const wordsAtRest = getComputedStyle(button).color;
+
+  setTokenOnRoot("--color-ink-edge", "rgb(0, 0, 255)");
+  await userEvent.tab();
+
+  const look = getComputedStyle(button);
+
+  expect(look.borderTopColor).toBe("rgb(0, 0, 255)");
+  expect(look.boxShadow).toContain("rgb(0, 0, 255)");
+  expect(look.color).toBe(wordsAtRest);
+});
+
+test("a host that sets only Sign Ink still changes a button's words, border and focus ring together", async () => {
+  const screen = await render(<Button>Back to cart</Button>);
+  const button = screen.getByRole("button", { name: "Back to cart" }).element();
+
+  setTokenOnRoot("--color-sign-ink", "rgb(0, 0, 255)");
+  await userEvent.tab();
+
+  await expect
+    .poll(() => getComputedStyle(button).color)
+    .toBe("rgb(0, 0, 255)");
+  expect(getComputedStyle(button).borderTopColor).toBe("rgb(0, 0, 255)");
+  expect(getComputedStyle(button).boxShadow).toContain("rgb(0, 0, 255)");
+});
+
+test("a host that sets only the label on yellow changes the primary button's words and nothing else", async () => {
+  const screen = await render(
+    <>
+      <Button variant="primary">Continue to payment</Button>
+      <Button>Back to cart</Button>
+    </>,
+  );
+  const primary = screen
+    .getByRole("button", { name: "Continue to payment" })
+    .element();
+  const quiet = screen.getByRole("button", { name: "Back to cart" }).element();
+  const fillAtRest = getComputedStyle(primary).backgroundColor;
+  const borderAtRest = getComputedStyle(primary).borderTopColor;
+  const quietWordsAtRest = getComputedStyle(quiet).color;
+
+  setTokenOnRoot("--color-on-yellow", "rgb(0, 0, 255)");
+
+  await expect
+    .poll(() => getComputedStyle(primary).color)
+    .toBe("rgb(0, 0, 255)");
+  expect(getComputedStyle(primary).backgroundColor).toBe(fillAtRest);
+  expect(getComputedStyle(primary).borderTopColor).toBe(borderAtRest);
+  expect(getComputedStyle(quiet).color).toBe(quietWordsAtRest);
+});
+
+test("a host that sets only the words on the ink edge changes a pressed button's words and nothing else", async () => {
+  const screen = await render(<Button>Back to cart</Button>);
+  const button = screen.getByRole("button", { name: "Back to cart" }).element();
+  const wordsAtRest = getComputedStyle(button).color;
+  const edge = getComputedStyle(button).borderTopColor;
+
+  setTokenOnRoot("--color-on-ink-edge", "rgb(0, 0, 255)");
+
+  expect(getComputedStyle(button).color).toBe(wordsAtRest);
+
+  await userEvent.tab();
+  await userEvent.keyboard("[Space>]");
+
+  await expect
+    .poll(() => getComputedStyle(button).color)
+    .toBe("rgb(0, 0, 255)");
+  expect(getComputedStyle(button).backgroundColor).toBe(edge);
+  expect(getComputedStyle(button).borderTopColor).toBe(edge);
+
+  await userEvent.keyboard("[/Space]");
+});
+
+test("a host that sets only the label on red changes the destructive button's words and nothing else", async () => {
+  const screen = await render(
+    <>
+      <Button variant="destructive">Delete address</Button>
+      <Button>Cancel</Button>
+    </>,
+  );
+  const destructive = screen
+    .getByRole("button", { name: "Delete address" })
+    .element();
+  const quiet = screen.getByRole("button", { name: "Cancel" }).element();
+  const fillAtRest = getComputedStyle(destructive).backgroundColor;
+  const borderAtRest = getComputedStyle(destructive).borderTopColor;
+  const quietFillAtRest = getComputedStyle(quiet).backgroundColor;
+
+  setTokenOnRoot("--color-on-red", "rgb(0, 0, 255)");
+
+  await expect
+    .poll(() => getComputedStyle(destructive).color)
+    .toBe("rgb(0, 0, 255)");
+  expect(getComputedStyle(destructive).backgroundColor).toBe(fillAtRest);
+  expect(getComputedStyle(destructive).borderTopColor).toBe(borderAtRest);
+  expect(getComputedStyle(quiet).backgroundColor).toBe(quietFillAtRest);
+});
+
 function arrowOf(button: Element) {
   const arrow = button.querySelector("[data-forward-arrow]");
   if (!arrow) {
@@ -244,7 +346,7 @@ function loadingMarkOf(button: Element) {
   return button.querySelector("[data-loading-mark]");
 }
 
-test("a loading primary keeps its resting fill and shows a mark travelling along its bottom", async () => {
+test("a loading primary keeps its resting fill and shows a mark segment along its bottom", async () => {
   const screen = await render(
     <div className="flex gap-3">
       <Button variant="primary">Continue to payment</Button>
@@ -287,46 +389,74 @@ async function renderLoadingWithReducedMotion() {
   const mark = loadingMarkOf(
     screen.getByRole("button", { name: "Placing order" }).element(),
   );
-  const travelling = mark?.firstElementChild;
-  if (!mark || !travelling) {
+  const segment = mark?.firstElementChild;
+  if (!mark || !segment) {
     throw new Error("The loading button has no mark.");
   }
 
-  return { mark, travelling };
+  return { mark, segment };
 }
 
-test("a loading button's mark spans the button and keeps its place and size when motion is reduced", async () => {
-  const { mark, travelling } = await renderLoadingWithReducedMotion();
-  const atFirst = placeAndSizeOf(travelling);
+function isWithinAPixel(one: number, other: number) {
+  return Math.abs(one - other) <= 1;
+}
+
+test("a loading button's mark is a third of its groove, held in the middle, and keeps its place and size when motion is reduced", async () => {
+  const { mark, segment } = await renderLoadingWithReducedMotion();
+  const groove = placeAndSizeOf(mark);
+  const atFirst = placeAndSizeOf(segment);
 
   await new Promise((resolve) => setTimeout(resolve, 500));
 
-  expect(placeAndSizeOf(travelling)).toEqual(atFirst);
-  expect(travelling.getBoundingClientRect().width).toBe(
-    mark.getBoundingClientRect().width,
-  );
+  expect(placeAndSizeOf(segment)).toEqual(atFirst);
+  expect(isWithinAPixel(atFirst.width, groove.width / 3)).toBe(true);
+  expect(
+    isWithinAPixel(
+      atFirst.left + atFirst.width / 2,
+      groove.left + groove.width / 2,
+    ),
+  ).toBe(true);
 });
 
-test("a loading button's mark fades in and out instead of standing still when motion is reduced", async () => {
+test("a loading button's groove is drawn the same when motion is reduced as when the mark travels", async () => {
   const { mark } = await renderLoadingWithReducedMotion();
-  const animations = mark.getAnimations({ subtree: true });
-  const animatedProperties = animations.flatMap((animation) =>
-    animation.effect instanceof KeyframeEffect
-      ? animation.effect
-          .getKeyframes()
-          .flatMap((keyframe) =>
-            Object.keys(keyframe).filter(
-              (key) =>
-                !["offset", "easing", "composite", "computedOffset"].includes(
-                  key,
-                ),
-            ),
-          )
-      : [],
-  );
+  const underReducedMotion = getComputedStyle(mark).backgroundColor;
 
-  expect(animations.length).toBeGreaterThan(0);
-  expect(new Set(animatedProperties)).toEqual(new Set(["opacity"]));
+  await commands.emulateMotionPreference("no-preference");
+
+  expect(underReducedMotion).toMatch(/\/ 0\.25\)$/);
+  expect(getComputedStyle(mark).backgroundColor).toBe(underReducedMotion);
+});
+
+function propertiesAnimatedIn(mark: Element) {
+  return new Set(
+    mark
+      .getAnimations({ subtree: true })
+      .flatMap((animation) =>
+        animation.effect instanceof KeyframeEffect
+          ? animation.effect
+              .getKeyframes()
+              .flatMap((keyframe) =>
+                Object.keys(keyframe).filter(
+                  (key) =>
+                    ![
+                      "offset",
+                      "easing",
+                      "composite",
+                      "computedOffset",
+                    ].includes(key),
+                ),
+              )
+          : [],
+      ),
+  );
+}
+
+test("a loading button's mark fades in and out while its groove does not when motion is reduced", async () => {
+  const { mark } = await renderLoadingWithReducedMotion();
+
+  expect(propertiesAnimatedIn(mark)).toEqual(new Set(["opacity"]));
+  expect(mark.getAnimations()).toEqual([]);
 });
 
 test(
@@ -410,6 +540,37 @@ test("a loading link-style button draws its loading mark in place of its underli
     textWidth,
     0,
   );
+});
+
+test("a loading link-style button's mark is a third as wide as its underline was when motion is reduced", async () => {
+  await commands.emulateMotionPreference("reduce");
+
+  const screen = await render(
+    <>
+      <Button variant="link">Send code</Button>
+      <Button variant="link" loading>
+        Send code
+      </Button>
+    </>,
+  );
+  const [atRest, loading] = screen
+    .getByRole("button", { name: "Send code" })
+    .elements();
+
+  if (!atRest || !loading) {
+    throw new Error("The two link buttons were not drawn.");
+  }
+
+  const style = getComputedStyle(atRest);
+  const underlineWidth =
+    atRest.getBoundingClientRect().width -
+    Number.parseFloat(style.paddingLeft) -
+    Number.parseFloat(style.paddingRight);
+  const segmentWidth =
+    loadingMarkOf(loading)?.firstElementChild?.getBoundingClientRect().width ??
+    Number.NaN;
+
+  expect(isWithinAPixel(segmentWidth, underlineWidth / 3)).toBe(true);
 });
 
 test("a disabled link-style button loses its underline", async () => {

@@ -31,7 +31,7 @@ const slide = "min-w-0 shrink-0 basis-full snap-start";
 const controls = "flex items-center gap-4";
 
 const moveButton =
-  "grid size-11 shrink-0 cursor-pointer place-items-center rounded-control border-2 border-sign-ink bg-panel-white text-sign-ink transition-[background-color,color] duration-(--motion-quick) ease-(--ease-settle) hover:not-disabled:bg-stone-ground focus-visible:focus-ring active:not-disabled:bg-sign-ink active:not-disabled:text-panel-white active:not-disabled:duration-(--motion-depart) disabled:cursor-not-allowed disabled:border-disabled-border disabled:bg-disabled-fill disabled:text-timetable-grey motion-reduce:transition-none";
+  "grid size-11 shrink-0 cursor-pointer place-items-center rounded-control border-2 border-ink-edge bg-panel-white text-sign-ink transition-[background-color,color] duration-(--motion-quick) ease-(--ease-settle) hover:not-disabled:bg-stone-ground focus-visible:focus-ring active:not-disabled:bg-ink-edge active:not-disabled:text-on-ink-edge active:not-disabled:duration-(--motion-depart) disabled:cursor-not-allowed disabled:border-disabled-border disabled:bg-disabled-fill disabled:text-timetable-grey motion-reduce:transition-none";
 
 const position = "grid min-w-0 flex-1 justify-items-center gap-2";
 
@@ -39,15 +39,15 @@ const line =
   "relative flex h-3 w-full max-w-72 items-center justify-between bg-ahead-grey";
 
 const travelledLine =
-  "absolute inset-0 border-y-2 border-sign-ink bg-line-yellow [clip-path:inset(-2px_calc((1-var(--travelled))*100%)_-2px_0)] transition-[clip-path] duration-(--motion-travel) ease-(--ease-travel) group-data-[direction=back]/carousel:duration-(--motion-return) group-data-[direction=back]/carousel:ease-(--ease-settle) motion-reduce:transition-none";
+  "absolute inset-0 border-y-2 border-ink-edge bg-line-yellow [clip-path:inset(-2px_calc((1-var(--travelled))*100%)_-2px_0)] transition-[clip-path] duration-(--motion-travel) ease-(--ease-travel) group-data-[direction=back]/carousel:duration-(--motion-return) group-data-[direction=back]/carousel:ease-(--ease-settle) motion-reduce:transition-none";
 
 const stopAtRest =
   "relative z-10 grid size-6 shrink-0 place-items-center rounded-full bg-panel-white text-sign-ink";
 
 const stopByState: Record<CarouselStopState, string> = {
-  done: "border-2 border-sign-ink bg-line-yellow",
+  done: "border-2 border-ink-edge bg-line-yellow text-on-yellow",
   current:
-    "border-[5px] border-line-yellow shadow-[inset_0_0_0_2px_var(--color-sign-ink),0_0_0_2px_var(--color-sign-ink)]",
+    "border-[5px] border-line-yellow shadow-[inset_0_0_0_2px_var(--color-ink-edge),0_0_0_2px_var(--color-ink-edge)]",
   ahead: "border-[5px] border-ahead-grey",
 };
 

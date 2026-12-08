@@ -19,7 +19,7 @@ const header = "flex items-start justify-between gap-4";
 const title = mergeClasses(look.title, "pt-2");
 
 const close =
-  "grid size-11 shrink-0 cursor-pointer place-items-center rounded-control border-2 border-sign-ink bg-panel-white text-sign-ink transition-[background-color,translate] duration-(--motion-quick) ease-(--ease-settle) hover:bg-stone-ground focus-visible:focus-ring active:translate-y-px motion-reduce:transition-none";
+  "grid size-11 shrink-0 cursor-pointer place-items-center rounded-control border-2 border-ink-edge bg-panel-white text-sign-ink transition-[background-color,translate] duration-(--motion-quick) ease-(--ease-settle) hover:bg-stone-ground focus-visible:focus-ring active:translate-y-px motion-reduce:transition-none";
 
 const body = "mt-6 grid content-start gap-4";
 
