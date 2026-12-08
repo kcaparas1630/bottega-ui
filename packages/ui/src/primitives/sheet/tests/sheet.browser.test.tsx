@@ -1,6 +1,7 @@
 import { afterEach, expect, test } from "vitest";
 import { commands, page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
+import { setTokenOnRoot } from "../../../../tests/harness/host-token";
 import "../../../../tests/harness/test-host.css";
 import { scanRecord } from "../../../../tests/harness/wcag-criteria";
 import { Button } from "../../button";
@@ -153,6 +154,22 @@ test("with reduced motion a sheet and the dim behind it appear without moving", 
     getComputedStyle(screen.getByRole("dialog").element()).transitionProperty,
   ).toBe("none");
   expect(dim && getComputedStyle(dim).transitionProperty).toBe("none");
+});
+
+test("a host that sets only the dim changes the layer behind an open sheet", async () => {
+  await commands.emulateMotionPreference("reduce");
+
+  const screen = await render(<Menu />);
+
+  await screen.getByRole("button", { name: "Menu" }).click();
+  await expect.element(screen.getByRole("dialog")).toBeVisible();
+  setTokenOnRoot("--color-dim", "rgb(0, 0, 0)");
+
+  const dim = document.querySelector("[data-sheet-dim]");
+
+  expect(dim && getComputedStyle(dim).backgroundColor).toMatch(
+    /^oklab\(0 0 0 \/ /,
+  );
 });
 
 test("an open sheet passes an accessibility scan", async () => {

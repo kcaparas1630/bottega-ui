@@ -33,6 +33,10 @@
   --color-stone-ground: #ecece6;
   --color-panel-white: #ffffff;
   --color-sign-ink: #171715;
+  --color-ink-edge: var(--color-sign-ink);
+  --color-on-yellow: var(--color-sign-ink);
+  --color-on-red: var(--color-panel-white);
+  --color-dim: var(--color-sign-ink);
   --color-timetable-grey: #55554e;
   --color-ahead-grey: #85857d;
   --color-disabled-fill: #d9d9d2;
@@ -160,7 +164,7 @@
   box-shadow:
     var(--inner-edge, 0 0 #0000),
     0 0 0 3px var(--color-panel-white),
-    0 0 0 6px var(--color-sign-ink);
+    0 0 0 6px var(--color-ink-edge);
 }
 
 @utility inner-edge {

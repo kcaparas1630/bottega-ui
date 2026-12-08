@@ -17,7 +17,7 @@ export type AccordionItemProperties = Omit<
   classNames?: AccordionItemClassNames | undefined;
 };
 
-const accordion = "border-y-2 border-sign-ink font-house text-sign-ink";
+const accordion = "border-y-2 border-ink-edge font-house text-sign-ink";
 
 const item = "border-disabled-fill not-first:border-t-2";
 

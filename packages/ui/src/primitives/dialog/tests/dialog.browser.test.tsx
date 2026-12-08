@@ -1,6 +1,7 @@
 import { afterEach, expect, test } from "vitest";
 import { commands, page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
+import { setTokenOnRoot } from "../../../../tests/harness/host-token";
 import "../../../../tests/harness/test-host.css";
 import { scanRecord } from "../../../../tests/harness/wcag-criteria";
 import { Button } from "../../button";
@@ -180,6 +181,49 @@ test("with reduced motion a dialog and the dim behind it appear without moving",
     getComputedStyle(screen.getByRole("dialog").element()).transitionProperty,
   ).toBe("none");
   expect(dim && getComputedStyle(dim).transitionProperty).toBe("none");
+});
+
+function dimColour() {
+  const dim = document.querySelector("[data-dialog-dim]");
+
+  if (dim === null) {
+    throw new Error("The open dialog has no dim behind it.");
+  }
+
+  return getComputedStyle(dim).backgroundColor;
+}
+
+test("a host that sets only the dim changes the layer behind an open dialog and nothing else", async () => {
+  await commands.emulateMotionPreference("reduce");
+
+  const screen = await render(<RenameAddress />);
+
+  await screen.getByRole("button", { name: "Rename" }).click();
+  await expect.element(screen.getByRole("dialog")).toBeVisible();
+
+  const dialog = screen.getByRole("dialog").element();
+  const dimAtRest = dimColour();
+  const wordsAtRest = getComputedStyle(dialog).color;
+  const borderAtRest = getComputedStyle(dialog).borderTopColor;
+
+  setTokenOnRoot("--color-dim", "rgb(0, 0, 0)");
+
+  expect(dimColour()).not.toBe(dimAtRest);
+  expect(dimColour()).toMatch(/^oklab\(0 0 0 \/ /);
+  expect(getComputedStyle(dialog).color).toBe(wordsAtRest);
+  expect(getComputedStyle(dialog).borderTopColor).toBe(borderAtRest);
+});
+
+test("a host that sets only Sign Ink still changes the dim behind an open dialog", async () => {
+  await commands.emulateMotionPreference("reduce");
+
+  const screen = await render(<RenameAddress />);
+
+  await screen.getByRole("button", { name: "Rename" }).click();
+  await expect.element(screen.getByRole("dialog")).toBeVisible();
+  setTokenOnRoot("--color-sign-ink", "rgb(0, 0, 0)");
+
+  expect(dimColour()).toMatch(/^oklab\(0 0 0 \/ /);
 });
 
 test("a dialog speaks the language it is given", async () => {

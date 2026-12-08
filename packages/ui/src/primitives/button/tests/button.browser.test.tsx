@@ -2,6 +2,7 @@ import { useState } from "react";
 import { afterEach, expect, test, vi } from "vitest";
 import { commands, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
+import { setTokenOnRoot } from "../../../../tests/harness/host-token";
 import "../../../../tests/harness/test-host.css";
 import { scanRecord } from "../../../../tests/harness/wcag-criteria";
 import { Button, buttonVariants } from "../index";
@@ -146,6 +147,85 @@ test("a hovered quiet button visibly changes from rest yet stays lighter than th
 
 afterEach(async () => {
   await commands.emulateMotionPreference("no-preference");
+});
+
+test("a host that sets only the ink edge changes a button's border and focus ring and leaves its words alone", async () => {
+  const screen = await render(<Button>Back to cart</Button>);
+  const button = screen.getByRole("button", { name: "Back to cart" }).element();
+  const wordsAtRest = getComputedStyle(button).color;
+
+  setTokenOnRoot("--color-ink-edge", "rgb(0, 0, 255)");
+  await userEvent.tab();
+
+  const look = getComputedStyle(button);
+
+  expect(look.borderTopColor).toBe("rgb(0, 0, 255)");
+  expect(look.boxShadow).toContain("rgb(0, 0, 255)");
+  expect(look.color).toBe(wordsAtRest);
+});
+
+test("a host that sets only Sign Ink still changes a button's words, border and focus ring together", async () => {
+  const screen = await render(<Button>Back to cart</Button>);
+  const button = screen.getByRole("button", { name: "Back to cart" }).element();
+
+  setTokenOnRoot("--color-sign-ink", "rgb(0, 0, 255)");
+  await userEvent.tab();
+
+  await expect
+    .poll(() => getComputedStyle(button).color)
+    .toBe("rgb(0, 0, 255)");
+  expect(getComputedStyle(button).borderTopColor).toBe("rgb(0, 0, 255)");
+  expect(getComputedStyle(button).boxShadow).toContain("rgb(0, 0, 255)");
+});
+
+test("a host that sets only the label on yellow changes the primary button's words and nothing else", async () => {
+  const screen = await render(
+    <>
+      <Button variant="primary">Continue to payment</Button>
+      <Button>Back to cart</Button>
+    </>,
+  );
+  const primary = screen
+    .getByRole("button", { name: "Continue to payment" })
+    .element();
+  const quiet = screen.getByRole("button", { name: "Back to cart" }).element();
+  const fillAtRest = getComputedStyle(primary).backgroundColor;
+  const borderAtRest = getComputedStyle(primary).borderTopColor;
+  const quietWordsAtRest = getComputedStyle(quiet).color;
+
+  setTokenOnRoot("--color-on-yellow", "rgb(0, 0, 255)");
+
+  await expect
+    .poll(() => getComputedStyle(primary).color)
+    .toBe("rgb(0, 0, 255)");
+  expect(getComputedStyle(primary).backgroundColor).toBe(fillAtRest);
+  expect(getComputedStyle(primary).borderTopColor).toBe(borderAtRest);
+  expect(getComputedStyle(quiet).color).toBe(quietWordsAtRest);
+});
+
+test("a host that sets only the label on red changes the destructive button's words and nothing else", async () => {
+  const screen = await render(
+    <>
+      <Button variant="destructive">Delete address</Button>
+      <Button>Cancel</Button>
+    </>,
+  );
+  const destructive = screen
+    .getByRole("button", { name: "Delete address" })
+    .element();
+  const quiet = screen.getByRole("button", { name: "Cancel" }).element();
+  const fillAtRest = getComputedStyle(destructive).backgroundColor;
+  const borderAtRest = getComputedStyle(destructive).borderTopColor;
+  const quietFillAtRest = getComputedStyle(quiet).backgroundColor;
+
+  setTokenOnRoot("--color-on-red", "rgb(0, 0, 255)");
+
+  await expect
+    .poll(() => getComputedStyle(destructive).color)
+    .toBe("rgb(0, 0, 255)");
+  expect(getComputedStyle(destructive).backgroundColor).toBe(fillAtRest);
+  expect(getComputedStyle(destructive).borderTopColor).toBe(borderAtRest);
+  expect(getComputedStyle(quiet).backgroundColor).toBe(quietFillAtRest);
 });
 
 function arrowOf(button: Element) {
