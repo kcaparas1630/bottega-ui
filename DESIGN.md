@@ -53,7 +53,7 @@ A stone ground and near-black ink carry almost everything; one yellow does the m
 
 - **Stone Ground** (#ECECE6): the page background, and the hover fill of the quiet button, which keeps its ink edge and label. A hovered quiet button sinks toward the page instead of filling with ink, so it never outweighs the one yellow action; solid ink is kept for pressed.
 - **Panel White** (#FFFFFF): input fills, panels, the quiet button, the gap inside the focus ring.
-- **Sign Ink** (#171715): text, every control border, the edge on every yellow shape, the focus ring, the pressed state of the primary button (white label, 17.95:1). 15.14:1 on stone.
+- **Sign Ink** (#171715): text and the marks drawn with it, and the colour the Ink Edge takes (a white label on it measures 17.95:1). 15.14:1 on stone.
 - **Timetable Grey** (#55554E): help text, step status, secondary labels. 6.33:1 on stone, 7.51:1 on white.
 - **Ahead Grey** (#85857D): the part of a line not yet travelled and the ring of an upcoming stop. It measures 3.13:1 on stone, the 3:1 a meaningful graphic needs. Darkened from the sketch's #A9A9A1 (1.99:1); provisional until proven on the stepper.
 - **Disabled Fill** (#D9D9D2) with **Disabled Border** (#8A8A82): disabled inputs and buttons, with Timetable Grey text (5.30:1). Disabled Fill alone is also an Accordion's pressed title row, under ink text.
@@ -69,7 +69,7 @@ A dark theme has not been designed. `[to be resolved during implementation]`
 
 ### Named Rules
 
-**The Ink Edge Rule.** Yellow never stands alone on a light surface. Every yellow shape (button, line, stop) carries a 2px Sign Ink edge, because yellow against stone is 1.51:1 and the edge is what makes the shape visible.
+**The Ink Edge Rule.** Yellow never stands alone on a light surface. Every yellow shape (button, line, stop) carries a 2px edge in the Ink Edge colour (`--color-ink-edge`, Sign Ink in the house design), because yellow against stone is 1.51:1 and the edge is what makes the shape visible.
 
 **The Travelled Rule.** On a line, yellow means behind you and grey means ahead. No third colour appears on a line. A done stop ahead of the current one, left there when a person returns to an earlier step, keeps its ink check on a white mark: never yellow.
 
