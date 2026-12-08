@@ -288,10 +288,10 @@ test("a dark Theme set on the root reaches a button, a field and an open dialog,
   const screen = await render(<RenameAddressBesideAField />);
 
   setThemeOnRoot({
-    text: { colour: "#f2f2ee" },
+    text: { colour: "#f2f2ee", mutedColour: "#b4b4ac" },
     background: { page: "#101214", panel: "#1b1e21" },
     border: { colour: "#8899aa", radius: 8 },
-    colours: { primary: "#1d4ed8" },
+    colours: { primary: "#1d4ed8", error: "#ff8a80" },
   });
 
   const button = screen.getByRole("button", { name: "Rename" });

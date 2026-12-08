@@ -12,6 +12,7 @@ import type { FieldPath, Variable } from "./theme";
 
 const house = {
   text: "#171715",
+  mutedText: "#55554e",
   page: "#ecece6",
   panel: "#ffffff",
   primary: "#f2b90c",
@@ -34,9 +35,10 @@ function when(sent: boolean, colour: string) {
   return sent ? colour : undefined;
 }
 
-export function colourVariables(values: CheckedValues): Variable[] {
+export function workedOutColours(values: CheckedValues) {
   const set = {
     text: colourAt(values, "text.colour"),
+    mutedText: colourAt(values, "text.mutedColour"),
     page: colourAt(values, "background.page"),
     panel: colourAt(values, "background.panel"),
     edge: colourAt(values, "border.colour"),
@@ -46,28 +48,39 @@ export function colourVariables(values: CheckedValues): Variable[] {
   const text = set.text ?? house.text;
   const page = set.page ?? house.page;
   const panel = set.panel ?? house.panel;
-  const primary = fillWithHover(set.primary ?? house.primary, page, [
+  const edge = set.edge ?? text;
+  const primary = set.primary ?? house.primary;
+  const error = set.error ?? house.error;
+
+  return {
+    set,
     text,
+    mutedText: set.mutedText ?? house.mutedText,
+    page,
     panel,
-  ]);
-  const error = fillWithHover(set.error ?? house.error, page, [text, panel]);
+    edge,
+    wordsOnEdge: mostReadableOn([edge], [text, panel]),
+    primary: { fill: primary, ...fillWithHover(primary, page, [text, panel]) },
+    error: { fill: error, ...fillWithHover(error, page, [text, panel]) },
+  };
+}
+
+export function colourVariables(values: CheckedValues): Variable[] {
+  const { set, text, page, wordsOnEdge, primary, error } =
+    workedOutColours(values);
   const hoverTurns = set.page !== undefined && isDark(set.page);
   const wordsChange = isSet(set.text, set.panel) || hoverTurns;
   const pageOrTextSet = isSet(set.page, set.text);
-  const inkEdge = set.edge ?? text;
 
   return [
     ["--color-sign-ink", set.text],
-    ["--color-timetable-grey", colourAt(values, "text.mutedColour")],
+    ["--color-timetable-grey", set.mutedText],
     ["--color-stone-ground", set.page],
     ["--color-panel-white", set.panel],
     ["--color-ink-edge", set.edge ?? set.text],
     [
       "--color-on-ink-edge",
-      when(
-        isSet(set.edge, set.text, set.panel),
-        mostReadableOn([inkEdge], [text, panel]),
-      ),
+      when(isSet(set.edge, set.text, set.panel), wordsOnEdge),
     ],
     ["--color-line-yellow", set.primary],
     [

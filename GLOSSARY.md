@@ -68,6 +68,14 @@ _Avoid_: Theme (that is what a host app sets through tokens), world, look
 The small set of values a host app sets to restyle every styled component at once: its colours, typeface, corners and motion. A field left out keeps the house value.
 _Avoid_: Skin, colour scheme
 
+**Pair**:
+Words and the colour they sit on, in what a Theme produces: the text, muted and error colours on the page and on the panel, and the words on the primary, error and border colours and on the hover shades of the first two. Every pair must read at 4.5:1 or better. A Theme is **passed** when every pair does as given, **fixed** when some do only after a fix, and **refused** when one cannot be fixed or when the value is not a Theme at all.
+_Avoid_: Colour combination, contrast check
+
+**Fix**:
+The small change `themeVariables` makes to one colour of a Theme so that every pair it belongs to reads: the colour is moved toward black or white in steps of 2%, at most a fifth of the way. The text, muted, border, primary and error colours can be fixed; the page and panel never are. Each fix is reported with its field and the colour before and after.
+_Avoid_: Correction, adjustment, auto-correct
+
 **AI slop**:
 A look, words or page structure made of defaults nobody chose. The test: could it appear unchanged on another product's page?
 _Avoid_: Generic, templated, boring

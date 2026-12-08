@@ -1,7 +1,7 @@
-const black = "#000000";
-const white = "#ffffff";
+export const black = "#000000";
+export const white = "#ffffff";
 const luminanceWhereBlackAndWhiteReadAlike = 0.179;
-const contrastTextNeeds = 4.5;
+export const contrastTextNeeds = 4.5;
 const smallestContrastAPersonSees = 1.1;
 const hoverShare = 0.125;
 
@@ -32,7 +32,7 @@ function luminanceOf(colour: string) {
   return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
 }
 
-function contrastBetween(one: string, other: string) {
+export function contrastBetween(one: string, other: string) {
   const lighter = Math.max(luminanceOf(one), luminanceOf(other));
   const darker = Math.min(luminanceOf(one), luminanceOf(other));
 
@@ -93,19 +93,29 @@ export function fillWithHover(
   );
 }
 
+export function mixesToward(
+  from: string,
+  towards: string,
+  startingShare: number,
+  endingShare: number,
+) {
+  const step = 0.02;
+  const steps = Math.ceil((endingShare - startingShare) / step);
+
+  return Array.from({ length: steps + 1 }, (_, index) =>
+    mix(from, towards, Math.min(endingShare, startingShare + index * step)),
+  );
+}
+
 export function mixUntilContrast(
   from: string,
   towards: string,
   startingShare: number,
   contrast: number,
 ) {
-  const step = 0.02;
-  const steps = Math.ceil((1 - startingShare) / step);
-  const mixes = Array.from({ length: steps + 1 }, (_, index) =>
-    mix(from, towards, Math.min(1, startingShare + index * step)),
-  );
-
   return (
-    mixes.find((mixed) => contrastBetween(mixed, from) >= contrast) ?? towards
+    mixesToward(from, towards, startingShare, 1).find(
+      (mixed) => contrastBetween(mixed, from) >= contrast,
+    ) ?? towards
   );
 }
