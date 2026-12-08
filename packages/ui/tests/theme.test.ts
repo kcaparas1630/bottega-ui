@@ -576,7 +576,7 @@ test.each([["#8899aa"], ["#cccccc"]])(
   },
 );
 
-test("the words on the ink edge follow the text colour when no border colour is set", () => {
+test("with no border colour set the ink edge is the text colour, and the words on it take the panel colour", () => {
   const variables = variablesOf({
     text: { colour: "#f2f2ee" },
     background: { panel: "#1b1e21" },

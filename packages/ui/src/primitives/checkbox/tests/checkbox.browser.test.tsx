@@ -29,7 +29,7 @@ test("a host that sets only the ink edge changes a checked box's fill and leaves
   expect(getComputedStyle(words).color).toBe(wordsAtRest);
 });
 
-test("a host that sets only the words on the ink edge changes a checked box's tick and nothing else", async () => {
+test("a host that sets only the words on the ink edge changes a checked box's mark and nothing else", async () => {
   const screen = await render(
     <Checkbox label="Leave with a neighbour" defaultChecked />,
   );
