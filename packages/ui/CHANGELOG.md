@@ -1,5 +1,57 @@
 # bottega-ui
 
+## 0.3.0
+
+### Minor Changes
+
+- 10a546e: Four colour tokens are new, so a host app can change one job of a colour without the others:
+
+  - `--color-ink-edge`: every control border and rule, the focus ring, the solid fill of a pressed or checked control, the highlighted Menu row, the question mark of an open Tooltip and the Sheet's grip.
+  - `--color-on-yellow`: the words and marks on a Line Yellow fill, and selected text in a field.
+  - `--color-on-red`: the words and marks on a Signal Red fill.
+  - `--color-dim`: the layer behind a Dialog and a Sheet.
+
+  Nothing is renamed and nothing looks different. Each new token points at the colour it used before (`--color-sign-ink`, or `--color-panel-white` for `--color-on-red`), so a host that overrides Sign Ink on the root still gets matching borders and the same dim. A host that overrides Sign Ink or Panel White on an element inside the page, not on the root, now also sets the new tokens there, because a token that points at another is worked out on the root.
+
+- fae424b: One colour token is new: `--color-on-ink-edge`, the words and marks on an Ink Edge fill. A pressed Button, Carousel arrow and Pager link, a checked Checkbox's mark, the highlighted Menu row and the question mark of an open Tooltip take it.
+
+  Nothing is renamed and nothing looks different: the token points at `--color-panel-white`, which those controls used before. A host that overrides Panel White on an element inside the page, not on the root, now also sets this token there.
+
+  A Theme works the token out. When it sets a border, text or panel colour, `themeVariables` sends whichever of the text and panel colours reads better on the Ink Edge, so a pale or mid-tone `border.colour` gets dark words where it used to keep white ones. It picks the better of the two and does not check the result: for a few mid-greys, around `#777777`, neither colour reaches 4.5:1.
+
+- da9cc26: Add the Theme to `bottega-ui/tokens`: a small set of values that restyles every component at once.
+
+  ```ts
+  import { themeSchema, themeVariables, type Theme } from "bottega-ui/tokens";
+
+  const result = themeVariables(
+    {
+      text: { colour: "#f2f2ee", mutedColour: "#b4b4ac" },
+      background: { page: "#101214", panel: "#1b1e21" },
+      border: { radius: 8 },
+      colours: { primary: "#1d4ed8" },
+      motion: "reduced",
+    },
+    { fontFamilies: { serif: "Georgia, serif" } },
+  );
+
+  if (result.accepted) {
+    for (const [token, value] of Object.entries(result.variables)) {
+      document.documentElement.style.setProperty(token, value);
+    }
+  }
+  ```
+
+  A Theme has ten optional fields: `text.colour`, `text.mutedColour`, `text.fontFamily`, `background.page`, `background.panel`, `border.colour`, `border.radius`, `colours.primary`, `colours.error` and `motion` (`default` or `reduced`). A colour is written as `#rrggbb`, a radius is a whole number from 0 to 12, and a font family is a name from the list the host passes in `fontFamilies`.
+
+  `themeVariables` takes any value, so it can be handed an AI's answer or a value read from a URL. Anything that is not a Theme is refused, with `result.refusals` naming each field and the reason (the first twenty). Only an object's own values are read, once each. The CSS value of a font family comes from `fontFamilies`, which is trusted as the host's own code. For an accepted Theme it gives the CSS variables to set on `<html>`, and works out the tokens the Theme does not name: hover shades, the words on the primary and error fills (the more readable of the text and panel colours), the dim behind a dialog, the disabled greys, panel and tag corners, and the values for each motion. A field left out sets nothing. It does not check contrast between the colours a Theme sets; that is for the host.
+
+  `themeSchema` gives the same Theme as a JSON Schema with a description on every field, to use as an AI's structured output format.
+
+### Patch Changes
+
+- 27a0601: A loading Button's mark looks different for a person who has asked for reduced motion. It spanned the whole Button, fading in and out, which on the link variant sat where the underline had been and read as an underlined label. It is now a third of that width, held in the middle of the same faint groove the travelling mark runs along, and still fades in place. Nothing changes when the mark can travel.
+
 ## 0.2.1
 
 ### Patch Changes
